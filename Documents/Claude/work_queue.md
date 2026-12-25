@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q005 · S001 · W011 · D005 · T001 · B005 · L001 · R001
+Next IDs: Q007 · S001 · W011 · D007 · T001 · B005 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q005 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 00:02*
+*As of: 2026-12-25 00:06*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The demo installs every library the code needs
@@ -25,16 +25,15 @@ Next IDs: Q005 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 - **Goal:** G1
 - **What:** Bring the demo's install list, `dependencies.json` and the README's list into agreement.
 - **Why:** The circular collision check needs GeometryClass (`fcn_Patch_checkCollisions.m:62`), which only `dependencies.json` names. After a fresh install by the demo, `script_test_fcn_Patch_checkCollisions` would lack it.
-- **How:** Compare `script_demo_PointToPointAssociation.m:38-46`, `dependencies.json` and README lines 133-139. Add the MATLAB toolboxes: Statistics and Machine Learning (`knnsearch`, `mvnrnd`), and Mapping (`polyxpoly`, `fcn_Patch_checkStraightCollisions.m:177`). Check that the two 2023 download links still work. Then rerun the circular collision test with the real GeometryClass function: on 2026-12-24 it ran with a stand-in written by Claude.
-- **Then:** Claude makes the change on the branch and runs the circular collision test with the real library.
-- **Proposed list:** GeometryClass and PathClass, which the functions call, and DebugTools, which only the demo's own installer calls; plus the two MATLAB toolboxes, named in the README.
+- **How:** The demo moves to the current lab installer, which reads `dependencies.json` (D006). Change list, risks and tests: `Documents/Documentation_PointToPointAssociation_InstallerMigration.md`.
+- **Then:** Claude makes the approved changes on the branch and runs the circular collision test with the real library.
 - **Next by:** Sean
-- **Next:** Answer Q004 (which installer the demo uses).
-- **Sean's part:** Light: one answer, and the OK to download the libraries
-- **Duration:** Claude 1 h, Sean 5 min
-- **Can start:** when Q004 is answered
-- **Waits on:** Q004
-- **As of:** 2026-12-25 00:02
+- **Next:** Answer Q005 (how much of the change list) and Q006 (the download).
+- **Sean's part:** Light: two answers, then one run of the demo
+- **Duration:** Claude 1 h, Sean 10 min
+- **Can start:** when Q005 is answered
+- **Waits on:** Q005 and Q006
+- **As of:** 2026-12-25 00:06
 - **ID:** W005
 
 ### #2 All tests run without a person and check their answers
@@ -89,8 +88,8 @@ Next IDs: Q005 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q003** Which units and axes do the point sets in PointToPointAssociation use? The plots say meters, but the pairing functions state nothing. (A) Meters, x east and y north; vehicle x forward and y left. (B) Meters, in any flat frame the caller chooses. (C) Something else: Sean says what. The answer replaces the two UNCONFIRMED marks in `CLAUDE.md`. The README corrections (W008) need it.
-- **Q004** How should the PointToPointAssociation demo install its libraries? Today its own 2023 installer leaves out GeometryClass, which the circular collision check needs. (A) Move to the current lab installer, which reads `dependencies.json`: one list, latest releases, a larger change to the demo. (B) Keep the 2023 installer and add GeometryClass to its list: a small change, but two lists to keep in step. (C) Leave the demo; the README tells users to get GeometryClass themselves.
+- **Q005** How much of the change list in `Documents/Documentation_PointToPointAssociation_InstallerMigration.md` should Claude do for PointToPointAssociation? (A) Part 1 only: the new installer, the library list and the README's install steps (6 changes). (B) Parts 1 and 2: also the demo menu, demos as panels with explanation files, and the template's README sections. (C) Neither yet: Sean comments on the list first.
+- **Q006** May Claude's test of the new PointToPointAssociation installer download the lab's libraries (DebugTools, GeometryClass, PathClass and any they list) from GitHub into the git-ignored `Utilities/` folder? (A) Yes. (B) No: Sean runs the demo, and Claude tests with what it installed.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*

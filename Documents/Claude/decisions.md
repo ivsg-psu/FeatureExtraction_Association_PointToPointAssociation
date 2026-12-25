@@ -31,3 +31,13 @@ Affects: W001, W002, W003.
 First job, "test, then fix": a small failing test first, then fix only what the test confirms. W001 and W002, then W004 and W006, then the rest of the list.
 Why: not given.
 Affects: W001, W002, W004, W006.
+
+## D005 · 2026-12-25 00:05 ET · Sean Brennan (clicked in this session)
+Point sets are in meters, x east and y north; the vehicle's x is forward and its y is left.  ← Q003
+Why: not given.
+Affects: CLAUDE.md, W008.
+
+## D006 · 2026-12-25 00:05 ET · Sean Brennan (clicked in this session)
+The demo moves to the current lab installer, which reads `dependencies.json`: one list, latest releases.  ← Q004
+Why: one list, latest releases (the option's text).
+Affects: W005, script_demo_PointToPointAssociation.m, dependencies.json.

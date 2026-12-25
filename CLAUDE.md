@@ -42,8 +42,8 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 - Sample point sets: `Functions/fcn_Points_fillPointSampleSets.m:95-262`; sample patches: `Functions/fcn_Patch_fillSamplePatches.m:94-110`.   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units: collision functions take meters, radians and m/s (from fcn_Patch_checkCollisions.m:19-26, fcn_Patch_checkStraightCollisions.m:18-24). Point sets: axis labels say `[m]` (from fcn_Points_plotSetsXY.m:121-122), but the pairing functions state no unit: UNCONFIRMED.
-- Coordinates: 2D only. A positive path radius means counter-clockwise travel (from fcn_Patch_checkCollisions.m:10-11). World axes (east/north?) and vehicle body axes: UNCONFIRMED.
+- Units: collision functions take meters, radians and m/s (from fcn_Patch_checkCollisions.m:19-26, fcn_Patch_checkStraightCollisions.m:18-24). Point sets are in meters (D005).
+- Coordinates: 2D only. A positive path radius means counter-clockwise travel (from fcn_Patch_checkCollisions.m:10-11). World: x east, y north; vehicle: x forward, y left (D005).
 - A point data set is a cell array of N x 2 matrices, `datasets{i}(:,1)` = X, `(:,2)` = Y (from fcn_Points_plotSetsXY.m:110). The README and some headers say `datasets{i}.X`, which is wrong (W008).
 - A patch is a struct array with fields `id`, `color`, `primitive`, `primparams`, `aabb`, `pointsX`, `pointsY` (from fcn_Patch_fillSamplePatches.m:94).
 - Vehicle struct: `df` = CG to front bumper, `dr` = CG to rear bumper, `w` = body width (from fcn_Patch_checkCollisions.m:23-26).
