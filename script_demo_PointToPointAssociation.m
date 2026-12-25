@@ -41,6 +41,13 @@
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Lab installer, demo menu, and repaired patch functions: see README.md,
 %   % "Release notes", release PointToPointAssociation_2026_12_25
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - (next release) In fcn_Patch_inferPrimitive
+%   % * Fits rectangles too, as [xCenter yCenter length width angle], and
+%   %   % keeps the better of the circle and the rectangle
+%   % * May break: some patches that were called circular are now
+%   %   % rectangular (a square, a cone's base) or irregular (a triangle)
 
 % TO-DO:
 %

@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q010 · S001 · W016 · D013 · T002 · B011 · L001 · R001
+Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,60 +16,44 @@ Next IDs: Q010 · S001 · W016 · D013 · T002 · B011 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 15:26*
+*As of: 2026-12-25 16:02*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 A second release carries the repairs to other repos
-*MRG2 is merged (80310cb). The notes are in the README, the leftover files are in `Archive/`, and one small option is added. A last merge, then the release.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Merge the branch `claude/2026-12-25-release-notes`, then publish the full release `PointToPointAssociation_2026_12_25`.
-- **Why:** Installers fetch the latest release, not `main`. The first release has three functions that stop with the 2026 PathClass.
-- **How:** The merge message (MRG3) and the release notes are in the work folder, `commits\PointToPointAssociation\`. Never a pre-release: installers skip those.
-- **Then:** An install from a repo that lists this library is tried; that has never been checked.
-- **Next by:** Sean
-- **Next:** Merge, then publish.
-- **Sean's part:** Light: one merge, one release
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **Waits on:** Sean's merge
-- **As of:** 2026-12-25 15:26
-- **ID:** W013
-
-### #2 A rectangular patch is recognized as a rectangle
-*Sean, 2026-12-25: write the rectangle fit (Q007 B, D010). Today a square is called a circle, and a long rectangle irregular.*
+### #1 A rectangular patch is recognized as a rectangle
+*Sean, 2026-12-25: write the rectangle fit (Q007 B, D010), stored as center, size and angle (Q009 A, D013). Written and tested; all 31 test scripts pass. The merge is left.*
 - **Status:** Waiting
 - **Goal:** G2
 - **What:** Write the rectangle part of `Functions/fcn_Patch_inferPrimitive.m`.
 - **Why:** Its header has promised rectangles since 2022, and barricades are rectangles.
-- **How:** Fit a circle and a rectangle, and keep the better one; if neither fits, the patch stays irregular. C. Beal's notes for the fit are in the file. Tests first, with shapes whose answers are known, turned at several angles.
-- **Then:** The header and the README line are corrected.
+- **How:** Fit a circle and a rectangle, and keep the better one; if neither fits, the patch stays irregular. Design and measured results: Item notes, W015.
+- **Then:** The change goes into the next release.
 - **Next by:** Sean
-- **Next:** Answer Q009 (which numbers describe a rectangle).
-- **Sean's part:** Light: one answer
-- **Duration:** Claude 1 h, Sean 2 min
-- **Can start:** when Q009 is answered, after the merge of W013
-- **Waits on:** Q009
-- **As of:** 2026-12-25 15:26
+- **Next:** Review and merge the branch `claude/2026-12-25-rectangle-fit`.
+- **Sean's part:** Light: the merge
+- **Duration:** Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge
+- **As of:** 2026-12-25 16:02
 - **ID:** W015
 
-### #3 The last files follow the template's names and form
+### #2 The last files follow the template's names and form
 *Sean, 2026-12-25: "the repo isn't yet following the template form." The folders do now; some older files inside `Functions/` do not.*
-- **Status:** Now
+- **Status:** Blocked
 - **Goal:** G3
 - **What:** Settle the names and form that still differ from the lab's template.
 - **Why:** The repo should look like the lab's other repos.
 - **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) `script_test_fcn_Patch_construction_site.m` tests no function of its own; it is a study, and could become a demo. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway.
 - **Then:** nothing more
-- **Next by:** Claude
-- **Next:** Send RepoCensus the request about `conditionalMin`.
+- **Next by:** RepoCensus
+- **Next:** Answer REQ_PointToPointAssociation_W014 (who calls `conditionalMin`, and which repos list this library). Parts (2) and (3) do not wait for it.
 - **Sean's part:** Light: agrees to the new name
 - **Duration:** Claude 1 h, Sean 5 min
-- **Can start:** after the merge of W013
-- **As of:** 2026-12-25 15:26
+- **Can start:** when RepoCensus answers
+- **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
+- **As of:** 2026-12-25 15:50
 - **ID:** W014
 
-### #4 All tests run without a person and check their answers
+### #3 All tests run without a person and check their answers
 *Every `fcn_` function has a test script. There is no runner in the repo yet, and many older scripts only run the function without checking its answer.*
 - **Status:** Now
 - **Goal:** G2
@@ -81,15 +65,32 @@ Next IDs: Q010 · S001 · W016 · D013 · T002 · B011 · L001 · R001
 - **Next:** Propose the runner and the order in which tests get checks.
 - **Sean's part:** Light: agrees to the plan
 - **Duration:** Claude 2 h, Sean 10 min
-- **Can start:** after the merge of W013
-- **As of:** 2026-12-25 15:26
+- **Can start:** now
+- **As of:** 2026-12-25 15:50
 - **ID:** W007
+
+### #4 Another repo installs this library without errors
+*The library has a full release since 2026-12-24, but no install from another repo has been tried.*
+- **Status:** Blocked
+- **Goal:** G1
+- **What:** See one repo that lists this library install it and run.
+- **Why:** This is the test that goal G1 is reached.
+- **How:** RepoCensus is asked which repos list it (in REQ_PointToPointAssociation_W014). The main demo of one of them is then run in that repo's own session.
+- **Then:** G1 is done.
+- **Next by:** RepoCensus
+- **Next:** Name the repos that list this library.
+- **Sean's part:** Unattended: nothing
+- **Duration:** Claude 10 min
+- **Can start:** when RepoCensus answers
+- **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
+- **As of:** 2026-12-25 15:50
+- **ID:** W016
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q009** Which numbers should describe a rectangle found by `fcn_Patch_inferPrimitive` in PointToPointAssociation (its `primparams`)? A circle has [xCenter yCenter radius]. (A) Five numbers: xCenter, yCenter, length, width, angle; length is the longer side, and the angle (rad) is that side's direction from the X axis. (B) The four corners, as eight numbers. (C) Something else: Sean says what.
+- none
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -105,6 +106,32 @@ Next IDs: Q010 · S001 · W016 · D013 · T002 · B011 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
+**W015, design of the rectangle fit** (Claude, 2026-12-25; written and tested the same day, results below the list):
+1. `primitive = 'rectangular'`, `primparams = [xCenter yCenter length width angle]`: length is the longer side, angle its direction from the X axis (rad).
+2. **The corners alone cannot decide:** the four corners of any rectangle also lie exactly on a circle. So judge both fits on points spread along the patch's outline (its closed polygon), not on its corners. This needs the points in order around the patch, as the code already assumes.
+3. Circle: keep today's fit to the corners, so its answers do not change. Rectangle: the smallest rectangle around the points (one side lies along a side of their convex hull), then refine it for noisy points.
+4. Keep the fit with the smaller RMS distance to the outline, divided by the shape's size. If that is above a limit, the patch stays irregular. A limit near 10% is a first guess: by hand calculation it keeps an octagon as a circle and makes a triangle irregular.
+5. **This changes some answers:** a patch that is called circular today may become rectangular or irregular, the two sample patches included. Tell Sean which ones.
+6. Known-answer tests: a 6 x 2 rectangle at 0, 30, 90 and 120 degrees; the 4 m square; a barricade's board; the 8-point circle; a triangle and an L (irregular); a rectangle with noise; points in clockwise order. The test's thin 20 x 1 patch, irregular today, becomes a rectangle.
+
+W015, measured 2026-12-25 (R2025b). An error is the RMS distance to the outline divided by the square root of the patch's area; the limit is 0.10. One change from the design: the circle is judged with the radius that suits the outline best, because with the radius through the corners a hexagon came out as a rectangle. "Before" is the function in the second release.
+
+| Shape | Circle error | Rectangle error | Before | Now |
+|---|---|---|---|---|
+| Sample patch 1, "vaguely round" | 0.049 | 0.059 | circle | circle |
+| Sample patch 2, "vaguely rectangular" | 0.243 | 0.045 | circle | rectangle |
+| Barrel | 0.014 | 0.050 | circle | circle |
+| Cone (its square base), square | 0.063 | 0.000 | circle | rectangle |
+| Pentagon, hexagon, octagon | 0.037, 0.025, 0.014 | 0.060, 0.055, 0.050 | circle | circle |
+| Triangle, equal sides | 0.135 | 0.121 | circle | irregular |
+| L, arms 1 of 4 and 2 of 4 wide | 0.212, 0.156 | 0.167, 0.113 | circle | irregular |
+| L, arms 3 of 4 wide | 0.084 | 0.048 | circle | rectangle |
+| Half circle, closed | 0.242 | 0.056 | circle | rectangle |
+| Ellipse 1.5:1 and 2.5:1 | 0.081, 0.181 | 0.049, 0.046 | circle | rectangle |
+| Wedge 20 x 1 | not tried | 0.041 | irregular | rectangle, 24.4 x 0.6 |
+
+No limit separates the wedge, ellipse and half circle from sample patch 2: their errors are about the same.
+
 Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing after it, 2026-12-24:
 - **B001** (from W001) No call to `fcn_Patch_plotCircularTrajectory` could run. Cause: its first word was `xfunction`. Fix: that word. Guard: `script_test_fcn_Patch_plotCircularTrajectory.m` (new).
 - **B002** (from W002) The circular collision test plotted 1 s in figure 2 instead of 2 s in figure 1. Cause: the test swapped the last two inputs; the function agrees with its own header, so it was not changed and no caller is affected. Fix: the test's calls. Guard: case B002 in `script_test_fcn_Patch_checkCollisions.m`. First run with a stand-in for the GeometryClass function; on 2026-12-25 the real one gave the same answers in 200 random cases.
@@ -118,6 +145,7 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B010** (2026-12-25) The two collision checks looked at `df` when checking `dr` and `w` for being empty. Fix: the right fields. Guard: case B010 in both test scripts (in `checkCollisions` a later check already caught it, so that case passed before the fix too).
 
 ## Finished (newest first)
+- 2026-12-25 W013: Sean merged MRG3 (3e62eff) and published the second full release, `PointToPointAssociation_2026_12_25` (checked with `gh release view`: full, Latest, on 3e62eff).
 - 2026-12-25 W009: seven leftover files moved to `Archive/`, one test renamed after its function, four system files no longer tracked (two `.DS_Store`, two PowerPoint lock files). `Data/testDataset1.mat` and `Data/twoPatches.mat` stay.
 - 2026-12-25 `fcn_Patch_plotPatch` has an optional fourth input, `flag_show_points` (Q008, D011).
 - 2026-12-25 W005: Sean looked at the demos (T001: "All clear and readable") and merged MRG2 (80310cb).

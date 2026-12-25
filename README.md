@@ -1209,7 +1209,7 @@ A patch is an object, such as a barrel, stored as a closed outline of points. Th
 	<li>fcn_Patch_fillPatchArrayViaUserInputs: makes patches from points clicked in a figure with the mouse</li>
 	<li>fcn_Patch_insertPoints: adds points to a patch, keeping them in order around its outline</li>
 	<li>fcn_Patch_determineAABB: finds the box, lined up with the X and Y axes, that just holds a patch</li>
-	<li>fcn_Patch_inferPrimitive: finds whether a patch is close enough to round to be described as a circle, and fits that circle. Rectangles are planned but not written</li>
+	<li>fcn_Patch_inferPrimitive: fits a circle and a rectangle to a patch, and keeps the one closer to its outline. If neither is close, the patch is called irregular</li>
 	<li>fcn_Patch_plotPatch: plots patches</li>
 	<li>fcn_Patch_checkStraightCollisions: checks whether a vehicle on a straight path hits any of the patches, and where; if not, how close it comes</li>
 	<li>fcn_Patch_checkCollisions: the same, for a vehicle on a circular path</li>
