@@ -1,6 +1,6 @@
 # Review: the night's work on PointToPointAssociation
 
-**Status:** for Sean's review, 2026-12-25, drafted by Claude. Everything here is on the branch `claude/2026-12-25-tests-and-libraries`; nothing is merged or released.
+**Status:** ARCHIVED, 2026-12-25. Sean reviewed it and merged the branch (80310cb). T001: "All clear and readable". Q007: write the rectangle fit (W015). Q008: an option to show the points, hidden by default (done). The release notes' final text is in `README.md`, "Release notes".
 
 ## Review now
 

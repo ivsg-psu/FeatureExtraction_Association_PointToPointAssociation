@@ -1,10 +1,10 @@
 # Design: moving the demo to the current lab installer and template
 
-**Status:** BUILT, 2026-12-25, by Claude (work item W005, decisions D006 and D007). Waiting for Sean's look at the demos (T001) and the merge.
+**Status:** BUILT, 2026-12-25, by Claude (work item W005, decisions D006 and D007). Merged by Sean (80310cb). T001 passed: "All clear and readable" (D009).
 
 ## Review now
 
-- T001, below: how the demo menu and the demos look on screen.
+(nothing waits)
 
 ## 1. What it is for
 

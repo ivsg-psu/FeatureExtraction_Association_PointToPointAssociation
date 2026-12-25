@@ -125,6 +125,7 @@ To get a local copy up and running follow these simple steps.
 ### Directories
 The following are the top level directories within the repository:
 <ul>
+	<li>Archive: Old files, kept for reference. It is not on the MATLAB path. See Archive/README_ARCHIVE.md.</li>
 	<li>Data: Small sets of points used by the demos and tests, described in Data/README_DATA.md.</li>
 	<li>DemoScripts: The demos, run from the menu of the main demo script.</li>
 	<li>Documents: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository, with one explanation file per demo.</li>
@@ -981,7 +982,7 @@ sgtitle('fcn_Points_pairXYdata with Bias: Plotting the biased dataset and pairin
 
 #### script_AssociatePointsIncremental
 
-This script simulates a vehicle following a trajectory by detecting the nearest points usings KNN algoorithm.
+This script simulates a vehicle following a trajectory by detecting the nearest points usings KNN algoorithm. It is kept in the Archive folder, which is not on the MATLAB path; demo 5 of the demo menu shows the same with this library's functions.
 
 ```MATLAB
 clear all
@@ -1245,7 +1246,7 @@ https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociatio
 
 Other repositories install the latest GitHub release of this one, not its main branch, so a change reaches them only through a release.
 
-1. Run every test script in Functions. Three need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs, script_test_fcn_Points_fillSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs.
+1. Run every test script in Functions. Two need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs.
 2. Move the finished notes from the REVISION HISTORY of script_demo_PointToPointAssociation.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
 3. Commit, and merge into main.
 4. On GitHub, choose "Draft a new release". Use the name PointToPointAssociation_ and the date, for example PointToPointAssociation_2026_12_24, as both the tag and the title. Publish it as a full release, not a pre-release: the installer skips those.
@@ -1255,6 +1256,29 @@ Other repositories install the latest GitHub release of this one, not its main b
 
 <!-- RELEASE NOTES -->
 ## Release notes
+
+### PointToPointAssociation_2026_12_25
+
+A demo menu, the current lab installer, and repairs.
+
+What's new:
+
+* script_demo_PointToPointAssociation opens a menu of five demos, each with an explanation file in Documents. The examples that were in that script are now these demos. The one that needs mouse clicks is in script_test_fcn_Points_fillPointSetViaUserInputs.
+* The libraries are listed in dependencies.json, and the latest release of each is installed. GeometryClass, which the circular collision check needs, is now included.
+
+Fixed:
+
+* fcn_Points_plotLaneMarkers, fcn_Points_plotTrajectoryFromPath, and the 'traversals' check of fcn_Points_checkInputsToFunctions work with the 2026 releases of PathClass.
+* fcn_Patch_inferPrimitive runs again. It finds circles; a long, thin patch stays irregular. Rectangles are not written yet.
+* The second output of fcn_Patch_plotPatch, the handles of the points, can be used again. The points are hidden, unless the new optional fourth input, flag_show_points, is 1.
+* fcn_Patch_plotStraightCollisions and fcn_Patch_plotCircularCollisions work when the flags or the objects are given as a column.
+* fcn_Patch_checkCollisions and fcn_Patch_checkStraightCollisions give a clear message when the rear distance or the width is empty.
+* Four expected answers in script_test_fcn_Patch_checkStraightCollisions were wrong; the function was right. The headers of nine functions are corrected.
+
+What may break:
+
+* The test data moved from the Functions folder to the Data folder. Code that loads testDatasetVehicle.mat from this library needs its Data folder on the path.
+* script_AssociatePointsIncremental moved to the new Archive folder, which is not on the MATLAB path.
 
 ### PointToPointAssociation_2026_12_24
 

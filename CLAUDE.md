@@ -16,7 +16,7 @@
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) No `LargeData/` folder yet.
 
 ## Purpose
-A MATLAB library that associates 2D point data: it finds matches between sets of (X,Y) points, measures their error, and simulates bias and noise (from README.md, checked against `Functions/fcn_Points_*.m`). It also holds "patch" functions the README barely mentions: objects such as barrels, cones and barricades as outlines, and checks for collisions between them and a vehicle on a straight or circular path (from `Functions/fcn_Patch_checkCollisions.m:2-5`, `fcn_Patch_checkStraightCollisions.m:2-5`).
+A MATLAB library that associates 2D point data: it finds matches between sets of (X,Y) points, measures their error, and simulates bias and noise (from README.md, checked against `Functions/fcn_Points_*.m`). It also holds "patch" functions: objects such as barrels, cones and barricades as outlines, and checks for collisions between them and a vehicle on a straight or circular path (from `Functions/fcn_Patch_checkCollisions.m:2-5`, `fcn_Patch_checkStraightCollisions.m:2-5`).
 - For whom: IVSG repos that list it as a dependency (from the Kit's setup message, quoting RepoCensus; which repos: waiting on Sean).
 - State: first GitHub release published 2026-12-24 (from `gh release list`).
 
@@ -33,8 +33,7 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 
 ## Layout (only what differs from the profile's standard)
 - The repo follows IVSG template release v1.10 (the line in the main demo's header).
-- Repo root: a second copy of `Data/testDatasetVehicle.mat` (same git hash), and `README_old.md` (W009).
-- `script_demo_PointToPointAssociation_OLD.m`: two copies, root and `Functions/`, that differ from each other; the current demo is the one without `_OLD` (from `git ls-files -s`).
+- `Archive/`: old files, off the MATLAB path; `Archive/README_ARCHIVE.md` says what replaced each. Leave them alone.
 
 ## Single sources ("one list in one place")
 - Dependencies: `dependencies.json`. The README names the same libraries for people.
@@ -44,8 +43,7 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 ## Conventions for this repo
 - Units: collision functions take meters, radians and m/s (from fcn_Patch_checkCollisions.m:19-26, fcn_Patch_checkStraightCollisions.m:18-24). Point sets are in meters (D005).
 - Coordinates: 2D only. A positive path radius means counter-clockwise travel (from fcn_Patch_checkCollisions.m:10-11). World: x east, y north; vehicle: x forward, y left (D005).
-- A point data set is a cell array of N x 2 matrices, `datasets{i}(:,1)` = X, `(:,2)` = Y (from the `plot` call in fcn_Points_plotSetsXY.m). Some headers say `datasets{i}.X`, which is wrong (W008).
-- A patch is a struct array with fields `id`, `color`, `primitive`, `primparams`, `aabb`, `pointsX`, `pointsY` (from fcn_Patch_fillSamplePatches.m:94).
+- A point data set is a cell array of N x 2 matrices, `datasets{i}(:,1)` = X, `(:,2)` = Y (from the `plot` call in fcn_Points_plotSetsXY.m).- A patch is a struct array with fields `id`, `color`, `primitive`, `primparams`, `aabb`, `pointsX`, `pointsY` (from fcn_Patch_fillSamplePatches.m:94).
 - Vehicle struct: `df` = CG to front bumper, `dr` = CG to rear bumper, `w` = body width (from fcn_Patch_checkCollisions.m:23-26).
 - Prefixes: `fcn_Points_` for point sets, `fcn_Patch_` for objects and collisions (from the file list).
 
@@ -55,21 +53,19 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 - PathClassLibrary (`PathPlanning_PathTools_PathClassLibrary`): `fcn_Path_fillOffsetPathsAboutPath`, to plot lane markers and trajectories (fcn_Points_plotLaneMarkers.m, fcn_Points_plotTrajectoryFromPath.m).
 - GeomClassLibrary (`PathPlanning_GeomTools_GeomClassLibrary`): `fcn_geometry_findIntersectionLineSegmentWithCircle`, for the circular collision check (fcn_Patch_checkCollisions.m).
 - MATLAB's Mapping Toolbox: `polyxpoly` (from fcn_Patch_checkStraightCollisions.m:177).
-- MATLAB's Statistics and Machine Learning Toolbox: `knnsearch`, `rangesearch`, `mvnrnd` (from fcn_Points_pairXYdata.m:83, script_AssociatePointsIncremental.m:78, fcn_Points_adjustPointSetStatistics.m:111).
+- MATLAB's Statistics and Machine Learning Toolbox: `knnsearch`, `mvnrnd` (from fcn_Points_pairXYdata.m, fcn_Points_adjustPointSetStatistics.m).
 - None of these repos is on the approved list in `CLAUDE.local.md`: read their installed releases in `Utilities/` instead.
 
 ## Glossary
 - Mutual match: two points, one from each set, that are each other's nearest neighbor (from fcn_Points_pairXYdata.m:4-8).
 - Patch: an object drawn as a closed outline of points (from fcn_Patch_fillSamplePatches.m:96-102).
 - AABB: axis-aligned bounding box of a patch (name from fcn_Patch_determineAABB.m).
-- ROI: region of interest, the area around the vehicle that is searched for points (from script_AssociatePointsIncremental.m:32-33).
+- ROI: region of interest, the area around the vehicle that is searched for points (from Archive/script_AssociatePointsIncremental.m:32-33).
 
 ## Gotchas
 What running would change:
 - The demo makes `Utilities/` (git-ignored) and downloads the libraries into it; the installer also refreshes its own copy in `Installer/`, which is expected and is committed.
 - The menu writes `Data/answersSoFar_PointToPointAssociation_demo.mat` (git-ignored).
-- `script_AssociatePointsIncremental` runs `clear all` and `close all` (its lines 3-4). The demo no longer calls it; the followPath demo took its place.
-
 Other traps:
 - A new release of a library can break this one: PathClass did (B005). After an install brings a newer release, run the tests of the functions named under Related repos.
 - `fcn_Patch_checkCollisions` takes `(fig_num, t_f)`, `fcn_Patch_checkStraightCollisions` takes `(t_f, fig_num)`: opposite orders (B002).

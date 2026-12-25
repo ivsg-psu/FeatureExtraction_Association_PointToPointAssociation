@@ -9,7 +9,7 @@ Small sets of (X,Y) points, in meters, used by this repo's demos and tests. The 
 
 | File | What it holds | Used by |
 |---|---|---|
-| `testDatasetVehicle.mat` | `xyData`, a cell array of three sets: 56 points of a map, 56 points as a vehicle sees them, and 51 places along the vehicle's drive | `script_demo_PointToPointAssociation_pairPoints`, `script_demo_PointToPointAssociation_followPath`, `script_AssociatePointsIncremental`, `script_test_fcn_Points_pairXYdata` |
+| `testDatasetVehicle.mat` | `xyData`, a cell array of three sets: 56 points of a map, 56 points as a vehicle sees them, and 51 places along the vehicle's drive | `script_demo_PointToPointAssociation_pairPoints`, `script_demo_PointToPointAssociation_followPath`, `script_test_fcn_Points_pairXYdata` |
 | `testDataset1.mat` | not described yet | nothing at present (one commented-out line in `script_test_fcn_Points_pairXYdata`) |
 | `twoPatches.mat` | not described yet | nothing at present (one commented-out line in an old demo) |
 

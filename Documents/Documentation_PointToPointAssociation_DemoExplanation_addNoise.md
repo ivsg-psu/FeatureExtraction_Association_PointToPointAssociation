@@ -2,8 +2,6 @@
 
 *Script `DemoScripts/script_demo_PointToPointAssociation_addNoise.m`; it shows `fcn_Points_addRadialNoise`. Menu option 3 of `script_demo_PointToPointAssociation`.*
 
-**Status:** draft, not yet seen by Sean.
-
 ## How to run it
 
 After `script_demo_PointToPointAssociation` has run once (it sets the path), type:

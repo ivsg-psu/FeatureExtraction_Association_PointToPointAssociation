@@ -34,6 +34,9 @@ octave-workspace
 # Utilities
 Utilities/
 
+# Folder settings that a Mac leaves behind
+.DS_Store
+
 # The demo menu's memory of which demos were shown (one per computer)
 Data/answersSoFar_*.mat
 
