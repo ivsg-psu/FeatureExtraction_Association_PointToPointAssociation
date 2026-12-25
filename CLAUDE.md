@@ -27,35 +27,36 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-- Demo (not run by Claude yet): `script_demo_PointToPointAssociation`, with the repo root as the current folder, since it installs into `pwd` (from script_demo_PointToPointAssociation.m:616, :777). It is interactive: it waits for typed input and mouse clicks (:179, :204), so it cannot run hidden as it is.
+- Demo: `script_demo_PointToPointAssociation` installs the libraries, sets the path, then opens the demo menu. Under `matlab -batch` it skips the menu, unless `MATLABFLAG_POINTTOPOINTASSOCIATION_DEMO_MENU_RESPONSES` holds answers such as `1|4|q`.
 - Full test suite: none; there is no test runner (from the file list). Single tests: `Functions/script_test_fcn_*.m`, after the demo has set the path. Few of them check their answers with `assert` (W007).
 - Rebuild / batch: none (from the file list).
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/`: functions and tests together, plus `testDataset1.mat`, `testDatasetVehicle.mat`, `twoPatches.mat`; there is no `Data/` folder (from the file list).
-- Repo root: a second, identical `testDatasetVehicle.mat` (same git hash), and `README_old.md` (from `git ls-files -s`).
+- The repo follows IVSG template release v1.10 (the line in the main demo's header).
+- Repo root: a second copy of `Data/testDatasetVehicle.mat` (same git hash), and `README_old.md` (W009).
 - `script_demo_PointToPointAssociation_OLD.m`: two copies, root and `Functions/`, that differ from each other; the current demo is the one without `_OLD` (from `git ls-files -s`).
-- `Utilities/`: made by the demo, git-ignored (from .gitignore:35, script_demo_PointToPointAssociation.m:780).
 
 ## Single sources ("one list in one place")
-- Dependencies: two lists that disagree today. `script_demo_PointToPointAssociation.m:38-46` is what gets installed (DebugTools and PathClass, 2023 versions); `dependencies.json` also names GeometryClass and was added by RepoCensus (from commit 6f23288). See W005.
+- Dependencies: `dependencies.json`. The README names the same libraries for people.
+- The demos in the menu: `demoList` in `script_demo_PointToPointAssociation.m`.
 - Sample point sets: `Functions/fcn_Points_fillPointSampleSets.m:95-262`; sample patches: `Functions/fcn_Patch_fillSamplePatches.m:94-110`.   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
 - Units: collision functions take meters, radians and m/s (from fcn_Patch_checkCollisions.m:19-26, fcn_Patch_checkStraightCollisions.m:18-24). Point sets are in meters (D005).
 - Coordinates: 2D only. A positive path radius means counter-clockwise travel (from fcn_Patch_checkCollisions.m:10-11). World: x east, y north; vehicle: x forward, y left (D005).
-- A point data set is a cell array of N x 2 matrices, `datasets{i}(:,1)` = X, `(:,2)` = Y (from fcn_Points_plotSetsXY.m:110). The README and some headers say `datasets{i}.X`, which is wrong (W008).
+- A point data set is a cell array of N x 2 matrices, `datasets{i}(:,1)` = X, `(:,2)` = Y (from the `plot` call in fcn_Points_plotSetsXY.m). Some headers say `datasets{i}.X`, which is wrong (W008).
 - A patch is a struct array with fields `id`, `color`, `primitive`, `primparams`, `aabb`, `pointsX`, `pointsY` (from fcn_Patch_fillSamplePatches.m:94).
 - Vehicle struct: `df` = CG to front bumper, `dr` = CG to rear bumper, `w` = body width (from fcn_Patch_checkCollisions.m:23-26).
 - Prefixes: `fcn_Points_` for point sets, `fcn_Patch_` for objects and collisions (from the file list).
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- DebugTools (`Errata_Tutorials_DebugTools`): used by the demo to add folders to the path (from script_demo_PointToPointAssociation.m:616).
-- PathClassLibrary (`PathPlanning_PathTools_PathClassLibrary`): used to plot lane markers and trajectories (from fcn_Points_plotLaneMarkers.m:74-78, fcn_Points_plotTrajectoryFromPath.m:74-78).
-- GeomClassLibrary (`PathPlanning_GeomTools_GeomClassLibrary`): used by the circular collision check (from fcn_Patch_checkCollisions.m:62-64). The demo does not install it (W005).
+- DebugTools (`Errata_Tutorials_DebugTools`): used by the installer only; no function here calls it.
+- PathClassLibrary (`PathPlanning_PathTools_PathClassLibrary`): `fcn_Path_fillOffsetPathsAboutPath`, to plot lane markers and trajectories (fcn_Points_plotLaneMarkers.m, fcn_Points_plotTrajectoryFromPath.m).
+- GeomClassLibrary (`PathPlanning_GeomTools_GeomClassLibrary`): `fcn_geometry_findIntersectionLineSegmentWithCircle`, for the circular collision check (fcn_Patch_checkCollisions.m).
+- MATLAB's Mapping Toolbox: `polyxpoly` (from fcn_Patch_checkStraightCollisions.m:177).
 - MATLAB's Statistics and Machine Learning Toolbox: `knnsearch`, `rangesearch`, `mvnrnd` (from fcn_Points_pairXYdata.m:83, script_AssociatePointsIncremental.m:78, fcn_Points_adjustPointSetStatistics.m:111).
-- None of these repos is on the approved list in `CLAUDE.local.md`, so none was read.
+- None of these repos is on the approved list in `CLAUDE.local.md`: read their installed releases in `Utilities/` instead.
 
 ## Glossary
 - Mutual match: two points, one from each set, that are each other's nearest neighbor (from fcn_Points_pairXYdata.m:4-8).
@@ -65,11 +66,11 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 
 ## Gotchas
 What running would change:
-- The demo makes `Utilities/` and downloads two zip files into the repo root, deleting each after a good install; a failed install leaves its zip there (from script_demo_PointToPointAssociation.m:784, :833-834, :917).
-- The demo's cleanup function deletes the whole `Utilities/` folder; it is switched off by `if 1==0` (from script_demo_PointToPointAssociation.m:49-53, :582).
-- The demo ends by calling `script_AssociatePointsIncremental`, which runs `clear all` and `close all`: every variable and figure is lost (from script_demo_PointToPointAssociation.m:541, script_AssociatePointsIncremental.m:3-4).
-- No function or test was found that saves over a tracked file (from a search for save, write and delete calls).
+- The demo makes `Utilities/` (git-ignored) and downloads the libraries into it; the installer also refreshes its own copy in `Installer/`, which is expected and is committed.
+- The menu writes `Data/answersSoFar_PointToPointAssociation_demo.mat` (git-ignored).
+- `script_AssociatePointsIncremental` runs `clear all` and `close all` (its lines 3-4). The demo no longer calls it; the followPath demo took its place.
 
 Other traps:
+- A new release of a library can break this one: PathClass did (B005). After an install brings a newer release, run the tests of the functions named under Related repos.
 - `fcn_Patch_checkCollisions` takes `(fig_num, t_f)`, `fcn_Patch_checkStraightCollisions` takes `(t_f, fig_num)`: opposite orders (B002).
 - With exactly 4 inputs, both collision functions stop and wait for typed input (from fcn_Patch_checkCollisions.m:146, fcn_Patch_checkStraightCollisions.m:132).

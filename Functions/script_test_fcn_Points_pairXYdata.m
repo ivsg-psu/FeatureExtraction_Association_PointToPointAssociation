@@ -46,7 +46,7 @@ for i = 1+numMatches:nonMatchesA+numMatches
     plot(pairedXYdata(i,1),pairedXYdata(i,2),'o')
 end
 % Lastly, plot the non-matches in data set B with squares in various colors
-for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesA
+for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesB
     plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
 end
 

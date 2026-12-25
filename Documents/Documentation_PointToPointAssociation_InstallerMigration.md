@@ -1,69 +1,68 @@
-# Design: moving the demo to the current lab installer
+# Design: moving the demo to the current lab installer and template
 
-**Status:** DESIGN, 2026-12-25, drafted by Claude (work item W005, decision D006). No code has been changed.
+**Status:** BUILT, 2026-12-25, by Claude (work item W005, decisions D006 and D007). Waiting for Sean's look at the demos (T001) and the merge.
 
 ## Review now
 
-- Section 3, the six changes of Part 1 (Q005).
-- Section 6, what the test would download (Q006).
+- T001, below: how the demo menu and the demos look on screen.
 
 ## 1. What it is for
 
-The demo has its own installer from 2023. It fetches DebugTools and PathClass at fixed 2023 versions, and leaves out GeometryClass, which the circular collision check needs. The current installer reads one list, `dependencies.json`, and fetches the latest release of each library.
+The demo had its own installer from 2023. It fetched DebugTools and PathClass at fixed 2023 versions, and left out GeometryClass, which the circular collision check needs. The current installer reads one list, `dependencies.json`, and fetches the latest release of each library.
 
-## 2. What was found
+## 2. What was done
 
-| Finding | Where |
+| Part | Files |
 |---|---|
-| The repo follows no template version: 2023 zip-style installer | `script_demo_PointToPointAssociation.m:28-60`, `:563-988` |
-| The functions call GeometryClass (1 function) and PathClass (3 functions) | `fcn_Patch_checkCollisions.m:305`; `fcn_Points_plotLaneMarkers.m:74-78`, `fcn_Points_plotTrajectoryFromPath.m:74-78`, `fcn_Points_checkInputsToFunctions.m:263` |
-| No function or test calls DebugTools; only the old installer does | search for `fcn_DebugTools_` |
-| The demo stops in the middle for typed input and mouse clicks | `script_demo_PointToPointAssociation.m:179`, `:204` |
-| The current template is release v1.10, with bootstrap v1.8 | Templates repo, `script_demo_Templates.m` |
+| The template's settings and bootstrap v1.8 in the main demo, and the installer, both copied word for word | `script_demo_PointToPointAssociation.m`, `Installer/` |
+| One list of libraries: GeometryClass and PathClass. DebugTools is off the list, since only the installer uses it | `dependencies.json` |
+| A demo menu, and the demo's old examples as five panel demos, each with an explanation file and a picture | `DemoScripts/`, `Documents/Documentation_PointToPointAssociation_DemoExplanation_*.md`, `Images/` |
+| The template's three demo helpers with their tests, renamed for this repo | `Functions/fcn_PointToPointAssociation_demoPanels.m`, `_demoMenu.m`, `_demoIcon.m` |
+| The test data in its own folder | `Data/`, from `Functions/` |
+| README: install steps, folders, libraries, demos, patch functions, making a release, release notes, and the wrong formats and examples of W008 | `README.md` |
 
-## 3. Part 1: the installer (needed for W005)
+Not in the menu: making points with mouse clicks, which cannot be shown as panels. It stays in `script_test_fcn_Points_fillPointSetViaUserInputs`.
 
-| # | File | Change | Why |
-|---|---|---|---|
-| 1 | `script_demo_PointToPointAssociation.m` | Replace the 2023 install code with the template's settings sections and its bootstrap block, copied word for word. The demo's own examples stay as they are. | D006 |
-| 2 | `script_demo_PointToPointAssociation.m` | Skip the example that needs mouse clicks when MATLAB runs without a person (`matlab -batch`), so the demo can be tested. | The demo cannot run hidden today |
-| 3 | `script_demo_PointToPointAssociation.m` | Line 455: count set B's unmatched points, not set A's twice. | Known mistake (W008) in a file being changed |
-| 4 | `Installer/fcn_DebugTools_autoInstallRepos.m` | New: the installer, copied word for word from the Templates repo. | The bootstrap needs it |
-| 5 | `dependencies.json` | Take DebugTools off the list; keep GeometryClass and PathClass. The installer still installs DebugTools for its own use. | Template v1.8: list DebugTools only when the repo's own code calls it |
-| 6 | `README.md` | Correct the install steps and the dependency list; name the two MATLAB toolboxes and MATLAB R2025b. | They describe the 2023 installer |
+## 3. What the real libraries showed
 
-## 4. Part 2: the rest of the template (optional)
+- **The circular collision answers are right.** The real GeometryClass and Claude's earlier stand-in give the same answers in 200 random cases, 20 of them hits (largest difference 2e-15).
+- **PathClass had changed.** Three functions stopped with an error with its 2026 release, and are fixed (B005): `fcn_Points_plotLaneMarkers`, `fcn_Points_plotTrajectoryFromPath`, and the `traversals` check of `fcn_Points_checkInputsToFunctions`. In release `PointToPointAssociation_2026_12_24` they are still broken for anyone with the 2026 PathClass.
 
-A demo menu, the demo's examples rewritten as step-by-step panels with one explanation file each, a `Data/` folder, and the template's README sections. This is most of the work, and W005 does not need it. Until it is done, the demo's header names the bootstrap version only, not a template release.
+## 4. How it was tested (hidden, MATLAB R2025b)
 
-## 5. Risks, and what would show them
+- A clean first run of the main demo installed DebugTools_2026_12_24, GeometryClass_v2026_06_01 and PathClass_v2026_06_01; a second run reused them, with the menu answered in advance (demos 1 and 4, then close).
+- Every demo played to its end and printed nothing; every step of every panel was also drawn from scratch.
+- 25 test scripts were run, and 22 passed. The other three: `script_test_fcn_Patch_insertPoints` needs mouse clicks; `script_test_fcn_Patch_inferPrimitive` (W011) and `script_test_fcn_Patch_plotPatch` (W012) fail for reasons older than this work. Two more were not run, since they wait for clicks.
+- The bootstrap is identical to the template's. All 35 links in the README and the explanation files open a file.
 
-- **Newer libraries may have changed.** PathClass moves from a 2023 version to the latest, so a function this repo calls may have a new name or new inputs. Test: after the install, call each function in section 2 with the real libraries.
-- **The circular collision answers may differ from the stand-in's.** Until now that test ran with a stand-in for GeometryClass. Test: run both on the same cases and compare.
+## Plan
 
-## 6. Plan
-
-1. Make the approved changes.
-2. Run the demo hidden from a clean start. It downloads DebugTools, GeometryClass, PathClass and any library those list themselves, from the lab's GitHub releases, into `Utilities/` (git-ignored).
-3. Run the tests that need no person, split over several hidden MATLABs.
-4. Sean runs the demo once, for the part that needs mouse clicks.
+(none: what is left is in the work queue)
 
 ## Tests for the user
 
-(none yet; the demo run in section 6, step 4, gets its T-number when it is ready)
+**T001.** Do the menu and the demos look right, and is their pace comfortable? Code has checked that they run; only a person can judge the look.
+```
+close all; clear functions; clc
+cd('C:\Users\snb10\Desktop\GitHubRepos\IVSG\FeatureExtraction\Association\PointToPointAssociation')
+script_demo_PointToPointAssociation
+```
+- Press Enter in the menu to go through the five demos, closing each one when it ends.
+- In demo 5, is the drive easy to follow at its normal speed?
+- Expected: (A) all clear and readable. (B) Something is hard to read or too fast: say which demo and panel.
 
 ## Open questions
 
 ### Question list
 
-**Q005.** How much of this list should Claude do? (A) *Recommended:* Part 1 only (section 3). (B) Parts 1 and 2 (sections 3 and 4). (C) Neither yet: Sean comments on the list first.
-
-**Q006.** May Claude's test download the libraries (section 6, step 2)? (A) *Recommended:* yes. (B) No: Sean runs the demo, and Claude tests with what it installed.
+(none)
 
 ## Change log
 
 - 2026-12-25 12:06 AM, Claude: first draft, from a read-only survey of the repo and the Templates repo.
+- 2026-12-25, about 12:07 AM, Sean: Q005 answered (B), both parts; Q006 answered (A), the download is approved (D007).
+- 2026-12-25 12:28 AM, Claude: built and tested; this file rewritten to match. The planned hidden-run skip for the mouse-click example was not needed, since that example left the demo.
 
 ## Sources
 
-- Templates repo (`ivsg-psu/Errata_MATLAB_Templates`): `README.md`, "Updating an existing repo" and "Release notes"; `script_demo_Templates.m`.
+- Templates repo (`ivsg-psu/Errata_MATLAB_Templates`), template release v1.10: `README.md`, `script_demo_Templates.m`, `Documents/Documentation_Templates_DemoScripts.md`.

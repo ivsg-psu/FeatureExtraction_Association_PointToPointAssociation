@@ -41,3 +41,9 @@ Affects: CLAUDE.md, W008.
 The demo moves to the current lab installer, which reads `dependencies.json`: one list, latest releases.  ← Q004
 Why: one list, latest releases (the option's text).
 Affects: W005, script_demo_PointToPointAssociation.m, dependencies.json.
+
+## D007 · 2026-12-25, about 00:07 ET · Sean Brennan (clicked in this session)
+Do both parts of the installer change list: the new installer, and the rest of the lab template (demo menu, panel demos with explanation files, README sections).  ← Q005
+Claude's test may download the lab's libraries into `Utilities/`.  ← Q006
+Why: not given.
+Affects: W005, Documents/Documentation_PointToPointAssociation_InstallerMigration.md.
