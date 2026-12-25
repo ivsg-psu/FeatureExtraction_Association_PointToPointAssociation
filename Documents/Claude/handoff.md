@@ -1,11 +1,11 @@
-# Handoff — 2026-12-25
-Was doing: closing the session. The second release is out (W013 closed); the repo follows the lab template's folder layout.
-Branch: claude/2026-12-25-rectangle-fit, from `origin/main` after MRG3. It holds records only so far; no merge is needed until the rectangle fit is on it.
+# Handoff — 2026-12-25 16:02 ET
+Was doing: W015, the rectangle fit in `fcn_Patch_inferPrimitive`; written and tested (all 31 test scripts pass), waiting for the merge.
+Branch: claude/2026-12-25-rectangle-fit, from `origin/main` after MRG3. Ready to merge.
 Files touched (uncommitted): none after the commit.
 Running now: nothing
-Next step: W015, the rectangle fit in `fcn_Patch_inferPrimitive`, on this branch: known-answer tests first. The design is in `work_queue.md`, Item notes, W015. No code is written yet.
+Next step: after the merge, W007: propose the test runner and the order in which older tests get checks, on a new branch from `origin/main`.
 Open questions: none
-Waiting on the user: nothing. Waiting on RepoCensus: REQ_PointToPointAssociation_W014 (W014, W016).
-Gotchas found this session: in `CLAUDE.md`, Gotchas.
+Waiting on the user: the merge of the branch (W015). Waiting on RepoCensus: REQ_PointToPointAssociation_W014 (W014, W016).
+Gotchas found this session: in `work_queue.md`, Item notes, W015: an ellipse, half a circle and a thin wedge are called rectangles.
 Commit message ready: none
-Context not carried over: hidden test runs, in the work folder's `scratch\`: `runReal.m` (named tests with the real libraries), `claudeRun_suite.m` (every quick test), `claudeRun_all1.m` (the slow one, about 5 minutes), `claudeRun_menuAll.m` (the main demo with all five demos).
+Context not carried over: hidden test runs, in the work folder's `scratch\`: `claudeRun_infer.m` (this function's test), `claudeRun_shapes.m` (both fit errors for 20 shapes), `claudeRun_suite1of2.m` and `claudeRun_suite2of2.m` (every quick test, run side by side), `claudeRun_all1.m` (the slow one, about 4 minutes), `claudeRun_menuAll.m` (the main demo with all five demos).

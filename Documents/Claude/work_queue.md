@@ -16,23 +16,24 @@ Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 15:50*
+*As of: 2026-12-25 16:02*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 A rectangular patch is recognized as a rectangle
-*Sean, 2026-12-25: write the rectangle fit (Q007 B, D010), stored as center, size and angle (Q009 A, D013). Today a square is called a circle, and a long rectangle irregular. Nothing is written yet; a design is in Item notes.*
-- **Status:** Now
+*Sean, 2026-12-25: write the rectangle fit (Q007 B, D010), stored as center, size and angle (Q009 A, D013). Written and tested; all 31 test scripts pass. The merge is left.*
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** Write the rectangle part of `Functions/fcn_Patch_inferPrimitive.m`.
 - **Why:** Its header has promised rectangles since 2022, and barricades are rectangles.
-- **How:** Fit a circle and a rectangle, and keep the better one; if neither fits, the patch stays irregular. Tests first, with shapes whose answers are known, turned at several angles. Design: Item notes, W015.
-- **Then:** The header and the README line are corrected; the change goes into the next release.
-- **Next by:** Claude
-- **Next:** Write the known-answer tests on the branch `claude/2026-12-25-rectangle-fit`.
+- **How:** Fit a circle and a rectangle, and keep the better one; if neither fits, the patch stays irregular. Design and measured results: Item notes, W015.
+- **Then:** The change goes into the next release.
+- **Next by:** Sean
+- **Next:** Review and merge the branch `claude/2026-12-25-rectangle-fit`.
 - **Sean's part:** Light: the merge
-- **Duration:** Claude 1 h, Sean 5 min
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-25 15:50
+- **Waits on:** Sean's merge
+- **As of:** 2026-12-25 16:02
 - **ID:** W015
 
 ### #2 The last files follow the template's names and form
@@ -105,13 +106,31 @@ Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
-**W015, design of the rectangle fit** (Claude, 2026-12-25; not written or tested yet):
+**W015, design of the rectangle fit** (Claude, 2026-12-25; written and tested the same day, results below the list):
 1. `primitive = 'rectangular'`, `primparams = [xCenter yCenter length width angle]`: length is the longer side, angle its direction from the X axis (rad).
 2. **The corners alone cannot decide:** the four corners of any rectangle also lie exactly on a circle. So judge both fits on points spread along the patch's outline (its closed polygon), not on its corners. This needs the points in order around the patch, as the code already assumes.
 3. Circle: keep today's fit to the corners, so its answers do not change. Rectangle: the smallest rectangle around the points (one side lies along a side of their convex hull), then refine it for noisy points.
 4. Keep the fit with the smaller RMS distance to the outline, divided by the shape's size. If that is above a limit, the patch stays irregular. A limit near 10% is a first guess: by hand calculation it keeps an octagon as a circle and makes a triangle irregular.
 5. **This changes some answers:** a patch that is called circular today may become rectangular or irregular, the two sample patches included. Tell Sean which ones.
 6. Known-answer tests: a 6 x 2 rectangle at 0, 30, 90 and 120 degrees; the 4 m square; a barricade's board; the 8-point circle; a triangle and an L (irregular); a rectangle with noise; points in clockwise order. The test's thin 20 x 1 patch, irregular today, becomes a rectangle.
+
+W015, measured 2026-12-25 (R2025b). An error is the RMS distance to the outline divided by the square root of the patch's area; the limit is 0.10. One change from the design: the circle is judged with the radius that suits the outline best, because with the radius through the corners a hexagon came out as a rectangle. "Before" is the function in the second release.
+
+| Shape | Circle error | Rectangle error | Before | Now |
+|---|---|---|---|---|
+| Sample patch 1, "vaguely round" | 0.049 | 0.059 | circle | circle |
+| Sample patch 2, "vaguely rectangular" | 0.243 | 0.045 | circle | rectangle |
+| Barrel | 0.014 | 0.050 | circle | circle |
+| Cone (its square base), square | 0.063 | 0.000 | circle | rectangle |
+| Pentagon, hexagon, octagon | 0.037, 0.025, 0.014 | 0.060, 0.055, 0.050 | circle | circle |
+| Triangle, equal sides | 0.135 | 0.121 | circle | irregular |
+| L, arms 1 of 4 and 2 of 4 wide | 0.212, 0.156 | 0.167, 0.113 | circle | irregular |
+| L, arms 3 of 4 wide | 0.084 | 0.048 | circle | rectangle |
+| Half circle, closed | 0.242 | 0.056 | circle | rectangle |
+| Ellipse 1.5:1 and 2.5:1 | 0.081, 0.181 | 0.049, 0.046 | circle | rectangle |
+| Wedge 20 x 1 | not tried | 0.041 | irregular | rectangle, 24.4 x 0.6 |
+
+No limit separates the wedge, ellipse and half circle from sample patch 2: their errors are about the same.
 
 Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing after it, 2026-12-24:
 - **B001** (from W001) No call to `fcn_Patch_plotCircularTrajectory` could run. Cause: its first word was `xfunction`. Fix: that word. Guard: `script_test_fcn_Patch_plotCircularTrajectory.m` (new).
