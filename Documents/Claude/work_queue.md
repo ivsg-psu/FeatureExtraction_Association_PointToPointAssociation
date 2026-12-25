@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q009 · S001 · W014 · D009 · T002 · B011 · L001 · R001
+Next IDs: Q010 · S001 · W016 · D013 · T002 · B011 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,89 +16,84 @@ Next IDs: Q009 · S001 · W014 · D009 · T002 · B011 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 00:44*
+*As of: 2026-12-25 15:26*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The demo installs every library the code needs
-*Built and tested hidden. The demo uses the current lab installer and one list of libraries, and opens a menu of five draft demos. The night's repairs are on the same branch.*
+### #1 A second release carries the repairs to other repos
+*MRG2 is merged (80310cb). The notes are in the README, the leftover files are in `Archive/`, and one small option is added. A last merge, then the release.*
 - **Status:** Waiting
 - **Goal:** G1
-- **What:** Look at the demos on screen (T001), then merge the branch `claude/2026-12-25-tests-and-libraries`.
-- **Why:** The old demo left out GeometryClass, which the circular collision check needs. Three functions of the first release also stop with the 2026 release of PathClass.
-- **How:** Start with the review page, `Documents/Documentation_PointToPointAssociation_Review_2026_12_25.md`. T001 is in `Documents/Documentation_PointToPointAssociation_InstallerMigration.md`.
-- **Then:** Sean publishes the second release (W013).
-- **Next by:** Sean
-- **Next:** Read the review page, do T001, then merge.
-- **Sean's part:** Light: one look, two answers, one merge
-- **Duration:** Sean 20 min
-- **Can start:** when Sean is back
-- **Waits on:** Sean's return (Sean, 2026-12-25 12:35 AM, in the Kit's chat: "let's hold off on the merges until after Sean returns")
-- **As of:** 2026-12-25 00:44
-- **ID:** W005
-
-### #2 A second release carries the repairs to other repos
-*The notes are drafted. The first release has three functions that stop with the 2026 PathClass.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Publish a second full release after the merge.
-- **Why:** Installers fetch the latest release, not `main`, so other repos keep the broken functions until then.
-- **How:** Draft notes: the review page, section 4. Before it, their entry in the main demo's revision history moves to the README's Release notes (README, "Making a release").
+- **What:** Merge the branch `claude/2026-12-25-release-notes`, then publish the full release `PointToPointAssociation_2026_12_25`.
+- **Why:** Installers fetch the latest release, not `main`. The first release has three functions that stop with the 2026 PathClass.
+- **How:** The merge message (MRG3) and the release notes are in the work folder, `commits\PointToPointAssociation\`. Never a pre-release: installers skip those.
 - **Then:** An install from a repo that lists this library is tried; that has never been checked.
-- **Next by:** Claude
-- **Next:** After the merge, move the notes and post the release request.
-- **Sean's part:** Light: publishes the release
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** after the merge of W005
-- **Waits on:** the merge of W005
-- **As of:** 2026-12-25 00:44
+- **Next by:** Sean
+- **Next:** Merge, then publish.
+- **Sean's part:** Light: one merge, one release
+- **Duration:** Sean 10 min
+- **Can start:** now
+- **Waits on:** Sean's merge
+- **As of:** 2026-12-25 15:26
 - **ID:** W013
 
-### #3 All tests run without a person and check their answers
-*Every function now has a test script. There is no runner in the repo yet, and many older scripts only run the function without checking its answer.*
+### #2 A rectangular patch is recognized as a rectangle
+*Sean, 2026-12-25: write the rectangle fit (Q007 B, D010). Today a square is called a circle, and a long rectangle irregular.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** Write the rectangle part of `Functions/fcn_Patch_inferPrimitive.m`.
+- **Why:** Its header has promised rectangles since 2022, and barricades are rectangles.
+- **How:** Fit a circle and a rectangle, and keep the better one; if neither fits, the patch stays irregular. C. Beal's notes for the fit are in the file. Tests first, with shapes whose answers are known, turned at several angles.
+- **Then:** The header and the README line are corrected.
+- **Next by:** Sean
+- **Next:** Answer Q009 (which numbers describe a rectangle).
+- **Sean's part:** Light: one answer
+- **Duration:** Claude 1 h, Sean 2 min
+- **Can start:** when Q009 is answered, after the merge of W013
+- **Waits on:** Q009
+- **As of:** 2026-12-25 15:26
+- **ID:** W015
+
+### #3 The last files follow the template's names and form
+*Sean, 2026-12-25: "the repo isn't yet following the template form." The folders do now; some older files inside `Functions/` do not.*
+- **Status:** Now
+- **Goal:** G3
+- **What:** Settle the names and form that still differ from the lab's template.
+- **Why:** The repo should look like the lab's other repos.
+- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) `script_test_fcn_Patch_construction_site.m` tests no function of its own; it is a study, and could become a demo. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway.
+- **Then:** nothing more
+- **Next by:** Claude
+- **Next:** Send RepoCensus the request about `conditionalMin`.
+- **Sean's part:** Light: agrees to the new name
+- **Duration:** Claude 1 h, Sean 5 min
+- **Can start:** after the merge of W013
+- **As of:** 2026-12-25 15:26
+- **ID:** W014
+
+### #4 All tests run without a person and check their answers
+*Every `fcn_` function has a test script. There is no runner in the repo yet, and many older scripts only run the function without checking its answer.*
 - **Status:** Now
 - **Goal:** G2
 - **What:** Add a test runner, and real checks to the older scripts.
 - **Why:** Functions that could not run went unnoticed for years.
-- **How:** A runner exists in Claude's work folder only (`scratch\claudeRun_suite.m`). `script_test_fcn_Patch_checkCollisions.m:7` adds a folder that exists only on another person's computer, and its comments label `df` and `dr` the wrong way round (lines 40-41, and the same in `script_test_fcn_Patch_checkStraightCollisions.m`). `script_test_fcn_Patch_construction_site.m` takes about 4 minutes. Three tests need mouse clicks and skip themselves under `matlab -batch`.
+- **How:** A runner exists in Claude's work folder only (`scratch\claudeRun_suite.m`). `script_test_fcn_Patch_checkCollisions.m:7` adds a folder that exists only on another person's computer, and its comments label `df` and `dr` the wrong way round (lines 40-41, and the same in `script_test_fcn_Patch_checkStraightCollisions.m`). `script_test_fcn_Patch_construction_site.m` takes about 5 minutes. Two tests need mouse clicks and skip themselves under `matlab -batch`.
 - **Then:** The runner is used before every release.
 - **Next by:** Claude
 - **Next:** Propose the runner and the order in which tests get checks.
 - **Sean's part:** Light: agrees to the plan
 - **Duration:** Claude 2 h, Sean 10 min
-- **Can start:** after the merge of W005
-- **As of:** 2026-12-25 00:44
+- **Can start:** after the merge of W013
+- **As of:** 2026-12-25 15:26
 - **ID:** W007
-
-### #4 The repo holds no leftover or doubled files
-*Seen in the list of tracked files.*
-- **Status:** Someday
-- **Goal:** G3
-- **What:** Decide which leftover files go.
-- **Why:** Doubled files drift apart, as the two old demos already have.
-- **How:** Two PowerPoint lock files in `Documents/` (now git-ignored, still tracked); two `.DS_Store` files; `script_demo_PointToPointAssociation_OLD.m` twice, with different content; `testDatasetVehicle.mat` twice, identical (root and `Data/`); `README_old.md`. Also `Data/testDataset1.mat` and `Data/twoPatches.mat`, which nothing uses.
-- **Then:** Claude untracks or removes only what Sean names.
-- **Next by:** Sean
-- **Next:** Say which of these may go.
-- **Sean's part:** Light: one decision
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** someday
-- **As of:** 2026-12-25 00:28
-- **ID:** W009
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
-### Set aside for Sean
-*Unattended work of 2026-12-25 (the Kit's UNATTENDED_2026-12-25.md, quoting Sean).*
-- The merge, the second release, T001, and the three tests that need mouse clicks: review page, section 5.
-
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q007** What should `fcn_Patch_inferPrimitive` in PointToPointAssociation do with rectangles? Its header promised them, but that part was never written. Assumed: A. (A) Leave rectangles out for now; the header says so, and a square is taken as a circle. (B) Write the rectangle fit; Sean first says which numbers should describe a rectangle.
-- **Q008** Should `fcn_Patch_plotPatch` in PointToPointAssociation show the points of each patch? The drawing was switched off in March 2022, with no reason given. Assumed: A. (A) Keep them hidden, with working handles, so every plot looks as it did. (B) Show them as black stars again; every plot of a patch then changes.
+- **Q009** Which numbers should describe a rectangle found by `fcn_Patch_inferPrimitive` in PointToPointAssociation (its `primparams`)? A circle has [xCenter yCenter radius]. (A) Five numbers: xCenter, yCenter, length, width, angle; length is the longer side, and the angle (rad) is that side's direction from the X axis. (B) The four corners, as eight numbers. (C) Something else: Sean says what.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T001** How the demo menu and the five demos look on screen: `Documents/Documentation_PointToPointAssociation_InstallerMigration.md`, "Tests for the user".
+- none
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -123,6 +118,9 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B010** (2026-12-25) The two collision checks looked at `df` when checking `dr` and `w` for being empty. Fix: the right fields. Guard: case B010 in both test scripts (in `checkCollisions` a later check already caught it, so that case passed before the fix too).
 
 ## Finished (newest first)
+- 2026-12-25 W009: seven leftover files moved to `Archive/`, one test renamed after its function, four system files no longer tracked (two `.DS_Store`, two PowerPoint lock files). `Data/testDataset1.mat` and `Data/twoPatches.mat` stay.
+- 2026-12-25 `fcn_Patch_plotPatch` has an optional fourth input, `flag_show_points` (Q008, D011).
+- 2026-12-25 W005: Sean looked at the demos (T001: "All clear and readable") and merged MRG2 (80310cb).
 - 2026-12-25 W008: README formats and examples, and the headers of nine functions, corrected.
 - 2026-12-25 W011, W012: `fcn_Patch_inferPrimitive` and `fcn_Patch_plotPatch` repaired, and test scripts written for the five functions that had none (B006 to B010, Item notes above; 250b70b).
 - 2026-12-25 W010: the straight collision test passes. The function was right in all seven examples (checked with a second method); the test's expected points in Examples 1, 4, 6 and 7 were wrong and are corrected.

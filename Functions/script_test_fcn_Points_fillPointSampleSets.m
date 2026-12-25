@@ -1,6 +1,6 @@
-% script_test_fcn_Points_fillSampleSets.m
+% script_test_fcn_Points_fillPointSampleSets.m
 % This is a script to exercise the function:
-% fcn_Points_fillSampleSets.m
+% fcn_Points_fillPointSampleSets.m
 
 % This function was adapted on 2022_01_12 by C. Beal from S. Brennan's
 % script_test_fcn_Path_fillSamplePaths
@@ -11,12 +11,17 @@
 % -- adapted for XY datasets without path ordering
 % 2022_07_01
 % -- added sections and two test examples
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- named after its function (it was script_test_fcn_Points_fillSampleSets)
+% -- checks the size of each set
 
 clc, close all
 %% Setup
 
 % Call the function to fill in an array of "dataset" type
 datasets_array = fcn_Points_fillPointSampleSets;
+assert(isequal(cellfun(@numel,datasets_array),2*[56 56 51]));
+assert(all(cellfun(@(oneSet) size(oneSet,2)==2, datasets_array)));
 
 
 %% Example 1

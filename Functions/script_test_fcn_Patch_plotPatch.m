@@ -41,6 +41,32 @@ assert(isequal([pointsLine.XData' pointsLine.YData'],[orangePatch.pointsX orange
 fprintf("\nCall A: At this point, you should have one figure open with an orange patch plotted and\nthe 1x1 handle variables h1 and hpts1 in the workspace.\n\n");
 pause();
 
+%% Example 1b
+% Show the points of a patch as black stars
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+figure(11); clf;
+flag_show_points = 1; % 1 shows the points; 0, or leaving it out, hides them
+[~, shownPoints] = fcn_Patch_plotPatch(orangePatch,11,[],flag_show_points); % [] plots every patch
+shownLine = handle(shownPoints);
+assert(strcmp(shownLine.Visible,'on') && strcmp(shownLine.Marker,'*'));
+assert(isequal([shownLine.XData' shownLine.YData'],[orangePatch.pointsX orangePatch.pointsY]));
+
+% They are shown also when no handles are asked for
+figure(12); clf;
+fcn_Patch_plotPatch(orangePatch,12,1,1);
+assert(isscalar(findall(figure(12),'Type','line','Marker','*','Visible','on')));
+
+% By default they are hidden, and not even made unless their handles are
+% asked for
+hiddenLine = handle(hpts1);
+assert(strcmp(hiddenLine.Visible,'off'));
+figure(13); clf;
+fcn_Patch_plotPatch(orangePatch,13);
+fcn_Patch_plotPatch(orangePatch,13,1,0);
+assert(isempty(findall(figure(13),'Type','line')));
+close([11 12 13]);
+figure(f1);
+
 %% Example 2
 % Create and plot a test patch that is gray and very vaguely rectangular
 

@@ -39,33 +39,8 @@
 %   % PointToPointAssociation_2026_12_24
 %
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_PointToPointAssociation
-%   % * Moved to IVSG template v1.10. The libraries are now listed in
-%   %   dependencies.json and their latest releases are installed; before,
-%   %   this script fetched two libraries at fixed 2023 versions, and left
-%   %   out GeometryClass, which the circular collision check needs
-%   % * The examples that were in this script are now demos in the
-%   %   DemoScripts folder, run from a menu
-%   % * The example that needs mouse clicks is not in the menu; it is in
-%   %   script_test_fcn_Points_fillPointSetViaUserInputs
-%   % * The test data moved from Functions to the new Data folder
-% - In fcn_Points_plotLaneMarkers and fcn_Points_plotTrajectoryFromPath
-%   % * They run again with the 2026 release of PathClass, whose function
-%   %   for lines beside a path has changed
-% - In fcn_Points_checkInputsToFunctions
-%   % * The 'traversals' check no longer needs PathClass, and works again
-% - In script_test_fcn_Patch_checkStraightCollisions
-%   % * Four expected answers were wrong; the function was right
-% - In fcn_Patch_inferPrimitive
-%   % * Runs again, and finds circles. A long, thin patch stays irregular
-% - In fcn_Patch_plotPatch
-%   % * The handles of the points can be used again; they were all 0
-% - In fcn_Patch_plotStraightCollisions and fcn_Patch_plotCircularCollisions
-%   % * They work when the flags or the objects are given as a column
-% - In fcn_Patch_checkCollisions and fcn_Patch_checkStraightCollisions
-%   % * An empty rear distance or width gives a clear message
-% - Headers of nine functions corrected, and test scripts added for five
-%   % functions that had none
+% - Lab installer, demo menu, and repaired patch functions: see README.md,
+%   % "Release notes", release PointToPointAssociation_2026_12_25
 
 % TO-DO:
 %

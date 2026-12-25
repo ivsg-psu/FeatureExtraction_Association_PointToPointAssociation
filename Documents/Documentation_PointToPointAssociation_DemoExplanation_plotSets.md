@@ -2,8 +2,6 @@
 
 *Script `DemoScripts/script_demo_PointToPointAssociation_plotSets.m`; it shows `fcn_Points_fillPointSampleSets` and `fcn_Points_plotSetsXY`. Menu option 1 of `script_demo_PointToPointAssociation`.*
 
-**Status:** draft, not yet seen by Sean.
-
 ## How to run it
 
 After `script_demo_PointToPointAssociation` has run once (it sets the path), type:
@@ -44,4 +42,4 @@ fcn_Points_plotSetsXY(sampleSets, 1);         % plot them all in figure 1
 
 ## Where it is tested
 
-`Functions/script_test_fcn_Points_plotSetsXY.m` and `Functions/script_test_fcn_Points_fillSampleSets.m`.
+`Functions/script_test_fcn_Points_plotSetsXY.m` and `Functions/script_test_fcn_Points_fillPointSampleSets.m`.

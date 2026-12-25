@@ -1,8 +1,6 @@
 # Demo: match map points to seen points along a drive
 
-*Script `DemoScripts/script_demo_PointToPointAssociation_followPath.m`; it shows `fcn_Points_pairXYdata` and `fcn_Points_calcPairStatistics` at work. Menu option 5 of `script_demo_PointToPointAssociation`. It comes from `Functions/script_AssociatePointsIncremental.m`, by C. Beal.*
-
-**Status:** draft, not yet seen by Sean.
+*Script `DemoScripts/script_demo_PointToPointAssociation_followPath.m`; it shows `fcn_Points_pairXYdata` and `fcn_Points_calcPairStatistics` at work. Menu option 5 of `script_demo_PointToPointAssociation`. It comes from `Archive/script_AssociatePointsIncremental.m`, by C. Beal.*
 
 ## How to run it
 

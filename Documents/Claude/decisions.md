@@ -52,3 +52,19 @@ Affects: W005, Documents/Documentation_PointToPointAssociation_InstallerMigratio
 Work unattended for the rest of the night and perhaps into the next day: "let's hold off on the merges until after Sean returns. Each commit can be added to the same merge."
 Why: Sean is away.
 Affects: W005, W013.
+
+## D009 · 2026-12-25, about 15:20 ET · Sean Brennan (clicked in this session)
+The demo menu and the five demos are "All clear and readable".  ← T001
+Affects: W005; the draft marks come off.
+
+## D010 · 2026-12-25, about 15:20 ET · Sean Brennan (clicked in this session)
+Write the rectangle fit of `fcn_Patch_inferPrimitive`.  ← Q007
+Affects: W015. Which numbers describe a rectangle: Q009.
+
+## D011 · 2026-12-25, about 15:20 ET · Sean Brennan (typed in this session)
+"Add input option to show points, but default is to keep them hidden"  ← Q008
+Affects: `fcn_Patch_plotPatch`.
+
+## D012 · 2026-12-25 15:21 ET · Sean Brennan (typed in this session)
+"for PointToPoint, the repo isn't yet following the template form. For example, there's multiple scripts at the root folder"
+Affects: W009 (leftover files, now in `Archive/`), W014 (what still differs).

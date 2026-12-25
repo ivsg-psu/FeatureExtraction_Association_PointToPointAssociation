@@ -4,7 +4,7 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 %
 % FORMAT: 
 %
-%       [h,hpts] = fcn_Patch_plotPatch(patchArray,{fig_num},{indices})
+%       [h,hpts] = fcn_Patch_plotPatch(patchArray,{fig_num},{indices},{flag_show_points})
 %
 % INPUTS:
 %
@@ -18,14 +18,16 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 %      (OPTIONAL INPUTS)
 %      fig_num: a figure number to plot into
 %      indices: a vector of indices indicating which patch objects to plot
+%      flag_show_points: 1 to show the points of each patch as black stars;
+%         0 (default) to keep them hidden. With this input, indices may be
+%         given as [] to plot every patch
 %
 % OUTPUTS:
 %
 %      h: a vector of handles to the resulting patch objects plotted in
 %         order of the indices (if provided)
 %      hpts: a vector of handles to the points of each patch, in order of
-%            the indices (if provided). The points are not shown; to show
-%            them: set(hpts,'Visible','on')
+%            the indices (if provided)
 %
 % DEPENDENCIES:
 %
@@ -44,6 +46,7 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 %     -- wrote the code
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- the points' handles (hpts) can be used again; they were all 0
+%     -- added flag_show_points, to show the points
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_this_is_a_new_figure = 1; % Flag to check to see if this is a new figure
@@ -70,7 +73,7 @@ end
 
 if flag_check_inputs == 1
     % Are there the right number of inputs?
-    if nargin < 1 || nargin > 3
+    if nargin < 1 || nargin > 4
         error('Incorrect number of input arguments')
     end
     
@@ -90,10 +93,21 @@ else
 end
 
 % Did the user provide a specific index vector?
-if 3 == nargin
+if 3 == nargin || (4 == nargin && ~isempty(varargin{2}))
     idxVec = varargin{2};
-else    
+else
     idxVec = (1:length(patchArray))';
+end
+
+% Does the user want to see the points?
+flag_show_points = 0; % Default is to keep them hidden
+if 4 == nargin && ~isempty(varargin{3})
+    flag_show_points = varargin{3};
+end
+if flag_show_points
+    pointsVisible = 'on';
+else
+    pointsVisible = 'off';
 end
 
 %% Main body of the code
@@ -122,11 +136,11 @@ h = zeros(NumPatches,1);
 hpts = zeros(NumPatches,1);
 for i_patch= 1:NumPatches
     h(i_patch) = patch(patchArray(idxVec(i_patch)).pointsX,patchArray(idxVec(i_patch)).pointsY,patchArray(idxVec(i_patch)).color);
-    % The points are made only when their handles are asked for, and they are
-    % not shown: showing them was switched off in March 2022
-    if nargout > 1
+    % The points are made when the user wants to see them, or asks for their
+    % handles. Hidden ones are kept out of legends (HandleVisibility)
+    if flag_show_points || nargout > 1
         hpts(i_patch) = plot(patchArray(idxVec(i_patch)).pointsX,patchArray(idxVec(i_patch)).pointsY,'k*',...
-            'Visible','off','HandleVisibility','off');
+            'Visible',pointsVisible,'HandleVisibility',pointsVisible);
     end
 end
 

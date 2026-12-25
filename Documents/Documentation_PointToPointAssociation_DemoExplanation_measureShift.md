@@ -2,8 +2,6 @@
 
 *Script `DemoScripts/script_demo_PointToPointAssociation_measureShift.m`; it shows `fcn_Points_adjustPointSetStatistics`, `fcn_Points_pairXYdata` and `fcn_Points_calcPairStatistics`. Menu option 2 of `script_demo_PointToPointAssociation`.*
 
-**Status:** draft, not yet seen by Sean.
-
 ## How to run it
 
 After `script_demo_PointToPointAssociation` has run once (it sets the path), type:
