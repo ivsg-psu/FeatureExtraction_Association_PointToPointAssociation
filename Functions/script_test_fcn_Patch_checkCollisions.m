@@ -57,7 +57,7 @@ obstacles(3).color = [0.4, 0.4, 0.4];
 obstacles(3).pointsX = [2.86; 1.94; 1.56; 1.94; 2.86; 3.77; 4.15; 3.77]-16;
 obstacles(3).pointsY = [3.49; 3.87; 4.79; 5.70; 6.08; 5.70; 4.79; 3.87]+10;
 
-[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,tf,fig_num)
+[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,fig_num,tf)
 
 %% Example 2
 % positive radius with a barrels showing single collision
@@ -85,7 +85,7 @@ obstacles(1).pointsX = [2.86; 1.94; 1.56; 1.94; 2.86; 3.77; 4.15; 3.77] + 13;
 obstacles(1).pointsY = [3.49; 3.87; 4.79; 5.70; 6.08; 5.70; 4.79; 3.87];
 
 
-[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,tf,fig_num)
+[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,fig_num,tf)
 
 %% Example 3
 % Vertex/vertices is within track width
@@ -110,7 +110,7 @@ obstacles(1).color = [0.4, 0.4, 0.4];
 obstacles(1).pointsX = [2.86; 1.94; 1.56; 1.94; 2.86; 3.77; 4.15; 3.77] ;
 obstacles(1).pointsY = [3.49; 3.87; 4.79; 5.70; 6.08; 5.70; 4.79; 3.87];
 
-[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,tf,3)
+[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,3,tf)
 
 %% Example 4
 
@@ -152,7 +152,24 @@ obstacles(4).pointsX = [2.86; 1.94; 1.56; 1.94; 2.86; 3.77; 4.15; 3.77].*0.3 + 4
 obstacles(4).pointsY = [3.49; 3.87; 4.79; 5.70; 6.08; 5.70; 4.79; 3.87]*0.3 + 7;
 
 
-[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,tf,fig_num)
+[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0,vehicle,obstacles,fig_num,tf)
+
+%% BUG B002: this script gave the time before the figure number
+% 2026_12_24 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The function takes the figure number first, then the time. The calls above
+% had the two swapped, so each plot went to the wrong figure and lasted the
+% wrong time, with no error message.
+close all
+fig_num = 20001;
+tf = 2;
+fcn_Patch_checkCollisions(x0,vehicle,obstacles,fig_num,tf);
+
+% The plot is in the figure asked for, and in no other
+assert(isequal([findall(groot,'Type','figure').Number],fig_num));
+% The vehicle's path has one point every 0.01 s, so 2 s gives 201 points
+pathLine = findall(groot,'Type','line','LineStyle','-.','Color',[0 0 0]);
+assert(isscalar(pathLine));
+assert(numel(pathLine.XData)==201);
 
 %%
 

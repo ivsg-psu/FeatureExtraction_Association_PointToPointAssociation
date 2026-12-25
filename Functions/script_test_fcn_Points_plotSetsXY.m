@@ -60,3 +60,13 @@ for i_set = 1:length(datasets3)
     text(datasets3{i_set}(1,1),datasets3{i_set}(1,2),'Start');
 end
 
+%% BUG B004: an empty figure number
+% 2026_12_24 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now opens a new figure, the same as leaving
+% the figure number out.
+figuresBefore = numel(findall(groot,'Type','figure'));
+h = fcn_Points_plotSetsXY(dataset,[]);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
+plottedLine = handle(h);
+assert(isequal([plottedLine.XData' plottedLine.YData'],dataset{1}));
+

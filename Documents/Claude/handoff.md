@@ -1,11 +1,11 @@
 # Handoff — 2026-12-24
-Was doing: first session, setup only (skill bc-setup). `CLAUDE.md` is filled in from the repo; 9 cards and 3 questions are in `work_queue.md`.
-Branch: claude/2026-12-24-kit-add (commit: see git log). No merge requested: it holds setup files only.
-Files touched (uncommitted): none after the setup commit.
+Was doing: setup (bc-setup), then the first job: four bugs shown by a failing test, fixed and retested (B001 to B004 in `work_queue.md`, Item notes).
+Branch: claude/2026-12-24-kit-add (commits: see git log). It holds the setup files and the fixes; Sean is asked to merge it, then to publish the first release (W003).
+Files touched (uncommitted): none after the commit.
 Running now: nothing
-Next step: Sean gives the repo its first goal. If it is a fix, start with W001 (`xfunction` on line 1 of `Functions/fcn_Patch_plotCircularTrajectory.m`).
-Open questions: Q001 (goals), Q002 (first release), Q003 (units and axes), all in `work_queue.md`.
-Waiting on the user: the first goal, and Q001 to Q003.
-Gotchas found this session: in `CLAUDE.md`, Gotchas. Nothing was run in MATLAB: every finding comes from reading.
-Commit message ready: none
-Context not carried over: the PowerPoint, PDF and .mat files were not opened; the libraries this repo depends on were not read.
+Next step: after the merge, a new branch from `origin/main`; then W005 (one list of libraries) and W010 (the straight collision test fails its first check, an old fault in the test).
+Open questions: Q003 (units and axes), in `work_queue.md`.
+Waiting on the user: the merge and the release.
+Gotchas found this session: in `CLAUDE.md`, Gotchas. The GeometryClass library is not installed here: the circular collision test ran with a stand-in in the work folder's `scratch\standin\`, so its collision answers are not checked against the real library.
+Commit message ready: the merge message and the release notes are in the work folder, `commits\PointToPointAssociation\`.
+Context not carried over: hidden test runs use `scratch\runTests.m` and `scratch\claudeRun_tests1.m` to `claudeRun_tests3.m` in the work folder.

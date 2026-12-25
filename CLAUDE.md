@@ -18,7 +18,7 @@
 ## Purpose
 A MATLAB library that associates 2D point data: it finds matches between sets of (X,Y) points, measures their error, and simulates bias and noise (from README.md, checked against `Functions/fcn_Points_*.m`). It also holds "patch" functions the README barely mentions: objects such as barrels, cones and barricades as outlines, and checks for collisions between them and a vehicle on a straight or circular path (from `Functions/fcn_Patch_checkCollisions.m:2-5`, `fcn_Patch_checkStraightCollisions.m:2-5`).
 - For whom: IVSG repos that list it as a dependency (from the Kit's setup message, quoting RepoCensus; which repos: waiting on Sean).
-- State: last code work in 2023; no GitHub release (from `gh release list`, 2026-12-24). The circular collision plot looks broken (W001).
+- State: no GitHub release yet (from `gh release list`, 2026-12-24; W003).
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -72,5 +72,5 @@ What running would change:
 - No function or test was found that saves over a tracked file (from a search for save, write and delete calls).
 
 Other traps:
-- `fcn_Patch_checkCollisions` takes `(fig_num, t_f)`, `fcn_Patch_checkStraightCollisions` takes `(t_f, fig_num)`: opposite orders (W002).
+- `fcn_Patch_checkCollisions` takes `(fig_num, t_f)`, `fcn_Patch_checkStraightCollisions` takes `(t_f, fig_num)`: opposite orders (B002).
 - With exactly 4 inputs, both collision functions stop and wait for typed input (from fcn_Patch_checkCollisions.m:146, fcn_Patch_checkStraightCollisions.m:132).

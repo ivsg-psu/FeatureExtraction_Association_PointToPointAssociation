@@ -44,6 +44,12 @@ function [pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairX
 % This function was written on 2022_01_21 by C. Beal
 % Questions or comments? cbeal@bucknell.edu
 
+% Revision history:
+% 2022_01_21
+% -- wrote the code
+% 2026_12_24 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- fixed an index error when data set B has more points than data set A
+
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_do_plots = 0; % Flag to plot the final results
 flag_check_inputs = 1; % Flag to perform input checking
@@ -86,7 +92,8 @@ end
 % Find mutual matches between nearest neighbors. These points are "most" in
 % agreement in that they are mutual nearest neighbor matches. Also check
 % the distance between matches to make sure they are appropriately matched
-mutualA = zeros(max(length(idxAtoB),length(idxBtoA)),1);
+% (one flag per point in data set A, so that it can pick rows of xyDataA)
+mutualA = zeros(length(idxAtoB),1);
 for i = 1:length(idxAtoB)
     if(idxBtoA(idxAtoB(i)) == i && distAtoB(i) <= maxDist)
         mutualA(i) = 1;
