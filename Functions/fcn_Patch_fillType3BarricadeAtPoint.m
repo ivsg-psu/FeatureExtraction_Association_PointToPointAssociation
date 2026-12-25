@@ -1,20 +1,21 @@
-function [type3Barricade] = fcn_Patch_fillConeAtPoint(xylocation,orientation)
-% fcn_Patch_fillBarrelAtPoint
-% Plots a 2D barrel at the user's desired location with the user's desired
-% orientation
+function [type3Barricade] = fcn_Patch_fillType3BarricadeAtPoint(xylocation,orientation)
+% fcn_Patch_fillType3BarricadeAtPoint
+% Makes the patches of a type 3 barricade, seen from above, at each location
+% given. It plots nothing: use fcn_Patch_plotPatch for that
 %
 % FORMAT:
 %
-%       samplePatches = fcn_Patch_fillBarrelAtPoint(location,orientation)
+%       type3Barricade = fcn_Patch_fillType3BarricadeAtPoint(xylocation,orientation)
 %
 % INPUTS:
-%      xylocation: [1x2] matrix of [x y] points, representing the location of
-%      the barrel
-%      orientation: -----------,representing the orientation of the barrel
+%      xylocation: [Nx2] matrix of [x y] points (m), the center of each
+%      barricade
+%      orientation: [Nx1] vector, how far each barricade is turned (rad)
 %
 % OUTPUTS:
 %
-%      barrelPatch: an cell array of datasets
+%      type3Barricade: a structure array of patches, 3 per barricade: its
+%      two stands, then its board
 %
 % DEPENDENCIES:
 %
@@ -31,6 +32,9 @@ function [type3Barricade] = fcn_Patch_fillConeAtPoint(xylocation,orientation)
 % Revision history:
 %      2020_07_15
 %      -- wrote the code
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      -- corrected the name on the first line and the header, which named
+%      other functions
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

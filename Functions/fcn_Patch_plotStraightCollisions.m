@@ -1,6 +1,8 @@
 function fcn_Patch_plotStraightCollisions(collFlags,collLoc,clearance,bodyCollLoc,vehicle,h0,varargin)
-% fcn_Patch_plotPatch
-% Plots a visual representation of the objects in a patch structure array
+% fcn_Patch_plotStraightCollisions
+% Plots a vehicle on a straight path at the moment it hits each object, or
+% passes closest to it. Its inputs come from
+% fcn_Patch_checkStraightCollisions
 %
 % FORMAT: 
 %
@@ -46,6 +48,9 @@ function fcn_Patch_plotStraightCollisions(collFlags,collLoc,clearance,bodyCollLo
 % Revision history:
 %     2022_07_06
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- fixed an index error when the flags are a column, as described above
+%     -- corrected the header, which described another function
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -171,7 +176,7 @@ for collInd = 1:length(collFlags)
 
         plot(body3Loc([1:end 1],1),body3Loc([1:end 1],2),'k','linewidth',1);
 
-        if 0 == collFlags(:,collInd)
+        if 0 == collFlags(collInd)
             a = sqrt((body1Loc(1,1) - collLoc(collInd,1))^2 + (body1Loc(1,2) - collLoc(collInd,2))^2);
             b = sqrt((body1Loc(4,1) - collLoc(collInd,1))^2 + (body1Loc(4,2) - collLoc(collInd,2))^2);
             if b > a

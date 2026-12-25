@@ -55,6 +55,7 @@
         <li><a href="#dependencies">Dependencies</a></li>
       </ul>
     </li>
+    <li><a href="#demos">Demos</a></li>
     <li>
     <a href="#functions">Functions</a>
     <ul>
@@ -71,9 +72,12 @@
           <li><a href="#script_associatepointsincremental">script_AssociatePointsIncremental</a></li>
         </ul>
         </li>
+        <li><a href="#patch-functions">Patch Functions</a></li>
       </ul>
     </li>
     <li><a href="#usage">Usage</a></li>
+    <li><a href="#making-a-release">Making a release</a></li>
+    <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
@@ -101,16 +105,16 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB 2020b or higher. Why? The "digitspattern" command used in the DebugTools utilities was released late 2020 and this is used heavily in the Debug routines. If debugging is shut off, then earlier MATLAB versions will likely work, and this has been tested back to 2018 releases.
+1. Make sure to run MATLAB R2025b or later: this is the release the code is tested on. Two MATLAB toolboxes are needed: the Statistics and Machine Learning Toolbox (to pair points and to add noise), and the Mapping Toolbox (to check a straight path for collisions).
 
 2. Clone the repo
    ```sh
    git clone https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation.git
    ```
 
-3. Run the main code in the root of the folder (script_demo_PointToPointAssociation.m). This will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
+3. Run the main code in the root of the folder (script_demo_PointToPointAssociation.m). The first run downloads the latest release of each library listed in dependencies.json, unzips each into its own folder under .\Utilities, and adds those folders to the MATLAB path. An internet connection is needed for this first run. Later runs use the libraries already there. To force a fresh install, delete the Utilities folder and run the script again.
 
-4. Confirm it works! Run script_demo_PointToPointAssociation. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
+4. Confirm it works! If the code works, the script runs without errors, then opens a menu of demos in its own window (see <a href="#demos">Demos</a>).
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 
@@ -121,9 +125,13 @@ To get a local copy up and running follow these simple steps.
 ### Directories
 The following are the top level directories within the repository:
 <ul>
-	<li>Documents: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
+	<li>Data: Small sets of points used by the demos and tests, described in Data/README_DATA.md.</li>
+	<li>DemoScripts: The demos, run from the menu of the main demo script.</li>
+	<li>Documents: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository, with one explanation file per demo.</li>
 	<li>Functions: The majority of the code for the point and patch association functionalities are implemented in this directory. All functions as well as test scripts are provided.</li>
-	<li>Utilities: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often other cloned repositories.</li>
+	<li>Images: The images used by this README and the documents.</li>
+	<li>Installer: The function that downloads and installs the libraries, a copy from DebugTools.</li>
+	<li>Utilities: Made by the first run of the main demo script. Holds the libraries this repository uses, one folder per library. It is not part of the repository.</li>
 </ul>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
@@ -132,11 +140,32 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
+The libraries this repository uses are listed in dependencies.json, at its root:
 
-* [PathClass_v2023_02_01](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary/blob/main/Releases/PathClass_v2023_02_01.zip?raw=true) - The PathClass repo is used for plotting lane markers and trajectory. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary/blob/main/Releases/PathClass_v2023_02_01.zip?raw=true>
+* [GeometryClass](https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary) - used to check a circular path for collisions.
 
-The dependencies are automatically installed by running the root master script
+* [PathClass](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - used to plot lane markers and trajectories.
+
+They are installed by running the main demo script, each at its latest release. The installer also installs [DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools), which it uses itself, and any library that these libraries list.
+
+<a href="#featureextraction_association_pointtopointassociation">Back to top</a>
+
+***
+
+<!-- DEMOS -->
+## Demos
+
+script_demo_PointToPointAssociation opens a menu of demos. Click one, or type its number. Each plays as panels in one figure, with buttons to step back and forward, pause, and change speed. Each has an explanation file:
+
+| Demo | Shows | Explanation |
+|---|---|---|
+| 1 | Plot sets of points | [plotSets](Documents/Documentation_PointToPointAssociation_DemoExplanation_plotSets.md) |
+| 2 | Shift a set of points, then measure the shift | [measureShift](Documents/Documentation_PointToPointAssociation_DemoExplanation_measureShift.md) |
+| 3 | Add random noise to points, two ways | [addNoise](Documents/Documentation_PointToPointAssociation_DemoExplanation_addNoise.md) |
+| 4 | Pair the points of two sets, within a chosen distance | [pairPoints](Documents/Documentation_PointToPointAssociation_DemoExplanation_pairPoints.md) |
+| 5 | Match map points to seen points along a drive | [followPath](Documents/Documentation_PointToPointAssociation_DemoExplanation_followPath.md) |
+
+Making points with mouse clicks is not in the menu: run script_test_fcn_Points_fillPointSetViaUserInputs to try it.
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 
@@ -174,11 +203,11 @@ FORMAT:
 ```
 **INPUTS:**
 
-datasets: a structure array containing subfields of X and Y 
-coordinates in the following form:
+datasets: a cell array with one N x 2 matrix per data set, with one 
+[X Y] row per point:
 
-    datasets{i_set}.X   
-    datasets{i_set}.Y
+    datasets{i_set}(:,1)   the X values
+    datasets{i_set}(:,2)   the Y values
 
 fig_num is an optional input.
 
@@ -461,12 +490,12 @@ FORMAT:
 ```
 **INPUTS:**
 
-datasets: a structure array containing subfields of X and Y 
-coordinates in the following form:
+datasets: a cell array with one N x 2 matrix per data set, with one 
+[X Y] row per point:
 <ul>
-  datasets{i_set}.X
+  datasets{i_set}(:,1), the X values
     
-  datasets{i_set}.Y
+  datasets{i_set}(:,2), the Y values
 </ul>
 Note that i_set addresses a particular data set structure. Each set
 will be modified separately.
@@ -532,16 +561,16 @@ Adds radial noise to the datasets using R (radius of max noise)
 
 FORMAT: 
 ```MATLAB
-      h = fcn_Points_addRadialNoise(datasets,bias,R)
+      datasets_out = fcn_Points_addRadialNoise(datasets,R,(flag_noise_type),(fig_num))
 ```
 **INPUTS:**
 
-datasets: a structure array containing subfields of X and Y 
-coordinates in the following form:
+datasets: a cell array with one N x 2 matrix per data set, with one 
+[X Y] row per point:
 <ul>
-  datasets{i_set}.X
+  datasets{i_set}(:,1), the X values
 
-  datasets{i_set}.Y
+  datasets{i_set}(:,2), the Y values
 </ul>
 Note that i_set addresses a particular data set structure. Each set
 will be modified separately.
@@ -549,6 +578,9 @@ R: radius of max noise
 
 
 OPTIONAL INPUTS:
+
+flag_noise_type: 1 (default) for a distance from 0 to R, all equally likely; 2 for a distance from a bell curve with R as its standard deviation
+
 fig_num: figure number
 
 **OUTPUTS:**
@@ -818,7 +850,7 @@ for i = 1+numMatches:nonMatchesA+numMatches
     plot(pairedXYdata(i,1),pairedXYdata(i,2),'o')
 end
 % Lastly, plot the non-matches in data set B with squares in various colors
-for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesA
+for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesB
     plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
 end
 
@@ -858,7 +890,7 @@ for i = 1+numMatches:nonMatchesA+numMatches
     plot(pairedXYdata(i,1),pairedXYdata(i,2),'o')
 end
 % Lastly, plot the non-matches in data set B with squares in various colors
-for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesA
+for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesB
     plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
 end
 
@@ -1166,13 +1198,32 @@ for locInd = 1:length(xyData{3})
 ***
 
 
+### Patch Functions
+
+A patch is an object, such as a barrel, stored as a closed outline of points. These functions make patches, plot them, and check whether a vehicle would hit them.
+
+<ul>
+	<li>fcn_Patch_fillSamplePatches: loads some sample patches to use for testing the other functions</li>
+	<li>fcn_Patch_fillBarrelAtPoint, fcn_Patch_fillConeAtPoint, fcn_Patch_fillSquareAtPoint, fcn_Patch_fillType3BarricadeAtPoint: make a patch of that shape at a chosen place and orientation</li>
+	<li>fcn_Patch_fillPatchArrayViaUserInputs: makes patches from points clicked in a figure with the mouse</li>
+	<li>fcn_Patch_insertPoints: adds points to a patch, keeping them in order around its outline</li>
+	<li>fcn_Patch_determineAABB: finds the box, lined up with the X and Y axes, that just holds a patch</li>
+	<li>fcn_Patch_inferPrimitive: finds whether a patch is close enough to round to be described as a circle, and fits that circle. Rectangles are planned but not written</li>
+	<li>fcn_Patch_plotPatch: plots patches</li>
+	<li>fcn_Patch_checkStraightCollisions: checks whether a vehicle on a straight path hits any of the patches, and where; if not, how close it comes</li>
+	<li>fcn_Patch_checkCollisions: the same, for a vehicle on a circular path</li>
+</ul>
+
+<a href="#featureextraction_association_pointtopointassociation">Back to top</a>
+***
+
 <!-- USAGE EXAMPLES -->
 ## Usage
 <!-- Use this space to show useful examples of how a project can be used.
 Additional screenshots, code examples and demos work well in this space. You may
 also link to more resources. -->
 
-1. Open MATLAB and navigate to the Functions directory
+1. Open MATLAB and run script_demo_PointToPointAssociation once, from the root of the folder: it puts every folder on the MATLAB path
 
 2. Run any of the various test scripts, such as
    ```sh
@@ -1185,6 +1236,33 @@ also link to more resources. -->
 _For more examples, please refer to the [Documentation] 
 
 https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/tree/main/Documents)_
+
+<a href="#featureextraction_association_pointtopointassociation">Back to top</a>
+***
+
+<!-- MAKING A RELEASE -->
+## Making a release
+
+Other repositories install the latest GitHub release of this one, not its main branch, so a change reaches them only through a release.
+
+1. Run every test script in Functions. Three need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs, script_test_fcn_Points_fillSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs.
+2. Move the finished notes from the REVISION HISTORY of script_demo_PointToPointAssociation.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
+3. Commit, and merge into main.
+4. On GitHub, choose "Draft a new release". Use the name PointToPointAssociation_ and the date, for example PointToPointAssociation_2026_12_24, as both the tag and the title. Publish it as a full release, not a pre-release: the installer skips those.
+
+<a href="#featureextraction_association_pointtopointassociation">Back to top</a>
+***
+
+<!-- RELEASE NOTES -->
+## Release notes
+
+### PointToPointAssociation_2026_12_24
+
+The first release. It fixed three functions:
+
+* fcn_Points_pairXYdata no longer stops with an error when the second set has more points than the first.
+* fcn_Patch_plotCircularTrajectory runs again; before, asking fcn_Patch_checkCollisions for a plot always stopped with an error.
+* fcn_Points_plotSetsXY(datasets, []) opens a new figure instead of stopping with an error.
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 ***

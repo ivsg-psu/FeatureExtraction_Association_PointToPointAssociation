@@ -67,6 +67,8 @@ function [collFlag,time,location,clearance,bodyLoc] = fcn_Patch_checkStraightCol
 % Revision history:
 %     2022_03_03
 %     -- adapted the code from the code for circular trajectories
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- the checks for an empty dr and w look at dr and w, not at df
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -116,10 +118,10 @@ if flag_check_inputs == 1
     if isfield(vehicle,'df') && isempty(vehicle.df)
         error('CG-front axle distance empty.')
     end
-    if isfield(vehicle,'dr') && isempty(vehicle.df)
+    if isfield(vehicle,'dr') && isempty(vehicle.dr)
         error('CG-rear axle distance empty.')
     end
-    if isfield(vehicle,'w') && isempty(vehicle.df)
+    if isfield(vehicle,'w') && isempty(vehicle.w)
         error('Vehicle width empty.')
     end
 end

@@ -1,0 +1,76 @@
+% script_test_fcn_Points_checkInputsToFunctions.m
+% This is a script to exercise the function:
+% fcn_Points_checkInputsToFunctions.m
+%
+% This script was written on 2026_12_25 by S. Brennan (drafted with Claude)
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Points_checkInputsToFunctions
+%   % * First write of the script
+
+% TO-DO:
+% (none)
+
+%% Set up the workspace
+close all
+
+%% DEMO cases: figures start with 1
+
+%% DEMO 10001: a path that is correct
+examplePath = [0 0; 1 2; 3 4]; % N x 2 points, with at least two rows
+
+fcn_Points_checkInputsToFunctions(examplePath, 'path'); % says nothing when the input is correct
+
+%% DEMO 10002: a list of traversals that is correct
+oneTraversal.X = [0; 1];       % x of each point (m)
+oneTraversal.Y = [0; 0];       % y of each point (m)
+oneTraversal.Z = [0; 0];       % z of each point (m)
+oneTraversal.Station = [0; 1]; % distance along the traversal (m), always increasing
+exampleData.traversal = {oneTraversal, oneTraversal};
+
+fcn_Points_checkInputsToFunctions(exampleData, 'traversals');
+
+%% TEST cases: figures start with 2
+
+%% TEST 20001: wrong inputs are refused
+fcn_INTERNAL_assertRefused([0 0 0; 1 1 1], 'path');  % three columns
+fcn_INTERNAL_assertRefused([0 0], 'path');           % one row
+fcn_INTERNAL_assertRefused([0 0; 1 1], 'paths');     % needs three rows
+fcn_INTERNAL_assertRefused([1 2], 'station');        % needs one column
+fcn_INTERNAL_assertRefused(1, 'stations');           % needs two rows
+
+%% TEST 20002: a wrong traversal inside a list is refused
+wrongTraversal = oneTraversal;
+wrongTraversal.Station = [1; 0]; % decreasing
+wrongData.traversal = {oneTraversal, wrongTraversal};
+errorText = fcn_INTERNAL_assertRefused(wrongData, 'traversals');
+assert(contains(errorText,'strictly increasing'));
+
+%% FAST cases: figures start with 8
+% None: this function has no fast mode.
+
+%% BUG cases
+
+%% BUG B005: every list of traversals was refused
+% The function called a PathClass function that no longer exists. DEMO
+% 10002 fails if this comes back.
+
+%% Fail conditions
+if 1==0
+    %% FAIL 1: a path with three columns
+    fcn_Points_checkInputsToFunctions([0 0 0; 1 1 1], 'path');
+end
+
+%% Functions follow
+function errorText = fcn_INTERNAL_assertRefused(wrongInput, typeName)
+% Checks that the input is refused, and returns the error's text
+errorText = '';
+try
+    fcn_Points_checkInputsToFunctions(wrongInput, typeName);
+catch caughtError
+    errorText = caughtError.message;
+end
+assert(~isempty(errorText));
+end % Ends fcn_INTERNAL_assertRefused

@@ -1,551 +1,221 @@
-%% Introduction to and Purpose of the PointToPoint Code
-% This is a demonstration script to show the primary functionality of the
-% point to point association library.
-%
+%% Introduction to and Purpose of the Code
 % This is the explanation of the code that can be found by running
 %       script_demo_PointToPointAssociation.m
-%
-% This is a script to demonstrate the functions within the PointToPoint code
-% library. This code repo is typically located at:
+% This is a script to demonstrate the functions within the
+% PointToPointAssociation code library. This code repo is typically located
+% at:
 %   https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation
 %
 % If you have questions or comments, please contact Sean Brennan at
-% sbrennan@psu.edu or Aneesh Batchu, aneeshb@psu.edu
+% sbrennan@psu.edu
+%
+% IVSG template: main demo v1.9 (2026-12-23)
+% IVSG template release: v1.10 (2026-12-24)
+%
+% The purpose of the code is to match, compare and plot sets of (X,Y)
+% points: which point in one set belongs with which point in another, and
+% how far apart the two sets are. It also holds "patch" functions, which
+% draw objects such as barrels and check whether a vehicle would hit them.
+%
+% Run this file first. It installs the libraries this repo needs (listed in
+% dependencies.json) into the Utilities folder, puts this repo's folders on
+% the path, then opens a menu of demos.
 
-% TO-DO - move debug tools into utilities and remove the checkinputs capability out of Path class
+% REVISION HISTORY:
+%
+% Releases before the one in progress are one line each; their full notes
+% are in README.md, "Release notes". The release in progress is written in
+% full below. At release time, CUT its entry (not copy) into README.md,
+% "Release notes", and leave one line here in its place.
+%
+% 2023_05_23 by Aneesh Batchu, aneeshb@psu.edu
+% - Started the main script
+%
+% 2023_05_24 by Sean Brennan, sbrennan@psu.edu
+% - Added automatic loading of utilities
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - First GitHub release: see README.md, "Release notes", release
+%   % PointToPointAssociation_2026_12_24
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_PointToPointAssociation
+%   % * Moved to IVSG template v1.10. The libraries are now listed in
+%   %   dependencies.json and their latest releases are installed; before,
+%   %   this script fetched two libraries at fixed 2023 versions, and left
+%   %   out GeometryClass, which the circular collision check needs
+%   % * The examples that were in this script are now demos in the
+%   %   DemoScripts folder, run from a menu
+%   % * The example that needs mouse clicks is not in the menu; it is in
+%   %   script_test_fcn_Points_fillPointSetViaUserInputs
+%   % * The test data moved from Functions to the new Data folder
+% - In fcn_Points_plotLaneMarkers and fcn_Points_plotTrajectoryFromPath
+%   % * They run again with the 2026 release of PathClass, whose function
+%   %   for lines beside a path has changed
+% - In fcn_Points_checkInputsToFunctions
+%   % * The 'traversals' check no longer needs PathClass, and works again
+% - In script_test_fcn_Patch_checkStraightCollisions
+%   % * Four expected answers were wrong; the function was right
+% - In fcn_Patch_inferPrimitive
+%   % * Runs again, and finds circles. A long, thin patch stays irregular
+% - In fcn_Patch_plotPatch
+%   % * The handles of the points can be used again; they were all 0
+% - In fcn_Patch_plotStraightCollisions and fcn_Patch_plotCircularCollisions
+%   % * They work when the flags or the objects are given as a column
+% - In fcn_Patch_checkCollisions and fcn_Patch_checkStraightCollisions
+%   % * An empty rear distance or width gives a clear message
+% - Headers of nine functions corrected, and test scripts added for five
+%   % functions that had none
+
+% TO-DO:
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu
+% - (fill in items here)
 
 
-%% Revision History:
-% 2023_05_23 A. Batchu, aneeshb@psu.edu
-% -- Started the master script
-% 2023_05_24: S. Brennan, sbrennan@psu.edu
-% -- added automatic loading of utilities
+%% Make sure we are running out of root directory
+st = dbstack;
+thisFile = which(st(1).file);
+[filepath,~,~] = fileparts(thisFile);
+repoSettings.StartFolder = pwd; % where MATLAB was, before the cd: the bootstrap says so if it differs
+cd(filepath);
 
-%% Prep the workspace
-close all
-clc
 
-%% Dependencies and Setup of the Code
-% The code requires several other libraries to work, namely the following
-% 
-% * DebugTools - the repo can be found at: https://github.com/ivsg-psu/Errata_Tutorials_DebugTools
-% * PathClassLibrary - the repo can be found at: https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary
-% * GPS - this is the library that converts from ENU to/from LLA
-% * GetUserInputs - this 
-% List what libraries we need, and where to find the codes for each
-clear library_name library_folders library_url
+%% Settings for this repo (EDIT HERE)
+% Everything a repo changes is in this section. The bootstrap block at the
+% end of this file reads these settings; it must not be edited.
 
-ith_library = 1;
-library_name{ith_library}    = 'DebugTools_v2023_04_22';
-library_folders{ith_library} = {'Functions','Data'};
-library_url{ith_library}     = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools/archive/refs/tags/DebugTools_v2023_04_22.zip';
+% Short name of this repo, as used in its demos' names and in its
+% environment flags (MATLABFLAG_POINTTOPOINTASSOCIATION_...). The bootstrap
+% sets the two flags MATLABFLAG_POINTTOPOINTASSOCIATION_FLAG_CHECK_INPUTS
+% and MATLABFLAG_POINTTOPOINTASSOCIATION_FLAG_DO_DEBUG from this name. The
+% library's own functions are named fcn_Points_... and fcn_Patch_...
+repoSettings.RepoShortName = 'PointToPointAssociation';
 
-ith_library = ith_library+1;
-library_name{ith_library}    = 'PathClass_v2023_02_01';
-library_folders{ith_library} = {'Functions'};                                
-library_url{ith_library}     = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary/blob/main/Releases/PathClass_v2023_02_01.zip?raw=true';
+% The MATLAB release this code is tested on. Users on another release are
+% warned at install.
+repoSettings.ExpectedRelease = '2025b';
 
-%% Clear paths and folders, if needed
+% Folders of this repo to add to the MATLAB path
+repoSettings.ProjectFolders = {'Functions','Data','DemoScripts'};
+
+% Class repos only: set to true to create the Submissions and StudentWork
+% folders. Folders go on the path only if listed in ProjectFolders above
+% (for example 'Assignments' or 'Submissions')
+repoSettings.FlagClassRepo = false;
+
+% Dependencies: the GitHub repos this repo needs are listed in the file
+% dependencies.json at the repo root, not here (see README.md,
+% "Dependencies", for its format).
+
+
+%% Settings for installed libraries (EDIT HERE)
+% (none: this repo changes no setting of the libraries it installs)
+
+
+%% START OF STANDARD INSTALLER CODE %%%%%%%%%
+% Only the two flag names below carry the repo's short name.
+
+%%% Clear paths and folders, if needed
+if 1==1
+	clear flag_PointToPointAssociation_Folders_Initialized
+end
+
 if 1==0
-
-   fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
-
+	fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
 end
 
-%% Do we need to set up the work space?
-if ~exist('flag_PointToPoint_Folders_Initialized','var')
-    this_project_folders = {'Functions'}; % {'Functions','Data'};
-    fcn_INTERNAL_initializeUtilities(library_name,library_folders,library_url,this_project_folders);  
-    flag_PointToPoint_Folders_Initialized = 1;
+if 1==0
+	% Resets all paths to factory default
+	restoredefaultpath;
 end
 
 
-%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% See http://patorjk.com/software/taag/#p=display&f=Big&t=Getting%20Started
-% 
-%    _____      _   _   _                _____ _             _           _ 
-%   / ____|    | | | | (_)              / ____| |           | |         | |
-%  | |  __  ___| |_| |_ _ _ __   __ _  | (___ | |_ __ _ _ __| |_ ___  __| |
-%  | | |_ |/ _ \ __| __| | '_ \ / _` |  \___ \| __/ _` | '__| __/ _ \/ _` |
-%  | |__| |  __/ |_| |_| | | | | (_| |  ____) | || (_| | |  | ||  __/ (_| |
-%   \_____|\___|\__|\__|_|_| |_|\__, | |_____/ \__\__,_|_|   \__\___|\__,_|
-%                                __/ |                                     
-%                               |___/                                      
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%% This is a script to exercise the function, fcn_Points_plotSetsXY
-
-
-% Example 1
-% Plots XY positions of one dataset
-fig_num = 1;
-
-dataset = {};
-
-dataset{1} = [1,21;
-              2,2;
-              3,3;
-              4,1;
-              5,4;
-              6,32;
-              7,0.5];
-
-fcn_Points_plotSetsXY(dataset,fig_num)
-title('fcn_Points_plotSetsXY: Example plotting XY positions of one dataset','Interpreter','none')
-
-% Example 2
-% Plots XY positions of three datasets
-
-fig_num = 2;
-
-dataset2 = {};
-dataset2{1} = [1,21;
-              2,2;
-              3,3;
-              4,1;
-              5,4;
-              6,32;
-              7,0.5];
-
-dataset2{2} = dataset{1}*1.8+0.3;
-
-dataset2{3} = [9,2;
-              8,0;
-              2,5;
-              1,1;
-              6,4;
-              10,31;
-              2,1];
-
-fcn_Points_plotSetsXY(dataset2,fig_num)
-title('fcn_Points_plotSetsXY: Example plotting XY positions of three datasets','Interpreter','none')
-
-% Example 3
-% Plots from a sample data set inside fcn_Points_fillPointSampleSets
-
-fig_num = 3;
-datasets3 = fcn_Points_fillPointSampleSets;
-
-fcn_Points_plotSetsXY(datasets3,fig_num);
-title('fcn_Points_plotSetsXY: Example plotting sample data set inside fcn_Points_fillPointSampleSets','Interpreter','none')
-for i_set = 1:length(datasets3)
-    text(datasets3{i_set}(1,1),datasets3{i_set}(1,2),'Start');
-end
-
-%% This is a script to exercise the function, fcn_Points_fillPointSampleSets
-
-% Setup
-% Call the function to fill in an array of "dataset" type
-datasets_array = fcn_Points_fillPointSampleSets;
-
-
-% Example 1
-% We can save one of these as a single "dataset"
-fig_num = 11;
-single_path = {datasets_array{1}};
-
-fcn_Points_plotSetsXY(single_path,fig_num);
-text(single_path{1}(1,1),single_path{1}(1,2),'Start');
-title('fcn_Points_plotSetsXY: Example plotting of one dataset ','Interpreter','none')  
-% Example 2
-% illustrating the different XY points on different plots
-
-for i_set = 1:length(datasets_array)
-    fig_num = i_set*10+2;
-    fcn_Points_plotSetsXY(datasets_array(i_set),fig_num);
-    text(datasets_array{i_set}(1,1),datasets_array{i_set}(1,2),'Start');
-    title(sprintf('fcn_Points_plotSetsXY: Example plotting of dataset: %.0d',i_set),'Interpreter','none'); 
-end
-
-% Example 3
-% All plots on the same graph
-fig_num = 55;
-fcn_Points_plotSetsXY(datasets_array,fig_num);
-title('fcn_Points_plotSetsXY: Example plotting of all datasets in one call','Interpreter','none')
-
-
-
-%% This is a script to exercise the function, fcn_Points_fillPointSetViaUserInputs
-
-% Shows step by step instructions about using function
-
-fig_num = 111;
-h = figure(fig_num);
-hold on;
-
-num_iterations = input('How many point sets do you want to create? [Hit enter for default of 3]:','s');
-if isempty(num_iterations)
-    num_iterations = 3;
+% Do we need to set up the work space?
+if ~exist('flag_PointToPointAssociation_Folders_Initialized','var') || 0==flag_PointToPointAssociation_Folders_Initialized
+	fcn_INTERNAL_setupWorkspace(repoSettings);
+	flag_PointToPointAssociation_Folders_Initialized = 1;
 else
-    num_iterations = str2double(num_iterations);
-end
-fprintf(1,'\n Filling in %.0d point sets.\n',num_iterations);
-fprintf(1,'Instructions: \n');
-fprintf(1,'Left click on the plot to create points. \n');
-fprintf(1,'Right click on the plot to remove points \n');
-fprintf(1,'Double click on the plot to end the set creation. \n');
-fprintf(1,'When the last set is completed, another plot will be created to show results. \n');
-
-    
-% Initialize the paths_array
-clear point_array
-point_array{num_iterations} = [0 0];
-for i_set = 1:num_iterations
-    
-    % Set the title header
-    UserData.title_header = sprintf('Set %.0d of %.0d',i_set,num_iterations);
-    
-    % Save the results
-    set(gcf,'UserData',UserData);
-    
-    pointsXY = fcn_Points_fillPointSetViaUserInputs(fig_num);
-    title('fcn_Points_fillPointSetViaUserInputs: Plotting the points via user inputs','Interpreter','none')
-    point_array{i_set} = pointsXY;
+	fprintf(1,'Skipping installs as it appears this was completed previously in this session.\n');
 end
 
-clear data; close;
-% Plot the results
-fig_num = 222;
-fcn_Points_plotSetsXY(point_array,fig_num);
-title('Plotting the point array (points plotted via user inputs) in a new figure','Interpreter','none')
+%%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
 
 
-%% This is a script to exercise the function, fcn_Points_adjustPointSetStatistics 
-
-% Load some test data sets
-origXYdatasets = fcn_Points_fillPointSampleSets;
-biasx = -2.2;
-biasy = 1.2;
-
-noiseMean = zeros(1,2);
-noiseVariance = zeros(1,2);
-%Corrupt one set of test data with only a systematic bias (for each)
-biasedXYdataset = fcn_Points_adjustPointSetStatistics(origXYdatasets(1),[biasx biasy],noiseMean,noiseVariance);
-
-% Plotting the original data and biased data
-% fh(1) = figure;
-fig_num = 1111;
-figure(fig_num)
-clf;
-axis equal
-grid on
-xlabel('x [m]')
-ylabel('y [m]')
-    
-horig(1) = fcn_Points_plotSetsXY(origXYdatasets(1),figure(fig_num));
-set(horig(1),'color','blue');
-hcorr(1) = fcn_Points_plotSetsXY(biasedXYdataset,figure(fig_num));
-set(hcorr(1),'marker','*')
-set(hcorr(1),'color','blue');
-legend([horig(1) hcorr(1)],{'Original data','Biased data'})
-title('fcn_Points_adjustPointSetStatistics: Plot of the original and biased datasets','Interpreter','none');
-
-%% This is a script to exercise the function, fcn_Points_addRadialNoise 
-
-% Load some test data sets
-origXYdatasets = fcn_Points_fillPointSampleSets;
-
-% Example 1
-% shows addition of radial noise
-
-fig_num = 11111;
-new_set1 = {[0.0 0.0]};
-
-axis([-1 1 -1 1])
-axis square
-title('fcn_Points_addRadialNoise: Demonstrates the addition of radial noise','Interpreter','none');
-fcn_Points_plotSetsXY(new_set1,fig_num);
-
-RadiusMaxNoise = 0.5;
-for i =  1:100
-    datasets_out = fcn_Points_addRadialNoise(new_set1,RadiusMaxNoise);
-    fcn_Points_plotSetsXY(datasets_out,fig_num);
+%% Check if repo is ready for release
+% Slow: runs every test script in the repo. Use before a release only.
+if 1==0
+	if ~exist('fcn_DebugTools_testRepoForRelease','file')
+		fcn_INTERNAL_installLibraries({}, {});
+	end
+	figNum = 999999;
+	repoShortName = ['_' repoSettings.RepoShortName '_'];
+	fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
 end
 
-% Example 2
-% Addition of radial noise for one data set
+%% Start of Demo Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____ _             _            __   _____                          _____          _
+%  / ____| |           | |          / _| |  __ \                        / ____|        | |
+% | (___ | |_ __ _ _ __| |_    ___ | |_  | |  | | ___ _ __ ___   ___   | |     ___   __| | ___
+%  \___ \| __/ _` | '__| __|  / _ \|  _| | |  | |/ _ \ '_ ` _ \ / _ \  | |    / _ \ / _` |/ _ \
+%  ____) | || (_| | |  | |_  | (_) | |   | |__| |  __/ | | | | | (_) | | |___| (_) | (_| |  __/
+% |_____/ \__\__,_|_|   \__|  \___/|_|   |_____/ \___|_| |_| |_|\___/   \_____\___/ \__,_|\___|
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Start%20of%20Demo%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-fig_num = 22222;
-RadiusMaxNoise = 1;
-new_set2 = {origXYdatasets{1}}; %#ok<*CCAT1> 
-datasets_out2 = fcn_Points_addRadialNoise(new_set2,RadiusMaxNoise);
-fcn_Points_plotSetsXY(new_set2,fig_num); 
-fcn_Points_plotSetsXY(datasets_out2,fig_num);
-title('fcn_Points_addRadialNoise: Adding noise to the one of the datasets','Interpreter','none')
+disp('Welcome to the demo code for the PointToPointAssociation library!')
 
-% Example 3
-% Addition of radial noise for many data sets
-fig_num = 33333;
-RadiusMaxNoise = 1;
+%% The demo menu
+% A menu, in its own figure, of the demos in the DemoScripts folder
+% (fcn_PointToPointAssociation_demoMenu, in Functions): click a demo, or
+% type its number. Each says about how long it takes. Each demo is one
+% script that plays its work as panels in one figure. The menu runs it in
+% the base workspace, so its results are there afterward, then prints the
+% one line that runs it outside the menu, so it can be copied. Enter runs
+% the next demo not yet shown; "Play all" runs every demo not yet shown;
+% "Start over" clears the "shown" marks; "Close" (or q) closes the menu.
+% The menu remembers which demos were shown in
+% Data/answersSoFar_PointToPointAssociation_demo.mat (git-ignored). It
+% needs a person, so it is skipped when MATLAB was started with -batch,
+% unless a test gives it answers in advance (see below).
 
-new_set3 = origXYdatasets;
-datasets_out3 = fcn_Points_addRadialNoise(new_set3,RadiusMaxNoise);
-fcn_Points_plotSetsXY(new_set3,fig_num);
-fcn_Points_plotSetsXY(datasets_out3,fig_num);
-title('fcn_Points_addRadialNoise: Adding noise to all the datasets','Interpreter','none')
+% EDIT HERE: false skips the menu (for example, to only install)
+flagShowDemoMenu = true;
 
+% EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
+% its title, and about how long it takes. This is the only list of demos.
+demoList = {
+	'script_demo_PointToPointAssociation_plotSets',      'Plot sets of points',                                  'about 10 s';
+	'script_demo_PointToPointAssociation_measureShift',  'Shift a set of points, then measure the shift',        'about 15 s';
+	'script_demo_PointToPointAssociation_addNoise',      'Add random noise to points, two ways',                 'about 15 s';
+	'script_demo_PointToPointAssociation_pairPoints',    'Pair the points of two sets, within a chosen distance', 'about 15 s';
+	'script_demo_PointToPointAssociation_followPath',    'Match map points to seen points along a drive',        'about 30 s';
+	};
 
-%% This is a script to exercise the function, fcn_Points_calcPairStatistics
-
-% Plotting a sine wave
-time=(0:0.01:1)'; 
-frequency=1; 
-x=sin(2*pi*frequency*time);
-
-% FOR DEBUGGING:
-% figure(88); 
-% plot(time,x,'LineWidth',1.5);
-% title('Sinusoidal wave with a frequency of 1 Hz','Interpreter','none');
-
-% creating a dataset using t and x values 
-data_set = [time x];
-
-% chainging the data set into cell array
-XYdata = {data_set};
-
-% Adding bias to XYdata
-biasx = -0.3;
-biasy = 0.4;
-
-noiseMean = zeros(1,2);
-noiseVariance = zeros(1,2);
-
-biasedXYdata = fcn_Points_adjustPointSetStatistics(XYdata,[biasx biasy],noiseMean,noiseVariance);
-
-
-% Plotting the original and biased data on the same figure
-fig_num = 111111;
-figure(fig_num)
-axis equal
-grid on
-xlabel('t')
-ylabel('x')
-
-Orig = fcn_Points_plotSetsXY(XYdata,figure(fig_num));
-set(Orig,'color','blue');
-biaS = fcn_Points_plotSetsXY(biasedXYdata,figure(fig_num));
-set(biaS,'marker','*')
-set(biaS,'color','blue');
-
-legend([Orig biaS],{'Original data','Biased data'})
-title('fcn_Points_adjustPointSetStatistics: Plot of the original and biased datasets','Interpreter','none');
-
-
-% Run the statistics on the original and biased data
-
-OrignBiasData = [XYdata{1},biasedXYdata{1}];
-
-[errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(OrignBiasData);
-
-fprintf(1,'\n The true RMS error is %.4f. \n',sum(([biasx biasy]).^2,2).^0.5);
-fprintf(1,'The measured RMS error is %.4f. \n',errRMS);
-fprintf(1,'The true variance is %.4f. \n',0);
-fprintf(1,'The measured variance is %.4f. \n',errVar);
-fprintf(1,'The true meanShift in x is %.4f.\n',biasx);
-fprintf(1,'The measured meanShift in x is %.4f. \n',meanShift(1));
-fprintf(1,'The true meanShift in y is %.4f.\n', biasy);
-fprintf(1,'The measured meanShift in y is %.4f. \n',meanShift(2));
-
-% Noisy data
-RadiusMaxNoise = 0.05;
-biasx = 0;
-biasy = 0;
-flag_noise_type = 2;
-NoisyXYData = fcn_Points_addRadialNoise(XYdata,RadiusMaxNoise,flag_noise_type);
-
-axis equal
-grid on
-fig_num = 222222;    
-Orig = fcn_Points_plotSetsXY(XYdata,fig_num);
-set(Orig,'color','blue');
-noisY = fcn_Points_plotSetsXY(NoisyXYData,fig_num);
-set(noisY,'marker','*')
-set(noisY,'color','red')
-
-legend([Orig noisY],{'Original data','Noisy data'})
-title('fcn_Points_addRadialNoise: Plot of the original and noisy datasets','Interpreter','none');
-
-OrignNoisyData = [XYdata{1},NoisyXYData{1}];
-
-[errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(OrignNoisyData);
-
-fprintf(1,'\n The true RMS error is %.4f. \n',sum(([biasx biasy]).^2,2).^0.5);
-fprintf(1,'The measured RMS error is %.4f. \n',errRMS);
-fprintf(1,'The true variance is %.4f. \n',std(sqrt((OrignNoisyData(:,3)-OrignNoisyData(:,1)).^2 + (OrignNoisyData(:,4) - OrignNoisyData(:,2)).^2)).^2);
-fprintf(1,'The measured variance is %.4f. \n',errVar);
-fprintf(1,'The true meanShift in x is %.4f.\n',biasx);
-fprintf(1,'The measured meanShift in x is %.4f. \n',meanShift(1));
-fprintf(1,'The true meanShift in y is %.4f.\n', biasy);
-fprintf(1,'The measured meanShift in y is %.4f. \n',meanShift(2));
-
-
-%% This is a script to exercise the function, fcn_Points_pairXYdata
-
-% Load up some data (simple xy points for now)
-load testDatasetVehicle.mat
-
-% Call the pairing function to obtain the matrix of paired XY data without
-% a limiting radius
-%[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2});
-
-% Define a maximum radius within which to consider data points as pairs
-pairRadius = 1.0;
-
-% Call the pairing function to obtain the matrix of paired XY data
-[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2},pairRadius);
-
-
-% Now plot the matches with stars in various colors (to identify the pairs)
-
-fig_num = 1111111;
-figure(fig_num);
-clf
-hold on
-quiver(pairedXYdata(:,1),pairedXYdata(:,2),pairedXYdata(:,3)-pairedXYdata(:,1),pairedXYdata(:,4)-pairedXYdata(:,2),0,'k','linewidth',1)
-
-for i = 1:numMatches
-    plot([pairedXYdata(i,1) pairedXYdata(i,3)],[pairedXYdata(i,2) pairedXYdata(i,4)],'*')
+if flagShowDemoMenu
+	% Under matlab -batch no one can click, so the menu is skipped, unless
+	% a test has given the answers in
+	% MATLABFLAG_POINTTOPOINTASSOCIATION_DEMO_MENU_RESPONSES (for example
+	% '3|q': run demo 3, then close; '' between two bars is Enter). Answers
+	% given that way never read or write the memory file, so a test leaves
+	% a person's marks as they were.
+	menuResponses = getenv('MATLABFLAG_POINTTOPOINTASSOCIATION_DEMO_MENU_RESPONSES');
+	if batchStartupOptionUsed && isempty(menuResponses)
+		fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
+	else
+		if isempty(menuResponses)
+			menuMemoryFile = fullfile(filepath, 'Data', 'answersSoFar_PointToPointAssociation_demo.mat');
+		else
+			menuMemoryFile = '';
+		end
+		fcn_PointToPointAssociation_demoMenu(demoList, MenuTitle=sprintf('%s demos', repoSettings.RepoShortName), ...
+			MemoryFile=menuMemoryFile, Responses=menuResponses);
+	end
 end
-% Also plot the non-matches in data set A with circles in various colors
-for i = 1+numMatches:nonMatchesA+numMatches
-    plot(pairedXYdata(i,1),pairedXYdata(i,2),'o')
-end
-% Lastly, plot the non-matches in data set B with squares in various colors
-for i = (1+numMatches+nonMatchesA):(nonMatchesA+numMatches+nonMatchesB)
-    plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
-end
-
-title('fcn_Points_pairXYdata: Pairing the nearest points','Interpreter','none')
-
-%% This is a script to exercise the function, fcn_Points_pairXYdata for different pairRadius
-
-% Load up some data (simple xy points for now)
-load testDatasetVehicle.mat
-
-% Call the pairing function to obtain the matrix of paired XY data without
-% a limiting radius
-%[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2});
-
-% Define a maximum radius within which to consider data points as pairs
-pairRadius = 3.0;
-
-% Call the pairing function to obtain the matrix of paired XY data
-[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2},pairRadius);
-
-
-% Now plot the matches with stars in various colors (to identify the pairs)
-
-fig_num = 11111111;
-figure(fig_num);
-clf
-hold on
-quiver(pairedXYdata(:,1),pairedXYdata(:,2),pairedXYdata(:,3)-pairedXYdata(:,1),pairedXYdata(:,4)-pairedXYdata(:,2),0,'k','linewidth',1)
-
-for i = 1:numMatches
-    plot([pairedXYdata(i,1) pairedXYdata(i,3)],[pairedXYdata(i,2) pairedXYdata(i,4)],'*')
-end
-% Also plot the non-matches in data set A with circles in various colors
-for i = 1+numMatches:nonMatchesA+numMatches
-    plot(pairedXYdata(i,1),pairedXYdata(i,2),'o')
-end
-% Lastly, plot the non-matches in data set B with squares in various colors
-for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesA
-    plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
-end
-
-title('fcn_Points_pairXYdata: Pairing the nearest points for larger pairRadius','Interpreter','none')
-
-%% This is a script to exercise the function, fcn_Points_calcPairStatistics for paired data 
-
-% Static test data for testing
-%  CalcpairedXYdata = [5.93317972350230,88.8321167883212,6.51881720430108,88.6921965317919;10.5414746543779,91.7518248175182,10.3718637992832,90.8598265895954;8.00691244239631,85.0364963503650,8.40053763440860,85.0794797687861;11.9239631336406,86.7883211678832,11.6263440860215,86.2355491329480;9.61981566820277,80.6569343065693,10.1030465949821,81.0332369942196;14.4585253456221,82.1167883211679,13.9560931899642,81.6112716763006;11.6935483870968,75.4014598540146,12.2535842293907,75.5419075144509;16.5322580645161,76.8613138686131,16.0170250896057,76.9869942196532;14.2281105990783,70.4379562043796,14.6729390681004,71.2066473988439;18.8364055299539,73.0656934306569,18.4363799283154,72.5072254335260;16.7626728110599,65.4744525547445,17.1818996415771,66.2933526011560;21.6013824884793,68.1021897810219,21.3037634408602,67.1604046242775;19.0668202764977,61.3868613138686,19.6908602150538,61.9580924855491;21.6013824884793,57.2992700729927,21.9310035842294,57.9118497109826;26.9009216589862,59.0510948905109,26.3216845878136,58.4898843930636;29.4354838709677,56.1313868613139,29.0098566308244,55.5997109826590;28.0529953917051,50.0000000000000,28.6514336917563,49.8193641618497;32.4308755760369,53.5036496350365,31.6980286738351,53.1430635838150;36.1175115207373,51.7518248175182,35.8198924731183,50.9754335260115;34.9654377880184,46.7883211678832,34.5654121863799,47.3627167630058;52.9377880184332,50.2919708029197,52.3073476702509,50.8309248554913;53.1682027649770,57.8832116788321,52.9345878136201,57.0447976878613;55.7027649769585,52.6277372262774,55.1747311827957,52.5650289017341;55.7027649769585,60.8029197080292,55.6227598566308,59.9349710982659;58.9285714285714,55.8394160583942,58.2213261648746,56.4667630057803;58.9285714285714,63.4306569343066,58.6693548387097,62.6806358381503;62.1543778801843,57.8832116788321,61.5367383512545,57.7673410404624;65.3801843317972,58.4671532846715,64.6729390681004,58.6343930635838;72.0622119815668,55.2554744525547,71.8413978494624,55.7442196531792;77.3617511520737,60.5109489051095,76.6801075268817,59.9349710982659;80.3571428571429,56.7153284671533,79.9059139784946,56.0332369942196;83.3525345622120,48.2481751824817,82.6836917562724,48.5187861271676;88.4216589861751,52.6277372262774,87.8808243727599,51.8424855491329;87.0391705069124,45.9124087591241,86.6263440860215,46.0621387283237;91.6474654377880,50.0000000000000,91.1066308243728,49.5303468208092;91.4170506912442,44.7445255474453,90.8378136200717,44.6170520231214;95.5645161290323,48.2481751824817,95.0492831541219,47.6517341040462;95.1036866359447,42.9927007299270,94.6012544802867,43.3164739884393];
-
-CalcpairedXYdata = pairedXYdata(1:numMatches,:);
-
-% Run the statistics on the paired data
-[errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(CalcpairedXYdata);
-
-fprintf(1,'\n The RMS error is %.4f. \n',errRMS);
-fprintf(1,'The variance is %.4f. \n',errVar);
-fprintf(1,'The meanShift is %.4f. \n',meanShift);
-
-
-% Post-process the shift to extract a distance and an angle for easy visual
-% checking of the data
-shiftDist = norm(meanShift,2);
-shiftAngle = atan2(meanShift(2),meanShift(1));
-
-%% This is a script to exercise the function, fcn_Points_pairXYdata with Bias - Make Subplots
-
-% Load some test data sets
-origXYdatasets = fcn_Points_fillPointSampleSets;
-biasx = -1.2;
-biasy = 0.6;
-
-noiseMean = zeros(1,2);
-noiseVariance = zeros(1,2);
-%Corrupt one set of test data with only a systematic bias (for each)
-biasedXYdataset = fcn_Points_adjustPointSetStatistics(origXYdatasets(1),[biasx biasy],noiseMean,noiseVariance);
-
-
-% Call the pairing function to obtain pair the original data with the
-% biased data
-[pairedXYdataBias, numMatchesBias, nonMatchesABias, nonMatchesBBias] = fcn_Points_pairXYdata(origXYdatasets{1},biasedXYdataset{:});
-
-% Calculate the statistics for the biased data set relative to the original
-[errRMSBias,errVarBias,meanShiftBias] = fcn_Points_calcPairStatistics(pairedXYdataBias(1:numMatchesBias,:));
-
-
-
-% fh(1) = figure;
-fig_num = 111111111;
-figure(fig_num)
-set(gcf,'Position',[100 100 1200 500])
-clf;
-% Plot to provide a visual inspection of the bias
-subplot(1,2,1)
-
-grid on
-xlabel('x [m]')
-ylabel('y [m]')
-    
-horig(1) = fcn_Points_plotSetsXY(origXYdatasets(1),figure(fig_num));
-set(horig(1),'color','blue');
-hcorr(1) = fcn_Points_plotSetsXY(biasedXYdataset,figure(fig_num));
-set(hcorr(1),'marker','*')
-set(hcorr(1),'color','blue');
-legend([horig(1) hcorr(1)],{'Original data','Biased data'})
-
-subplot(1,2,2)
-% Plotting original data paired with biased data
-
-grid on
-hold on
-xlabel('x [m]')
-ylabel('y [m]')
-quiver(pairedXYdataBias(:,1),pairedXYdataBias(:,2),pairedXYdataBias(:,3)-pairedXYdataBias(:,1),pairedXYdataBias(:,4)-pairedXYdataBias(:,2),0,'k','linewidth',1)
-for i = 1:size(pairedXYdataBias,1)
-    plot([pairedXYdataBias(i,1) pairedXYdataBias(i,3)],[pairedXYdataBias(i,2) pairedXYdataBias(i,4)],'*')
-end
-
-sgtitle('fcn_Points_pairXYdata with Bias: Plotting the biased dataset and pairing the biased datatset with original','Interpreter','none')
-
-%% This script simulates a vehicle following a trajectory by detecting the nearest points usings KNN algoorithm
-
-% Available in the functions folder
-% Change the ROI (Region of interest) around the rover. 
-
-script_AssociatePointsIncremental 
-
-
-%%%%%%%%%%%%%%%%%%%%%% END OF SCRIPT %%%%%%%%%%%%%%%%%%%%%%%
-  
-
-
-
 
 
 %% Functions follow
@@ -560,6 +230,13 @@ script_AssociatePointsIncremental
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
+% everything a repo changes is in "Settings for this repo (EDIT HERE)" at
+% the top of this file. A newer version of this block is copied over the
+% whole block, from BEGIN to END.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 %% function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 % Clear out the variables
@@ -567,8 +244,9 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. pathsep is ';' on
+% Windows and ':' on Mac and Linux
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
@@ -587,403 +265,377 @@ end
 
 end % Ends fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 
-%% fcn_INTERNAL_initializeUtilities
-function  fcn_INTERNAL_initializeUtilities(library_name,library_folders,library_url,this_project_folders)
-% Reset all flags for installs to empty
-clear global FLAG*
+%% function fcn_INTERNAL_checkForPriorDebugInstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForPriorDebugInstall
 
-fprintf(1,'Installing utilities necessary for code ...\n');
+% Initialize default outputs
+flag_previousInstallFound = false;
+func_handle_autoInstallRepos  = [];
 
-% Dependencies and Setup of the Code
-% This code depends on several other libraries of codes that contain
-% commonly used functions. We check to see if these libraries are installed
-% into our "Utilities" folder, and if not, we install them and then set a
-% flag to not install them again.
+% Look in the Utilities folder for installed DebugTools releases: folders
+% only, named DebugTools_<date>, such as DebugTools_2026_12_05
+utilitiesFolderSearch = fullfile(pwd,'Utilities');
+if exist(utilitiesFolderSearch,'dir')
+	listing = dir(fullfile(utilitiesFolderSearch,'DebugTools_*'));
+	listing = listing([listing.isdir]);
 
-% Set up libraries
-for ith_library = 1:length(library_name)
-    dependency_name = library_name{ith_library};
-    dependency_subfolders = library_folders{ith_library};
-    dependency_url = library_url{ith_library};
+	% Were any DebugTools installs found?
+	if ~isempty(listing)
+		% Pick the newest by the date in the folder name, not by
+		% alphabetical order: an old DebugTools_v2023_01_18 sorts after
+		% DebugTools_2026_12_05. A letter after the date (2026_12_04b)
+		% counts as newer than the date alone.
+		folderNames = {listing.name};
+		sortKeys = cell(size(folderNames));
+		for ith_name = 1:length(folderNames)
+			dateParts = regexp(folderNames{ith_name}, '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+			if isempty(dateParts)
+				sortKeys{ith_name} = '';
+			else
+				sortKeys{ith_name} = cat(2, dateParts{:});
+			end
+		end
+		[~, sortOrder] = sort(sortKeys);
 
-    fprintf(1,'\tAdding library: %s ...',dependency_name);
-    fcn_INTERNAL_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url);
-    clear dependency_name dependency_subfolders dependency_url
-    fprintf(1,'Done.\n');
+		% Use the newest release that holds the installer. An old one (such
+		% as a DebugTools_v2023_... folder left by the 2023 zip installer)
+		% may not have it; if none has it, Installer/ is used instead.
+		for ith_folder = flip(sortOrder)
+			mostRecentDebugInstall = fullfile(utilitiesFolderSearch, folderNames{ith_folder}, 'Functions');
+			if exist(fullfile(mostRecentDebugInstall,'fcn_DebugTools_autoInstallRepos.m'),'file')
+				flag_previousInstallFound = true; % Mark flag that it was found
+
+				currentFolder = pwd; % Save the current folder
+
+				cd(mostRecentDebugInstall); % Move into the utilities folder
+
+				% Create the function handle
+				func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
+
+				% Return to the root directory
+				cd(currentFolder);
+				break;
+			end
+		end
+	end
+end
+end % Ends fcn_INTERNAL_checkForPriorDebugInstall
+
+
+%% function fcn_INTERNAL_checkForAutoinstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForAutoinstall
+
+flag_previousInstallFound = false;
+
+% Navigate to the Utilities directory
+autoinstallFolderSearch = fullfile(pwd,'Installer');
+if exist(autoinstallFolderSearch,'dir')
+	flag_previousInstallFound = true;% Set flag to indicate it was found
+	currentFolder = pwd; % Save the current folder
+	cd(autoinstallFolderSearch); % Move into the Installer folder
+	func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos; % Create function handle
+	cd(currentFolder); % Return to the root directory
+end
+end % fcn_INTERNAL_checkForAutoinstall
+
+%% fcn_INTERNAL_setupWorkspace
+function fcn_INTERNAL_setupWorkspace(repoSettings)
+
+%% Check the repo's folder first
+% Before the install, so that a folder the installer cannot work in gets a
+% clear message, not an error from inside the installer. First, which folder
+% this is, and whether a cloud service is syncing it (warnings only: they
+% never stop or wait)
+if isfield(repoSettings,'StartFolder')
+	startFolder = repoSettings.StartFolder;
+else
+	startFolder = pwd; % a demo script older than main demo v1.8 does not record it
+end
+fcn_INTERNAL_checkRepoLocation(pwd, startFolder);
+fcn_INTERNAL_checkWorkingPath(pwd);
+
+%% Install dependencies
+% The repos this repo needs are listed in dependencies.json at its root.
+% Only direct dependencies are listed there: each library lists its own,
+% and the installer installs those too. When the list is not empty, the
+% installer installs DebugTools first, then the list. When the list is
+% empty ([]), nothing is installed at all, and the repo runs on its own
+% folders and MATLAB (bootstrap v1.6). So a repo whose own code calls
+% DebugTools functions lists DebugTools like any other library, or better,
+% replaces those calls with MATLAB's own functions (bootstrap v1.8).
+[dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(fullfile(pwd,'dependencies.json'));
+if isempty(dependencyNames)
+	fprintf(1,'This %s repo needs no libraries (dependencies.json is empty): nothing to install.\n', repoSettings.RepoShortName);
+else
+	% DebugTools is named first, and only once if it is listed too. It is
+	% known by its URL, as in the installer
+	flagIsDebugTools = contains(dependencyURLs, 'DebugTools', 'IgnoreCase', true);
+	fprintf(1,'This %s repo needs (dependencies.json): %s\n', repoSettings.RepoShortName, ...
+		strjoin([{'DebugTools'}, dependencyNames(~flagIsDebugTools)], ', '));
+	fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders);
 end
 
-% Set dependencies for this project specifically
-fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders);
-
-disp('Done setting up libraries, adding each to MATLAB path, and adding current repo folders to path.');
-end % Ends fcn_INTERNAL_initializeUtilities
-
-
-function fcn_INTERNAL_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url, varargin)
-%% FCN_DEBUGTOOLS_INSTALLDEPENDENCIES - MATLAB package installer from URL
-%
-% FCN_DEBUGTOOLS_INSTALLDEPENDENCIES installs code packages that are
-% specified by a URL pointing to a zip file into a default local subfolder,
-% "Utilities", under the root folder. It also adds either the package
-% subfoder or any specified sub-subfolders to the MATLAB path.
-%
-% If the Utilities folder does not exist, it is created.
-% 
-% If the specified code package folder and all subfolders already exist,
-% the package is not installed. Otherwise, the folders are created as
-% needed, and the package is installed.
-% 
-% If one does not wish to put these codes in different directories, the
-% function can be easily modified with strings specifying the
-% desired install location.
-% 
-% For path creation, if the "DebugTools" package is being installed, the
-% code installs the package, then shifts temporarily into the package to
-% complete the path definitions for MATLAB. If the DebugTools is not
-% already installed, an error is thrown as these tools are needed for the
-% path creation.
-% 
-% Finally, the code sets a global flag to indicate that the folders are
-% initialized so that, in this session, if the code is called again the
-% folders will not be installed. This global flag can be overwritten by an
-% optional flag input.
-%
-% FORMAT:
-%
-%      fcn_DebugTools_installDependencies(...
-%           dependency_name, ...
-%           dependency_subfolders, ...
-%           dependency_url)
-%
-% INPUTS:
-%
-%      dependency_name: the name given to the subfolder in the Utilities
-%      directory for the package install
-%
-%      dependency_subfolders: in addition to the package subfoder, a list
-%      of any specified sub-subfolders to the MATLAB path. Leave blank to
-%      add only the package subfolder to the path. See the example below.
-%
-%      dependency_url: the URL pointing to the code package.
-%
-%      (OPTIONAL INPUTS)
-%      flag_force_creation: if any value other than zero, forces the
-%      install to occur even if the global flag is set.
-%
-% OUTPUTS:
-%
-%      (none)
-%
-% DEPENDENCIES:
-%
-%      This code will automatically get dependent files from the internet,
-%      but of course this requires an internet connection. If the
-%      DebugTools are being installed, it does not require any other
-%      functions. But for other packages, it uses the following from the
-%      DebugTools library: fcn_DebugTools_addSubdirectoriesToPath
-%
-% EXAMPLES:
-%
-% % Define the name of subfolder to be created in "Utilities" subfolder
-% dependency_name = 'DebugTools_v2023_01_18';
-%
-% % Define sub-subfolders that are in the code package that also need to be
-% % added to the MATLAB path after install; the package install subfolder
-% % is NOT added to path. OR: Leave empty ({}) to only add 
-% % the subfolder path without any sub-subfolder path additions. 
-% dependency_subfolders = {'Functions','Data'};
-%
-% % Define a universal resource locator (URL) pointing to the zip file to
-% % install. For example, here is the zip file location to the Debugtools
-% % package on GitHub:
-% dependency_url = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools/blob/main/Releases/DebugTools_v2023_01_18.zip?raw=true';
-%
-% % Call the function to do the install
-% fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url)
-%
-% This function was written on 2023_01_23 by S. Brennan
-% Questions or comments? sbrennan@psu.edu
-
-% Revision history:
-% 2023_01_23:
-% -- wrote the code originally
-% 2023_04_20:
-% -- improved error handling
-% -- fixes nested installs automatically
-
-% TO DO
-% -- Add input argument checking
-
-flag_do_debug = 0; % Flag to show the results for debugging
-flag_do_plots = 0; % % Flag to plot the final results
-flag_check_inputs = 1; % Flag to perform input checking
-
-if flag_do_debug
-    st = dbstack; %#ok<*UNRCH>
-    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+%% Class repos only: create the Submissions and StudentWork folders
+% Done before the path is set, so that Submissions exists when it is added
+if repoSettings.FlagClassRepo
+	if ~exist(fullfile(pwd,'Submissions'),'dir')
+		mkdir('Submissions');
+	end
+	if ~exist(fullfile(pwd,'StudentWork'),'dir')
+		mkdir('StudentWork');
+	end
 end
 
-
-%% check input arguments
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____                   _
-%  |_   _|                 | |
-%    | |  _ __  _ __  _   _| |_ ___
-%    | | | '_ \| '_ \| | | | __/ __|
-%   _| |_| | | | |_) | |_| | |_\__ \
-%  |_____|_| |_| .__/ \__,_|\__|___/
-%              | |
-%              |_|
-% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-if flag_check_inputs
-    % Are there the right number of inputs?
-    narginchk(3,4);
+% Add this repo's folders to the path. ProjectFolders is the only list of
+% folders put on the path, including class folders such as Assignments
+this_project_folders = repoSettings.ProjectFolders;
+fprintf(1,'\tAdding this project folders to the path: \n');
+for ith_folder = 1:length(this_project_folders)
+	thisFolder = this_project_folders{ith_folder};
+	fprintf(1,'\t\tAdding subfolder: %s\n',thisFolder);
+end
+if exist('fcn_DebugTools_addSubdirectoriesToPath','file')
+	fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
+else
+	% No DebugTools (an empty dependency list): MATLAB's own addpath, each
+	% folder with its subfolders
+	for ith_folder = 1:length(this_project_folders)
+		thisFolder = fullfile(pwd, this_project_folders{ith_folder});
+		if exist(thisFolder,'dir')
+			addpath(genpath(thisFolder));
+		end
+	end
 end
 
-%% Set the global variable - need this for input checking
-% Create a variable name for our flag. Stylistically, global variables are
-% usually all caps.
-flag_varname = upper(cat(2,'flag_',dependency_name,'_Folders_Initialized'));
-
-% Make the variable global
-eval(sprintf('global %s',flag_varname));
-
-if nargin==4
-    if varargin{1}
-        eval(sprintf('clear global %s',flag_varname));
-    end
-end
-
-%% Main code starts here
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _
-%  |  \/  |     (_)
-%  | \  / | __ _ _ _ __
-%  | |\/| |/ _` | | '_ \
-%  | |  | | (_| | | | | |
-%  |_|  |_|\__,_|_|_| |_|
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-
-if ~exist(flag_varname,'var') || isempty(eval(flag_varname))
-    % Save the root directory, so we can get back to it after some of the
-    % operations below. We use the Print Working Directory command (pwd) to
-    % do this. Note: this command is from Unix/Linux world, but is so
-    % useful that MATLAB made their own!
-    root_directory_name = pwd;
-
-    % Does the directory "Utilities" exist?
-    utilities_folder_name = fullfile(root_directory_name,'Utilities');
-    if ~exist(utilities_folder_name,'dir')
-        % If we are in here, the directory does not exist. So create it
-        % using mkdir
-        [success_flag,error_message,message_ID] = mkdir(root_directory_name,'Utilities');
-
-        % Did it work?
-        if ~success_flag
-            error('Unable to make the Utilities directory. Reason: %s with message ID: %s\n',error_message,message_ID);
-        elseif ~isempty(error_message)
-            warning('The Utilities directory was created, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
-        end
-
-    end
-
-    % Does the directory for the dependency folder exist?
-    dependency_folder_name = fullfile(root_directory_name,'Utilities',dependency_name);
-    if ~exist(dependency_folder_name,'dir')
-        % If we are in here, the directory does not exist. So create it
-        % using mkdir
-        [success_flag,error_message,message_ID] = mkdir(utilities_folder_name,dependency_name);
-
-        % Did it work?
-        if ~success_flag
-            error('Unable to make the dependency directory: %s. Reason: %s with message ID: %s\n',dependency_name, error_message,message_ID);
-        elseif ~isempty(error_message)
-            warning('The %s directory was created, but with a warning: %s\n and message ID: %s\n(continuing)\n',dependency_name, error_message, message_ID);
-        end
-
-    end
-
-    % Do the subfolders exist?
-    flag_allFoldersThere = 1;
-    if isempty(dependency_subfolders{1})
-        flag_allFoldersThere = 0;
-    else
-        for ith_folder = 1:length(dependency_subfolders)
-            subfolder_name = dependency_subfolders{ith_folder};
-            
-            % Create the entire path
-            subfunction_folder = fullfile(root_directory_name, 'Utilities', dependency_name,subfolder_name);
-            
-            % Check if the folder and file exists that is typically created when
-            % unzipping.
-            if ~exist(subfunction_folder,'dir')
-                flag_allFoldersThere = 0;
-            end
-        end
-    end
-
-    % Do we need to unzip the files?
-    if flag_allFoldersThere==0
-        % Files do not exist yet - try unzipping them.
-        save_file_name = tempname(root_directory_name);
-        zip_file_name = websave(save_file_name,dependency_url);
-        % CANT GET THIS TO WORK --> unzip(zip_file_url, debugTools_folder_name);
-
-        % Is the file there?
-        if ~exist(zip_file_name,'file')
-            error(['The zip file: %s for dependency: %s did not download correctly.\n' ...
-                'This is usually because permissions are restricted on ' ...
-                'the current directory. Check the code install ' ...
-                '(see README.md) and try again.\n'],zip_file_name, dependency_name);
-        end
-
-        % Try unzipping
-        unzip(zip_file_name, dependency_folder_name);
-
-        % Did this work? If so, directory should not be empty
-        directory_contents = dir(dependency_folder_name);
-        if isempty(directory_contents)
-            error(['The necessary dependency: %s has an error in install ' ...
-                'where the zip file downloaded correctly, ' ...
-                'but the unzip operation did not put any content ' ...
-                'into the correct folder. ' ...
-                'This suggests a bad zip file or permissions error ' ...
-                'on the local computer.\n'],dependency_name);
-        end
-
-        % Check if is a nested install (for example, installing a folder
-        % "Toolsets" under a folder called "Toolsets"). This can be found
-        % if there's a folder whose name contains the dependency_name
-        flag_is_nested_install = 0;
-        for ith_entry = 1:length(directory_contents)
-            if contains(directory_contents(ith_entry).name,dependency_name)
-                if directory_contents(ith_entry).isdir
-                    flag_is_nested_install = 1;
-                    install_directory_from = fullfile(directory_contents(ith_entry).folder,directory_contents(ith_entry).name);
-                    install_files_from = fullfile(directory_contents(ith_entry).folder,directory_contents(ith_entry).name,'*'); % BUG FIX - For Macs, must be *, not *.*
-                    install_location_to = fullfile(directory_contents(ith_entry).folder);
-                end
-            end
-        end
-
-        if flag_is_nested_install
-            [status,message,message_ID] = movefile(install_files_from,install_location_to);
-            if 0==status
-                error(['Unable to move files from directory: %s\n ' ...
-                    'To: %s \n' ...
-                    'Reason message: %s\n' ...
-                    'And message_ID: %s\n'],install_files_from,install_location_to, message,message_ID);
-            end
-            [status,message,message_ID] = rmdir(install_directory_from);
-            if 0==status
-                error(['Unable remove directory: %s \n' ...
-                    'Reason message: %s \n' ...
-                    'And message_ID: %s\n'],install_directory_from,message,message_ID);
-            end
-        end
-
-        % Make sure the subfolders were created
-        flag_allFoldersThere = 1;
-        if ~isempty(dependency_subfolders{1})
-            for ith_folder = 1:length(dependency_subfolders)
-                subfolder_name = dependency_subfolders{ith_folder};
-                
-                % Create the entire path
-                subfunction_folder = fullfile(root_directory_name, 'Utilities', dependency_name,subfolder_name);
-                
-                % Check if the folder and file exists that is typically created when
-                % unzipping.
-                if ~exist(subfunction_folder,'dir')
-                    flag_allFoldersThere = 0;
-                end
-            end
-        end
-         % If any are not there, then throw an error
-        if flag_allFoldersThere==0
-            error(['The necessary dependency: %s has an error in install, ' ...
-                'or error performing an unzip operation. The subfolders ' ...
-                'requested by the code were not found after the unzip ' ...
-                'operation. This suggests a bad zip file, or a permissions ' ...
-                'error on the local computer, or that folders are ' ...
-                'specified that are not present on the remote code ' ...
-                'repository.\n'],dependency_name);
-        else
-            % Clean up the zip file
-            delete(zip_file_name);
-        end
-
-    end
-
-
-    % For path creation, if the "DebugTools" package is being installed, the
-    % code installs the package, then shifts temporarily into the package to
-    % complete the path definitions for MATLAB. If the DebugTools is not
-    % already installed, an error is thrown as these tools are needed for the
-    % path creation.
-    %
-    % In other words: DebugTools is a special case because folders not
-    % added yet, and we use DebugTools for adding the other directories
-    if strcmp(dependency_name(1:10),'DebugTools')
-        debugTools_function_folder = fullfile(root_directory_name, 'Utilities', dependency_name,'Functions');
-
-        % Move into the folder, run the function, and move back
-        cd(debugTools_function_folder);
-        fcn_DebugTools_addSubdirectoriesToPath(dependency_folder_name,dependency_subfolders);
-        cd(root_directory_name);
-    else
-        try
-            fcn_DebugTools_addSubdirectoriesToPath(dependency_folder_name,dependency_subfolders);
-        catch
-            error(['Package installer requires DebugTools package to be ' ...
-                'installed first. Please install that before ' ...
-                'installing this package']);
-        end
-    end
-
-
-    % Finally, the code sets a global flag to indicate that the folders are
-    % initialized.  Check this using a command "exist", which takes a
-    % character string (the name inside the '' marks, and a type string -
-    % in this case 'var') and checks if a variable ('var') exists in matlab
-    % that has the same name as the string. The ~ in front of exist says to
-    % do the opposite. So the following command basically means: if the
-    % variable named 'flag_CodeX_Folders_Initialized' does NOT exist in the
-    % workspace, run the code in the if statement. If we look at the bottom
-    % of the if statement, we fill in that variable. That way, the next
-    % time the code is run - assuming the if statement ran to the end -
-    % this section of code will NOT be run twice.
-
-    eval(sprintf('%s = 1;',flag_varname));
+% Take off the path any folders that could hide this repo's functions
+% (other repos' library copies, older releases, same-named functions).
+% This session only: restarting MATLAB gives back the usual path. The
+% check keeps this working with a DebugTools older than the function.
+% Report="oneLine" has DebugTools say in one line what it took off. An
+% offline computer may still have a DebugTools older than 2026_12_12,
+% which stops with an error on Report before doing anything: then the call
+% is made without it. Any other error simply happens again in that call.
+% With no DebugTools (an empty dependency list) this step is skipped.
+if exist('fcn_DebugTools_cleanPath','file')
+	try
+		fcn_DebugTools_cleanPath(RepoRoot=pwd, Report="oneLine");
+	catch
+		fcn_DebugTools_cleanPath(RepoRoot=pwd);
+	end
 end
 
 
-%% Plot the results (for debugging)?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _
-%  |  __ \     | |
-%  | |  | | ___| |__  _   _  __ _
-%  | |  | |/ _ \ '_ \| | | |/ _` |
-%  | |__| |  __/ |_) | |_| | (_| |
-%  |_____/ \___|_.__/ \__,_|\__, |
-%                            __/ |
-%                           |___/
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % Nothing to do!
+%% Set environment flags for input checking in this library
+% These are values to set if we want to check inputs or do debugging
+upperName = upper(repoSettings.RepoShortName);
+setenv(sprintf('MATLABFLAG_%s_FLAG_CHECK_INPUTS',upperName),'1');
+setenv(sprintf('MATLABFLAG_%s_FLAG_DO_DEBUG',upperName),'0');
 
 
+%% Set up warnings
+thisVersion = version('-release');
+thisVersionYear = str2double(thisVersion(1:4));
+expectedRelease = repoSettings.ExpectedRelease;
+expectedYear = str2double(expectedRelease(1:4));
 
+% Confirm that this is the expected release
+if ~strcmpi(thisVersion,expectedRelease)
+
+	% Save current backtrace state, turn it off, issue the warning, then restore
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	if thisVersionYear<expectedYear
+		warning('Expected MATLAB release %s, but found older release %s instead.',expectedRelease,thisVersion);
+		fcn_INTERNAL_printRed('Many errors may be introduced by using an older MATLAB version.\n Users of out-of-date versions are far more likely to face additional challenges in running this code.\n');
+	else
+		warning('Expected MATLAB release %s, but found release %s instead.',expectedRelease,thisVersion);
+		fcn_INTERNAL_printRed('Other versions have not been tested yet but should work.\nPlease report any code discrepancies so that the code can remain up-to-date!\n');
+	end
+	warning(saved);
+	fcn_INTERNAL_waitForKey;
 end
 
-if flag_do_debug
-    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end % Ends fcn_INTERNAL_setupWorkspace
+
+%% fcn_INTERNAL_installLibraries
+function fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders)
+% Installs DebugTools, then the listed libraries, with the newest installer
+% to hand: the one in the newest Utilities/DebugTools_* release that has
+% it, else the copy in Installer/. With empty lists it installs DebugTools
+% alone (the release check uses this, as it needs DebugTools).
+[flag_previousDebugFound, func_handle_autoInstallReposDebug] = fcn_INTERNAL_checkForPriorDebugInstall;
+[flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
+
+if ~flag_previousDebugFound && ~flag_previousAutoinstallFound
+	error('Installers are missing. Irrecoverable error!');
+else
+	% Decide which autoInstaller to use, defaulting to the most recent
+	% one
+	if flag_previousDebugFound
+		func_handle_autoInstallRepos = func_handle_autoInstallReposDebug;
+	else
+		func_handle_autoInstallRepos = func_handle_autoInstallReposAutoinstall;
+	end
 end
 
-end % Ends function fcn_DebugTools_installDependencies
+% Clear prior global variable flags
+clear global FLAG_*
 
+% Call the function to do the install. Offline (or near GitHub's hourly
+% limit), the installer itself uses the newest installed release of each
+% library, and stops with one error listing any that are missing.
+func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
+end % Ends fcn_INTERNAL_installLibraries
+
+%% fcn_INTERNAL_printRed
+function fcn_INTERNAL_printRed(messageText)
+% Prints a warning's explanation in red with DebugTools' cprintf when it
+% is installed; else in plain text (an empty dependency list installs no
+% DebugTools)
+if exist('fcn_DebugTools_cprintf','file')
+	fcn_DebugTools_cprintf('*red', messageText);
+else
+	fprintf(1, messageText);
+end
+end % Ends fcn_INTERNAL_printRed
+
+%% fcn_INTERNAL_checkRepoLocation
+function fcn_INTERNAL_checkRepoLocation(repoFolder, startFolder)
+% Says which folder the demo runs from, so that a second or older copy run
+% by mistake is noticed, and warns when that folder is inside a
+% cloud-synced one. It only prints: it never stops the demo or waits for a
+% key, so it cannot get in the way when time is short (bootstrap v1.7).
+fprintf(1,'Running from this folder: %s\n', repoFolder);
+if ~strcmpi(startFolder, repoFolder)
+	fprintf(1,'\tMATLAB''s current folder was different: %s\n', startFolder);
+	fprintf(1,'\tIt has been changed to the folder above. If that is not the copy you meant to run, open the demo script in the copy you want and run it there.\n');
+end
+
+syncService = fcn_INTERNAL_findSyncService(repoFolder);
+if ~isempty(syncService)
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	warning(['This repo is inside a folder that %s keeps in sync: %s\n' ...
+		'%s changes files while you work, so git can show nearly every file ' ...
+		'as changed, and pulls can fail. The demo goes on, but please clone ' ...
+		'the repo again into a folder outside %s, for example C:\\GitHub, and ' ...
+		'work in that copy.'], syncService, repoFolder, syncService, syncService);
+	warning(saved);
+end
+end % Ends fcn_INTERNAL_checkRepoLocation
+
+%% fcn_INTERNAL_findSyncService
+function syncService = fcn_INTERNAL_findSyncService(thisFolder)
+% The name of the cloud service that syncs this folder, or '' for none. A
+% folder counts as synced when a folder in its path is named as the
+% service names its own, or when it is inside a folder that Windows lists
+% in the OneDrive environment variables. Uses only MATLAB's own functions.
+syncService = '';
+
+% Each service, and the names it gives its folders (whole folder names, so
+% a repo called "DropboxTools" or "ToolBox" is not taken for one)
+serviceNames = {
+	'OneDrive',     '^OneDrive([ -].*)?$';                 % "OneDrive - Penn State"; "OneDrive-PennState" on a Mac
+	'Dropbox',      '^Dropbox([ -]*\(.*\))?$';             % "Dropbox (Personal)"
+	'Google Drive', '^(Google ?Drive([ -].*)?|My Drive)$'; % "GoogleDrive-name@..." on a Mac
+	'iCloud Drive', '^(iCloud ?Drive|Mobile Documents|com~apple~CloudDocs)$';
+	'Box',          '^Box( Sync|-.*)?$'};                  % "Box-Box" on a Mac
+folderNames = regexp(thisFolder, '[\\/]+', 'split');
+for ith_service = 1:size(serviceNames,1)
+	if any(~cellfun(@isempty, regexpi(folderNames, serviceNames{ith_service,2}, 'once')))
+		syncService = serviceNames{ith_service,1};
+		return;
+	end
+end
+
+% OneDrive can sync a folder of any name; Windows lists its folders here
+for variableName = {'OneDrive','OneDriveCommercial','OneDriveConsumer'}
+	syncedFolder = regexprep(getenv(variableName{1}), '[\\/]+$', '');
+	if ~isempty(syncedFolder) && (strcmpi(thisFolder, syncedFolder) || ...
+			startsWith(thisFolder, [syncedFolder filesep], 'IgnoreCase', true))
+		syncService = 'OneDrive';
+		return;
+	end
+end
+end % Ends fcn_INTERNAL_findSyncService
+
+%% fcn_INTERNAL_checkWorkingPath
+function fcn_INTERNAL_checkWorkingPath(thisPath)
+% Checks the folder the repo is in, before anything is installed, so the
+% warning comes first even if something later fails. Uses only MATLAB's
+% own functions, because DebugTools may not be installed yet.
+% - A minus sign in the path (a plain "git clone" of a repo named
+%   ivsg-psu-... gives one in the repo's own folder name) or a space may
+%   cause errors in some functions: a warning, then a wait for a key.
+%   (Installers older than DebugTools_2026_12_14 stop with "Invalid use of
+%   operator." in a folder whose name has a minus sign.)
+saved = warning("query","backtrace");
+warning("off","backtrace");
+if contains(thisPath,'-')
+	warning(['A minus sign was found in the path: %s\n' ...
+		'Minus signs in folder names can cause errors in some functions, and ' ...
+		'installers older than DebugTools_2026_12_14 stop on them. Please ' ...
+		'consider renaming the folder (for example, replace each - with _).'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+if contains(thisPath,' ')
+	warning(['A space was found in the path: %s\n' ...
+		'Spaces in folder names can cause errors in some functions. Please ' ...
+		'consider moving the repo into a folder that has no spaces in its path.'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+warning(saved);
+end % Ends fcn_INTERNAL_checkWorkingPath
+
+%% fcn_INTERNAL_waitForKey
+function fcn_INTERNAL_waitForKey
+% Waits for a key after a warning, so it can be read. Started with -batch,
+% MATLAB has no one to press a key (and pause with no arguments stops with
+% an error there), so it goes on at once.
+if batchStartupOptionUsed
+	return;
+end
+fprintf(1,'Press any key to continue.\n');
+pause;
+end % Ends fcn_INTERNAL_waitForKey
+
+%% fcn_INTERNAL_readDependencyList
+function [dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(listFile)
+% Reads dependencies.json, the list of the repos this repo needs. Uses
+% only MATLAB's own jsondecode, because DebugTools may not be installed
+% yet. The file holds a list, [] when there are none, such as:
+%   [ {"Name": "PathClass",
+%      "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+%      "Subfolders": ["Functions", "Data"]} ]
+% A missing file counts as an empty list.
+dependencyURLs = {};
+dependencySubfolders = {};
+dependencyNames = {};
+if ~exist(listFile,'file')
+	return;
+end
+
+dependencyList = jsondecode(fileread(listFile));
+
+% jsondecode gives a struct array when every entry has the same fields,
+% and a cell array of structs when they differ: make both a cell array
+if isstruct(dependencyList)
+	dependencyList = num2cell(dependencyList);
+elseif ~iscell(dependencyList) && ~isempty(dependencyList)
+	error('%s must hold a list of entries, [] when there are none.', listFile);
+end
+
+for ith_repo = 1:length(dependencyList)
+	thisEntry = dependencyList{ith_repo};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry,{'Name','URL','Subfolders'}))
+		error('Entry %d of %s needs the fields Name, URL and Subfolders.', ith_repo, listFile);
+	end
+	dependencyNames{ith_repo} = thisEntry.Name; %#ok<AGROW>
+	dependencyURLs{ith_repo} = thisEntry.URL; %#ok<AGROW>
+	% One subfolder decodes as text, several as a cell array: make both a
+	% row cell array
+	dependencySubfolders{ith_repo} = reshape(cellstr(thisEntry.Subfolders),1,[]); %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_readDependencyList
+
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

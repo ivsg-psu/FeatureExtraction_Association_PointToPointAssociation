@@ -171,6 +171,21 @@ pathLine = findall(groot,'Type','line','LineStyle','-.','Color',[0 0 0]);
 assert(isscalar(pathLine));
 assert(numel(pathLine.XData)==201);
 
+%% BUG B010: an empty rear distance or width was not noticed
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The checks looked at the front distance three times
+for fieldName = {'dr','w'}
+    incompleteVehicle = vehicle;
+    incompleteVehicle.(fieldName{1}) = [];
+    errorText = '';
+    try
+        fcn_Patch_checkCollisions(x0,incompleteVehicle,obstacles);
+    catch caughtError
+        errorText = caughtError.message;
+    end
+    assert(endsWith(errorText,'empty.'));
+end
+
 %%
 
 % 

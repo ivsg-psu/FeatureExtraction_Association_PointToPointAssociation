@@ -13,6 +13,36 @@
 clearvars
 clc
 
+%% BUG B008: no call could run, because two variables were never set
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% Shapes with known answers
+
+% Eight points on a circle with its center at (3,4) and a radius of 2
+circleAngles = (0:45:315)';
+knownPatch = struct('id','circle','color',[0 0 1],'primitive','irregular','primparams',[],'aabb',[], ...
+    'pointsX',3+2*cosd(circleAngles),'pointsY',4+2*sind(circleAngles));
+fittedPatch = fcn_Patch_inferPrimitive(knownPatch);
+assert(strcmp(fittedPatch.primitive,'circular'));
+assert(max(abs(fittedPatch.primparams(:)' - [3 4 2]))<1e-3);
+
+% A long, thin shape is no circle: it stays irregular, with no parameters
+thinPatch = knownPatch;
+thinPatch.pointsX = [0; 20; 20; 0];
+thinPatch.pointsY = [0; 0; 1; 1];
+fittedPatch = fcn_Patch_inferPrimitive(thinPatch);
+assert(strcmp(fittedPatch.primitive,'irregular'));
+assert(isempty(fittedPatch.primparams));
+
+% With a figure, only the circle gets a curve; and only the patch asked for
+% by its index is changed
+[fittedPatches, curveHandles] = fcn_Patch_inferPrimitive([thinPatch; knownPatch],7);
+assert(isnan(curveHandles(1)) && isgraphics(curveHandles(2)));
+assert(strcmp(fittedPatches(2).primitive,'circular'));
+fittedPatches = fcn_Patch_inferPrimitive([knownPatch; knownPatch],7,2);
+assert(strcmp(fittedPatches(1).primitive,'irregular'));
+assert(strcmp(fittedPatches(2).primitive,'circular'));
+
+%% Calls with the sample shapes
 % Create the empty scalar structure for the patches
 testPatches = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
 

@@ -79,6 +79,9 @@ function fcn_Points_checkInputsToFunctions(variable,variable_type_string)
 %      2021_03_20:
 %      -- created 'path2or3D' checks
 %      -- updated traversal type to allow above as type, added comments
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      -- the 'traversals' check calls this function for each traversal; it
+%      called a PathClass function that no longer exists
 
 
 flag_do_debug = 0; % Flag to debug the results
@@ -260,7 +263,7 @@ if strcmpi(variable_type_string,'traversals')
     
     for i_traversal = 1:length(variable.traversal)
         try
-        fcn_Path_checkInputsToFunctions(...
+        fcn_Points_checkInputsToFunctions(...
             variable.traversal{i_traversal},'traversal');
         catch ME
             error('The variable: %s is expected to be a traversals type, and must have a subfield called traversal which is a cell array; for eexample: variable.traversal{2}. An error in structure type was found in the %.0d index. The detail is: %s',variable_name,i_traversal,ME.message);

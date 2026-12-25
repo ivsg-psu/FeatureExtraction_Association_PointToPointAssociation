@@ -30,11 +30,24 @@ testPatches = fcn_Patch_fillSamplePatches;
 % Create test points using the current figure. Click to add points, hit
 % enter to finish.
 figure(5);
-[x,y] = ginput;
+if batchStartupOptionUsed
+    % No one can click, so two points are given: one outside each of two
+    % sides of the patch
+    x = [72; 48];
+    y = [79; 80];
+else
+    [x,y] = ginput;
+end
 
 % Insert the points into the patch structure. Save the returned patch
 % structure to the same location to overwrite the old data.
+pointsBefore = [testPatches(1).pointsX testPatches(1).pointsY];
 testPatches(1) = fcn_Patch_insertPoints(testPatches(1),[x y]);
+
+% The patch holds the old points and the new ones, and nothing else
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+pointsAfter = [testPatches(1).pointsX testPatches(1).pointsY];
+assert(isequal(sortrows(pointsAfter),sortrows([pointsBefore; x y])));
 
 % Replot the data by deleting the graphics objects referenced by the first
 % elements in the handle vectors, matching with the first patch object in

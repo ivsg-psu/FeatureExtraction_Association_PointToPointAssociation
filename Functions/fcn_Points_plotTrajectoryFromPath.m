@@ -1,39 +1,40 @@
 function fcn_Points_plotTrajectoryFromPath(path, fig_num)
-% fcn_Points_plotLaneMarkers
-% Adds elevation to the 2-dimensional 'path' based on the nearest neighbors
-% in a 3-dimesional 'reference_elevated_path'
-% 
+% fcn_Points_plotTrajectoryFromPath
+% Plots a path, and a line on each side of it, 1 m away
+%
 % FORMAT:
 %
-%      fcn_Points_plotLaneMarkers(path,(fig_num))
+%      fcn_Points_plotTrajectoryFromPath(path,fig_num)
 %
 % INPUTS:
 %
 %      path: a Nx2 vector of [X Y] path points, where N is the number of
 %      points on the path, N >= 2.
 %
-%      (optional inputs)
-%
-%      figure_number: figure number where results are plotted
+%      fig_num: figure number where results are plotted
 %
 % OUTPUTS:
 %
-%      elevated_path: a Nx3 vector of [X Y Z] path points, where N is the 
-%      number of points on the path, N >= 2.
+%      (none)
 %
 % EXAMPLES:
-% 
-% See the script: script_test_fcn_Points_plotLaneMarkers for a full test 
-% suite.
+%
+% See the script: script_test_fcn_Points_plotTrajectoryFromPath for a full
+% test suite.
 %
 % DEPENDENCIES:
 %
+%      fcn_Path_fillOffsetPathsAboutPath, from the PathClass library
 %
 % This function was written on 2022_07_19 by Shashank Garikipati
 % Questions or comments? sbrennan@psu.edu
 
 % Revision history:
 %      2022_07_19
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      -- calls fcn_Path_fillOffsetPathsAboutPath, since the PathClass
+%      function used before is deprecated and its inputs have changed
+%      -- corrected the header, which described another function
 
 
 flag_do_debug = 0; % Flag to plot the results for debugging
@@ -70,12 +71,9 @@ end
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-LaneMarkers = 2;
-pathToTraversal = fcn_Path_convertPathToTraversalStructure(path)
-
-figure(fig_num);
-
-fcn_Path_fillOffsetTraversalsAboutTraversal(pathToTraversal,[1;-1],fig_num);
+% One line on each side of the path, 1 m from it. The [] keeps PathClass's
+% own default for how corners are treated.
+fcn_Path_fillOffsetPathsAboutPath(path,[1;-1],[],fig_num);
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _                 

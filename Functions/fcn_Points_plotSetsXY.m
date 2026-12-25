@@ -8,10 +8,10 @@ function h = fcn_Points_plotSetsXY(datasets,varargin)
 %
 % INPUTS:
 %
-%      datasets: a structure array containing subfields of X and Y 
-%      coordinates in the following form:
-%           datasets{i_set}.X
-%           datasets{i_set}.Y
+%      datasets: a cell array with one N x 2 matrix per data set, with one
+%      [X Y] row per point:
+%           datasets{i_set}(:,1), the X values
+%           datasets{i_set}(:,2), the Y values
 %      Note that i_set denotes a data set structure. Each set will be
 %      plotted separately.
 %

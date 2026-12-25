@@ -1,8 +1,11 @@
 function [patchArray, varargout] = fcn_Patch_inferPrimitive(patchArray,varargin)
 % fcn_Patch_inferPrimitive
-% Infer the most appropriate 2D primitive shape (rectangle, circle, or
-% irregular). This may be extended into 3d in the future with truncated
-% rectangular pyramids and truncated cones as the primitives.
+% Infer the most appropriate 2D primitive shape: a circle, or irregular. A
+% patch whose points spread less than 3 times as far one way as the other
+% is taken as a circle, and the best circle is fitted to it. Rectangles are
+% planned but not written: a square is taken as a circle, and a long
+% rectangle as irregular. This may be extended into 3d in the future with
+% truncated rectangular pyramids and truncated cones as the primitives.
 %
 % FORMAT:
 %
@@ -12,8 +15,8 @@ function [patchArray, varargout] = fcn_Patch_inferPrimitive(patchArray,varargin)
 %
 %      patchStruct: a structure containing subfields of X and Y coordinates
 %      in the following form
-%           patchArray{i_patch}.X
-%           patchArray{i_patch}.Y
+%           patchArray(i_patch).pointsX
+%           patchArray(i_patch).pointsY
 %      Note that i_patch denotes an array of patch structures. Each
 %      structure will be plotted separately.
 %
@@ -24,12 +27,14 @@ function [patchArray, varargout] = fcn_Patch_inferPrimitive(patchArray,varargin)
 %
 % OUTPUTS:
 %
-%      patchStruct: the updated patch structure with the AABB determined or
-%      updated
+%      patchArray: the updated patch structure, with these fields filled in:
+%           primitive  - 'circular' or 'irregular'
+%           primparams - for a circle, [xCenter yCenter radius]; else []
+%           aabb       - for a circle, the axis-aligned bounding box
 %
-%      (OPTIONAL OUTPUTS)
+%      (OPTIONAL OUTPUTS, only when a figure number is given)
 %      hpr: a vector of handles to the plotted primitives in order of the
-%           indices (if provided)
+%           indices (if provided); NaN for a patch that is irregular
 %
 % DEPENDENCIES:
 %
@@ -48,6 +53,10 @@ function [patchArray, varargout] = fcn_Patch_inferPrimitive(patchArray,varargin)
 % Revision history:
 %     2022_01_25
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- runs again: an unfinished rectangle fit from 2022_02_18 used
+%     variables that were never set, so every call stopped with an error
+%     -- a long, thin patch stays irregular instead of being called a circle
 
 flag_do_debug = 0; % Flag to add debugging code
 flag_check_inputs = 1; % Flag to perform input checking
@@ -112,16 +121,27 @@ end
 NumPatches = length(idxVec);
 % Loop through all of the patches
 for i_patch = 1:NumPatches
+    % Until a shape is found, the patch is irregular and has no parameters
+    patchArray(idxVec(i_patch)).primitive = 'irregular';
+    patchArray(idxVec(i_patch)).primparams = [];
+
+    % Pull out the points of this patch
+    x = patchArray(idxVec(i_patch)).pointsX;
+    y = patchArray(idxVec(i_patch)).pointsY;
+    if numel(x) < 3
+        continue; % too few points to define a circle
+    end
+
     % Find the centroid of the data
     centroid = [median(x) median(y)];
-    % Create a shifted and rotated data set with the centroid at the origin and
-    % the primary axis along the x direction (0 degrees)
+    % Create a shifted data set with the centroid at the origin
     centeredXY = [x - centroid(1) y - centroid(2)];
-    % Calculate the SVD of the data
-    [U,S,V] = svd(centeredXY,'econ');
+    % The singular values say how far the points spread along the direction
+    % where they spread most, and across it
+    spread = svd(centeredXY,'econ');
     % Calculate the aspect ratio of the data
-    AR = S(1,1)/S(2,2);
-    
+    AR = spread(1)/spread(2);
+
     % Check the aspect ratio to determine whether fitting a circle is
     % practical
     if 3 > AR
@@ -142,22 +162,13 @@ for i_patch = 1:NumPatches
         [soln,~] = fminsearch(centerFun,x0);
         % Compute the optimal radius for the circle
         patchArray(idxVec(i_patch)).primparams(1:2) = [soln(1) soln(2)];
-        patchArray(idxVec(i_patch)).primparams(3) = soln(3);
+        patchArray(idxVec(i_patch)).primparams(3) = abs(soln(3));
+        patchArray(idxVec(i_patch)).primitive = 'circular';
     end
-    % Try fitting a rectangle
-        % Compute the rotation angle associated with the primary axis
-        primAngle = atan2(V(2,1),V(1,1));
-        % Rotate the data to make the principal axis lie along the x axis
-        rotMat = [cos(-primAngle) sin(-primAngle); -sin(-primAngle) cos(-primAngle)];
-        rotatedXY = zeros(N,2);
-        for i = 1:N
-            rotatedXY(i,:) = centeredXY(i,:)*rotMat;
-        end
-        % 
-        
 end
 
-% Find the best rectangle fit to each patch
+% NOT WRITTEN YET: find the best rectangle fit to each patch. These are C.
+% Beal's notes for it:
 % Assumption:
 % - Points are sorted such that they are adjacent to each other in a
 %   counter-clockwise convention
@@ -179,13 +190,6 @@ end
 % - Both algorithms seem computationally expensive, though the first
 %   algorithm is closer to a bisection search and may be better.
 
-
-% Determine the best fit (need to add rectangles and criteria for
-% irregular)
-for i_patch = 1:NumPatches
-    patchArray(idxVec(i_patch)).primitive = 'circular';
-end
-
 % Plot, if requested by providing a figure handle
 if flag_plot_prim
     figure(fig_num);
@@ -200,8 +204,11 @@ if flag_plot_prim
     
     % Plot the optimized circles
     theta = 0:2:360;
-    hprim = zeros(NumPatches,1);
+    hprim = nan(NumPatches,1);
     for i_patch= 1:NumPatches
+        if isempty(patchArray(idxVec(i_patch)).primparams)
+            continue; % no shape was found for this patch
+        end
         hprim(i_patch) = plot(patchArray(idxVec(i_patch)).primparams(3)*cosd(theta)+patchArray(idxVec(i_patch)).primparams(1),...
             patchArray(idxVec(i_patch)).primparams(3)*sind(theta)+patchArray(idxVec(i_patch)).primparams(2),'k-.');
     end

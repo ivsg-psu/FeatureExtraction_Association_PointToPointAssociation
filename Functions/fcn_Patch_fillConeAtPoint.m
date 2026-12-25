@@ -1,21 +1,20 @@
 function [conePatch] = fcn_Patch_fillConeAtPoint(xylocation,orientation)
-% fcn_Patch_fillBarrelAtPoint
-% Plots a 2D barrel at the user's desired location with the user's desired
-% orientation
+% fcn_Patch_fillConeAtPoint
+% Makes the patches of a traffic cone, seen from above, at each location
+% given. It plots nothing: use fcn_Patch_plotPatch for that
 %
 % FORMAT:
 %
-%       samplePatches = fcn_Patch_fillConeAtPoint(location,orientation)
+%       conePatch = fcn_Patch_fillConeAtPoint(xylocation,orientation)
 %
 % INPUTS:
-%      numberOfObstables: 1x1 scalar representin number of obstacles
-%      xylocation: [1x2] matrix of [x y] points, representing the location of
-%      the cone
-%      orientation: -----------,representing the orientation of the barrel
+%      xylocation: [Nx2] matrix of [x y] points (m), the location of each cone
+%      orientation: [Nx1] vector, how far each cone's base is turned (rad)
 %
 % OUTPUTS:
 %
-%      barrelPatch: an cell array of datasets
+%      conePatch: a structure array of patches, 6 per cone: the base, then
+%      5 rings
 %
 % DEPENDENCIES:
 %
@@ -24,7 +23,7 @@ function [conePatch] = fcn_Patch_fillConeAtPoint(xylocation,orientation)
 % EXAMPLES:
 %
 %       See the script:
-%       script_test_fcn_Patch_fillBarrelAtPoint.m for a full
+%       script_test_fcn_Patch_fillConeAtPoint.m for a full
 %       test suite.
 %
 % This function was written on 2022_07_05 by Shashank Garikipati
@@ -34,6 +33,8 @@ function [conePatch] = fcn_Patch_fillConeAtPoint(xylocation,orientation)
 %      -- wrote the code
 %      2022_08_08 - George Bodenschatz
 %      -- Added visual detail to cones
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      -- corrected the header, which described another function
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
