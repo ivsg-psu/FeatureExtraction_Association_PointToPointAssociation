@@ -1,4 +1,4 @@
-xfunction fcn_Patch_plotCircularTrajectory(t_f,x0,vehicle,varargin)
+function fcn_Patch_plotCircularTrajectory(t_f,x0,vehicle,varargin)
 % fcn_Patch_plotPatch
 % Plots a visual representation of the objects in a patch structure array
 %
@@ -34,6 +34,9 @@ xfunction fcn_Patch_plotCircularTrajectory(t_f,x0,vehicle,varargin)
 % Revision history:
 %     2022_07_06
 %     -- wrote the code
+%     2026_12_24 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- fixed the first word of the file, which was "xfunction" and
+%     stopped every call with an error
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

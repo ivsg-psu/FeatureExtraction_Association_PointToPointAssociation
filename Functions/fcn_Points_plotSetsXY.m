@@ -37,6 +37,9 @@ function h = fcn_Points_plotSetsXY(datasets,varargin)
 % -- adapted for XY datasets without path ordering
 % 2023_05_29
 % -- fixed latent bug if user enters empty figure number
+% 2026_12_24 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- an empty figure number still stopped with an error; it now opens a new
+%    figure, the same as leaving the figure number out
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -71,14 +74,11 @@ end
 
 % Does user want to show the plots?
 flag_this_is_a_new_figure = 1; % Flag to check to see if this is a new figure
-if 2 == nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        fig_num = temp;
-        figure(fig_num);
-        flag_this_is_a_new_figure = 0;
-    end
-else    
+if 2 == nargin && ~isempty(varargin{1})
+    fig_num = varargin{1};
+    figure(fig_num);
+    flag_this_is_a_new_figure = 0;
+else
     fig = figure;
     fig_num = fig.Number;
 end

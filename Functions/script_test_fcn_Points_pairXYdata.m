@@ -49,3 +49,27 @@ end
 for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesA
     plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
 end
+
+%% BUG B003: more points in data set B than in data set A
+% 2026_12_24 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an index error.
+
+% Every point in A has a match, and one point in B is left over
+xyDataA = [0 0; 10 0];
+xyDataB = [0.1 0; 10.1 0; 50 50];
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyDataA,xyDataB);
+assert(isequal([numMatches nonMatchesA nonMatchesB],[2 0 1]));
+assert(isequaln(pairedXYdata,[0 0 0.1 0; 10 0 10.1 0; NaN NaN 50 50]));
+
+% Points are left over in both data sets
+xyDataA = [0 0; 10 0];
+xyDataB = [0.1 0; 50 50; 60 60];
+maxDist = 1; % reject matches that are farther apart than this
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyDataA,xyDataB,maxDist);
+assert(isequal([numMatches nonMatchesA nonMatchesB],[1 1 2]));
+assert(isequaln(pairedXYdata,[0 0 0.1 0; 10 0 NaN NaN; NaN NaN 50 50; NaN NaN 60 60]));
+
+% The other way round, with more points in A, always worked and still does
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyDataB,xyDataA,maxDist);
+assert(isequal([numMatches nonMatchesA nonMatchesB],[1 2 1]));
+assert(isequaln(pairedXYdata,[0.1 0 0 0; 50 50 NaN NaN; 60 60 NaN NaN; NaN NaN 10 0]));
