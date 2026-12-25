@@ -56,6 +56,16 @@
 %   % * The 'traversals' check no longer needs PathClass, and works again
 % - In script_test_fcn_Patch_checkStraightCollisions
 %   % * Four expected answers were wrong; the function was right
+% - In fcn_Patch_inferPrimitive
+%   % * Runs again, and finds circles. A long, thin patch stays irregular
+% - In fcn_Patch_plotPatch
+%   % * The handles of the points can be used again; they were all 0
+% - In fcn_Patch_plotStraightCollisions and fcn_Patch_plotCircularCollisions
+%   % * They work when the flags or the objects are given as a column
+% - In fcn_Patch_checkCollisions and fcn_Patch_checkStraightCollisions
+%   % * An empty rear distance or width gives a clear message
+% - Headers of nine functions corrected, and test scripts added for five
+%   % functions that had none
 
 % TO-DO:
 %

@@ -2,6 +2,8 @@
 
 *Script `DemoScripts/script_demo_PointToPointAssociation_followPath.m`; it shows `fcn_Points_pairXYdata` and `fcn_Points_calcPairStatistics` at work. Menu option 5 of `script_demo_PointToPointAssociation`. It comes from `Functions/script_AssociatePointsIncremental.m`, by C. Beal.*
 
+**Status:** draft, not yet seen by Sean.
+
 ## How to run it
 
 After `script_demo_PointToPointAssociation` has run once (it sets the path), type:

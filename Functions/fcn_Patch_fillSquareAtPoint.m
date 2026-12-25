@@ -1,21 +1,19 @@
 function [squarePatch] = fcn_Patch_fillSquareAtPoint(xylocation,orientation)
-% fcn_Patch_fillBarrelAtPoint
-% Plots a 2D barrel at the user's desired location with the user's desired
-% orientation
+% fcn_Patch_fillSquareAtPoint
+% Makes a square patch, with sides of 4 m, at each location given. It plots
+% nothing: use fcn_Patch_plotPatch for that
 %
 % FORMAT:
 %
-%       samplePatches = fcn_Patch_fillConeAtPoint(location,orientation)
+%       squarePatch = fcn_Patch_fillSquareAtPoint(xylocation,orientation)
 %
 % INPUTS:
-%      numberOfObstables: 1x1 scalar representin number of obstacles
-%      xylocation: [1x2] matrix of [x y] points, representing the location of
-%      the cone
-%      orientation: -----------,representing the orientation of the barrel
+%      xylocation: [Nx2] matrix of [x y] points (m), the center of each square
+%      orientation: [Nx1] vector, how far each square is turned (rad)
 %
 % OUTPUTS:
 %
-%      barrelPatch: an cell array of datasets
+%      squarePatch: a structure array of patches, 1 per square
 %
 % DEPENDENCIES:
 %
@@ -24,7 +22,7 @@ function [squarePatch] = fcn_Patch_fillSquareAtPoint(xylocation,orientation)
 % EXAMPLES:
 %
 %       See the script:
-%       script_test_fcn_Patch_fillBarrelAtPoint.m for a full
+%       script_test_fcn_Patch_fillSquareAtPoint.m for a full
 %       test suite.
 %
 % This function was written on 2022_07_05 by Shashank Garikipati
@@ -32,6 +30,8 @@ function [squarePatch] = fcn_Patch_fillSquareAtPoint(xylocation,orientation)
 % Revision history:
 %      2020_01_28
 %      -- wrote the code
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      -- corrected the header, which described another function
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

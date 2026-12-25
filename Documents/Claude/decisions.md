@@ -47,3 +47,8 @@ Do both parts of the installer change list: the new installer, and the rest of t
 Claude's test may download the lab's libraries into `Utilities/`.  ← Q006
 Why: not given.
 Affects: W005, Documents/Documentation_PointToPointAssociation_InstallerMigration.md.
+
+## D008 · 2026-12-25 00:35 ET · Sean Brennan (in the Kit's chat, quoted by the Kit's session)
+Work unattended for the rest of the night and perhaps into the next day: "let's hold off on the merges until after Sean returns. Each commit can be added to the same merge."
+Why: Sean is away.
+Affects: W005, W013.

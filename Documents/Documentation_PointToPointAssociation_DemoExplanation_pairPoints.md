@@ -2,6 +2,8 @@
 
 *Script `DemoScripts/script_demo_PointToPointAssociation_pairPoints.m`; it shows `fcn_Points_pairXYdata`. Menu option 4 of `script_demo_PointToPointAssociation`.*
 
+**Status:** draft, not yet seen by Sean.
+
 ## How to run it
 
 After `script_demo_PointToPointAssociation` has run once (it sets the path), type:

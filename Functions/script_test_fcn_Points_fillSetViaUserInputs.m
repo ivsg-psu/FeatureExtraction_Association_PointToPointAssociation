@@ -13,8 +13,14 @@
 % -- fixed function call to correct function
 % -- fixed incorrect indexing in plotting, which resulted in incorrect
 % plots
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- says so and stops when no one can click (matlab -batch)
 
 clc, close all
+if batchStartupOptionUsed
+    fprintf(1,'SKIPPED: script_test_fcn_Points_fillSetViaUserInputs needs a person to click.\n');
+    return
+end
 %% BASIC example 1
 % if 1==0  % Intentionally comment this out so that doesn't autorun. Forces user to read the script!
     

@@ -1208,7 +1208,7 @@ A patch is an object, such as a barrel, stored as a closed outline of points. Th
 	<li>fcn_Patch_fillPatchArrayViaUserInputs: makes patches from points clicked in a figure with the mouse</li>
 	<li>fcn_Patch_insertPoints: adds points to a patch, keeping them in order around its outline</li>
 	<li>fcn_Patch_determineAABB: finds the box, lined up with the X and Y axes, that just holds a patch</li>
-	<li>fcn_Patch_inferPrimitive: meant to find whether a patch is best described as a circle, a rectangle, or neither. It does not work at present</li>
+	<li>fcn_Patch_inferPrimitive: finds whether a patch is close enough to round to be described as a circle, and fits that circle. Rectangles are planned but not written</li>
 	<li>fcn_Patch_plotPatch: plots patches</li>
 	<li>fcn_Patch_checkStraightCollisions: checks whether a vehicle on a straight path hits any of the patches, and where; if not, how close it comes</li>
 	<li>fcn_Patch_checkCollisions: the same, for a vehicle on a circular path</li>
@@ -1245,7 +1245,7 @@ https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociatio
 
 Other repositories install the latest GitHub release of this one, not its main branch, so a change reaches them only through a release.
 
-1. Run every test script in Functions. Three need a person to click: script_test_fcn_Points_fillPointSetViaUserInputs, script_test_fcn_Points_fillSetViaUserInputs and script_test_fcn_Patch_insertPoints.
+1. Run every test script in Functions. Three need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs, script_test_fcn_Points_fillSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs.
 2. Move the finished notes from the REVISION HISTORY of script_demo_PointToPointAssociation.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
 3. Commit, and merge into main.
 4. On GitHub, choose "Draft a new release". Use the name PointToPointAssociation_ and the date, for example PointToPointAssociation_2026_12_24, as both the tag and the title. Publish it as a full release, not a pre-release: the installer skips those.

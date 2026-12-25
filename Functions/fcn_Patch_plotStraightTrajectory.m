@@ -1,15 +1,15 @@
 function fcn_Patch_plotStraightTrajectory(t_h,x0,vehicle,varargin)
-% fcn_Patch_plotPatch
-% Plots a visual representation of the objects in a patch structure array
+% fcn_Patch_plotStraightTrajectory
+% Plots the straight path of a vehicle's CG, and of its left and right sides
 %
-% FORMAT: 
+% FORMAT:
 %
-%       fcn_Patch_plotCenterGravity(centerOfGravity)
+%       fcn_Patch_plotStraightTrajectory(t_h,x0,vehicle,(fig_num))
 %
 % INPUTS:
 %
-%      tf: [1x1] scalar, representing time horizon to check
-%      x0: [4x1] vector of [p0',h0,vx]
+%      t_h: [1x1] scalar, representing time horizon to check
+%      x0: [4x1] vector of [p0';h0;vx]
 %         vx: [1x1] scalar, representing longitudinal speed
 %         p0: [1x1] scalar, representing initial position of the vehicle
 %         h0: [1x1] scalar, representing initial heading of the vehicle
@@ -26,7 +26,7 @@ function fcn_Patch_plotStraightTrajectory(t_h,x0,vehicle,varargin)
 %
 % EXAMPLES:
 %      
-%       See the script: script_test_fcn_Patch_plotStraightTragectory.m for a full test
+%       See the script: script_test_fcn_Patch_plotStraightTrajectory.m for a full test
 %       suite. 
 %
 % This function was written by Shashank Garikipati
@@ -34,6 +34,8 @@ function fcn_Patch_plotStraightTrajectory(t_h,x0,vehicle,varargin)
 % Revision history:
 %     2022_07_06
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- corrected the header, which described another function
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
