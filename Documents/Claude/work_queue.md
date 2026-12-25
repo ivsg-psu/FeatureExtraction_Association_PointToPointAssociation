@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
+Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,27 +16,10 @@ Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 16:02*
+*As of: 2026-12-25 16:37*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 A rectangular patch is recognized as a rectangle
-*Sean, 2026-12-25: write the rectangle fit (Q007 B, D010), stored as center, size and angle (Q009 A, D013). Written and tested; all 31 test scripts pass. The merge is left.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Write the rectangle part of `Functions/fcn_Patch_inferPrimitive.m`.
-- **Why:** Its header has promised rectangles since 2022, and barricades are rectangles.
-- **How:** Fit a circle and a rectangle, and keep the better one; if neither fits, the patch stays irregular. Design and measured results: Item notes, W015.
-- **Then:** The change goes into the next release.
-- **Next by:** Sean
-- **Next:** Review and merge the branch `claude/2026-12-25-rectangle-fit`.
-- **Sean's part:** Light: the merge
-- **Duration:** Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge
-- **As of:** 2026-12-25 16:02
-- **ID:** W015
-
-### #2 The last files follow the template's names and form
+### #1 The last files follow the template's names and form
 *Sean, 2026-12-25: "the repo isn't yet following the template form." The folders do now; some older files inside `Functions/` do not.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -53,23 +36,24 @@ Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 - **As of:** 2026-12-25 15:50
 - **ID:** W014
 
-### #3 All tests run without a person and check their answers
-*Every `fcn_` function has a test script. There is no runner in the repo yet, and many older scripts only run the function without checking its answer.*
-- **Status:** Now
+### #2 All tests run without a person and check their answers
+*Every `fcn_` function has a test script. The lab's DebugTools library, already installed here, has a test runner, but 13 of the 30 quick scripts fail in it, and 11 of all 31 scripts check no answer.*
+- **Status:** Waiting
 - **Goal:** G2
-- **What:** Add a test runner, and real checks to the older scripts.
+- **What:** Make the tests run in the lab's runner, and add real checks to the older scripts.
 - **Why:** Functions that could not run went unnoticed for years.
-- **How:** A runner exists in Claude's work folder only (`scratch\claudeRun_suite.m`). `script_test_fcn_Patch_checkCollisions.m:7` adds a folder that exists only on another person's computer, and its comments label `df` and `dr` the wrong way round (lines 40-41, and the same in `script_test_fcn_Patch_checkStraightCollisions.m`). `script_test_fcn_Patch_construction_site.m` takes about 5 minutes. Two tests need mouse clicks and skip themselves under `matlab -batch`.
+- **How:** Plan and measurements: Item notes, W007. `script_test_fcn_Patch_checkCollisions.m:7` adds a folder that exists only on another person's computer, and its comments label `df` and `dr` the wrong way round (lines 40-41, and the same in `script_test_fcn_Patch_checkStraightCollisions.m`). `script_test_fcn_Patch_construction_site.m` takes about 4 minutes. Two tests need mouse clicks and skip themselves under `matlab -batch`, but not in the runner.
 - **Then:** The runner is used before every release.
-- **Next by:** Claude
-- **Next:** Propose the runner and the order in which tests get checks.
-- **Sean's part:** Light: agrees to the plan
-- **Duration:** Claude 2 h, Sean 10 min
+- **Next by:** Sean
+- **Next:** Answer Q010: which runner.
+- **Sean's part:** Light: answers Q010
+- **Duration:** Claude 2 h, Sean 2 min
 - **Can start:** now
-- **As of:** 2026-12-25 15:50
+- **Waits on:** Sean's answer to Q010
+- **As of:** 2026-12-25 16:37
 - **ID:** W007
 
-### #4 Another repo installs this library without errors
+### #3 Another repo installs this library without errors
 *The library has a full release since 2026-12-24, but no install from another repo has been tried.*
 - **Status:** Blocked
 - **Goal:** G1
@@ -90,7 +74,7 @@ Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- none
+- **Q010** (W007) Which test runner should this repo use? (A) *Recommended:* the lab's own, `fcn_DebugTools_testRepoForRelease`; Claude first repairs the 13 test scripts that fail in it, and takes `clc` out of 8. (B) A small runner of this repo's own, in `Functions/`, that runs each script whole; no repairs are needed, but the lab's release check still cannot run here.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -106,6 +90,13 @@ Next IDs: Q010 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
+**W007, the runner and the order of the checks** (Claude, 2026-12-25; proposed, waits for Q010):
+1. `fcn_DebugTools_testRepoForRelease` (DebugTools_2026_12_24) runs every test script that has a matching function, and ends with a count of the sections that passed and did not. The main demo already holds the call, switched off (`script_demo_PointToPointAssociation.m:127-136`). It has not been run here as a whole yet.
+2. It stops with an error if any file in `Functions/` holds `clc`; 8 test scripts do.
+3. It runs each `%%` section on its own, so a section cannot use a variable made in an earlier one. Tried the same way (`testsuite`, hidden MATLAB, 2026-12-25), 17 of the 30 quick scripts pass in full. The 13 that do not: `checkCollisions`, `checkStraightCollisions`, `fillPatchArrayViaUserInputs`, `inferPrimitive`, `plotCircularCollisions`, `plotCircularTrajectory`, `plotPatch`, `plotStraightCollisions`, `plotStraightTrajectory` (Patch); `checkInputsToFunctions`, `fillPointSampleSets`, `fillPointSetViaUserInputs`, `plotSetsXY` (Points). Two of them wait for mouse clicks; the other eleven use variables of an earlier section. All of them pass when the script is run whole.
+4. Repair: each section makes its own variables; the two with clicks skip themselves in the runner too.
+5. Then checks for the 11 scripts without any `assert`, those that other functions rely on first: (a) `CalcCircularTrajectoryGeometry` (the circular collision check uses it; its header also lists the outputs in another order than the code gives them), `calcPairStatistics`, `determineAABB`; (b) `adjustPointSetStatistics`, `addRadialNoise`; (c) `fillBarrelAtPoint`, `fillConeAtPoint`, `fillType3BarricadeAtPoint`, `fillSamplePatches`; (d) `fillPointSetViaUserInputs`, as far as it goes without clicks. The eleventh, `construction_site`, tests no function and goes with W014.
+
 **W015, design of the rectangle fit** (Claude, 2026-12-25; written and tested the same day, results below the list):
 1. `primitive = 'rectangular'`, `primparams = [xCenter yCenter length width angle]`: length is the longer side, angle its direction from the X axis (rad).
 2. **The corners alone cannot decide:** the four corners of any rectangle also lie exactly on a circle. So judge both fits on points spread along the patch's outline (its closed polygon), not on its corners. This needs the points in order around the patch, as the code already assumes.
@@ -145,6 +136,7 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B010** (2026-12-25) The two collision checks looked at `df` when checking `dr` and `w` for being empty. Fix: the right fields. Guard: case B010 in both test scripts (in `checkCollisions` a later check already caught it, so that case passed before the fix too).
 
 ## Finished (newest first)
+- 2026-12-25 W015: `fcn_Patch_inferPrimitive` recognizes rectangles; Sean merged MRG4 (b2791cc). It goes into the next release.
 - 2026-12-25 W013: Sean merged MRG3 (3e62eff) and published the second full release, `PointToPointAssociation_2026_12_25` (checked with `gh release view`: full, Latest, on 3e62eff).
 - 2026-12-25 W009: seven leftover files moved to `Archive/`, one test renamed after its function, four system files no longer tracked (two `.DS_Store`, two PowerPoint lock files). `Data/testDataset1.mat` and `Data/twoPatches.mat` stay.
 - 2026-12-25 `fcn_Patch_plotPatch` has an optional fourth input, `flag_show_points` (Q008, D011).
