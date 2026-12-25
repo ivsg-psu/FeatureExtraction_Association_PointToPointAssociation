@@ -68,3 +68,7 @@ Affects: `fcn_Patch_plotPatch`.
 ## D012 · 2026-12-25 15:21 ET · Sean Brennan (typed in this session)
 "for PointToPoint, the repo isn't yet following the template form. For example, there's multiple scripts at the root folder"
 Affects: W009 (leftover files, now in `Archive/`), W014 (what still differs).
+
+## D013 · 2026-12-25 15:48 ET · Sean Brennan (answered in this session)
+A rectangle is described by "Center, size, angle": xCenter, yCenter, length, width, angle.  ← Q009
+Affects: W015.
