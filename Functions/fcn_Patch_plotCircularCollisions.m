@@ -1,15 +1,23 @@
 function fcn_Patch_plotCircularCollisions(x0,vehicle,patchArray,collAngle,collLoc,t_f,varargin)
-% fcn_Patch_plotPatch
-% Plots a visual representation of the objects in a patch structure array
+% fcn_Patch_plotCircularCollisions
+% Plots a vehicle on a circular path at the moment it hits each object, or
+% passes closest to it
 %
-% FORMAT: 
+% FORMAT:
 %
-%       fcn_Patch_plotStraightCollisions(,(fig_num))
+%       fcn_Patch_plotCircularCollisions(x0,vehicle,patchArray,collAngle,collLoc,t_f,(fig_num))
 %
 % INPUTS:
 %
-%      collFlags: an N x 1 vector of flags denoting whether there is a
-%           collision with each of the objects
+%      x0: the 6 x 1 starting state of the vehicle, as for
+%           fcn_Patch_checkCollisions
+%      vehicle: a structure with fields df, dr and w, as for
+%           fcn_Patch_checkCollisions
+%      patchArray: a structure array with N objects
+%      collAngle: an N x 1 vector of angles to the collisions, the third
+%           output of fcn_Patch_checkCollisions
+%      collLoc: an N x 2 matrix of collision locations, its fourth output
+%      t_f: [1x1] the time the path covers (s)
 %
 %      (OPTIONAL INPUTS)
 %      fig_num: a figure number to plot into
@@ -30,6 +38,10 @@ function fcn_Patch_plotCircularCollisions(x0,vehicle,patchArray,collAngle,collLo
 % Revision history:
 %     2022_07_12
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- draws every object's collision when the objects are given as a
+%     column; before, only the first was drawn
+%     -- corrected the header, which described another function
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -85,7 +97,7 @@ figure(fig_num);
 grid on
 hold on
 
-p0 = x0(1:2)
+p0 = x0(1:2);
 CoG0 = x0(3);
 a0 = x0(4);
 vx = x0(5);
@@ -99,7 +111,7 @@ t = (0:del_t:t_f)';
 theta = vx*t/R + CoG0 - sign(R)*pi/2;
 
 % Iterate over all of objects
-for obstacleInd = 1:size(patchArray,2)
+for obstacleInd = 1:numel(patchArray)
     % Determine the vehicle heading at the point of collision or near miss
     % using the angle of the initial vehicle position, theta(1)
     collHeading = theta(1) + sign(R)*collAngle(obstacleInd) + (pi/2+a0);

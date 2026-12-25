@@ -432,9 +432,24 @@ axis([collLoc(firstColl,1)-2 collLoc(firstColl,1)+2 collLoc(firstColl,2)-2 collL
 assert(isequal(collFlags(:),[1;1;0]));
 assert(all(abs(collLoc - [-7.357 17.122; -1.256 9.6296; -13.159 27.763])<0.001,'all'));
 
+%% BUG B010: an empty rear distance or width was not noticed
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The checks looked at the front distance three times
+for fieldName = {'dr','w'}
+    incompleteVehicle = vehicle;
+    incompleteVehicle.(fieldName{1}) = [];
+    errorText = '';
+    try
+        fcn_Patch_checkStraightCollisions(x0,incompleteVehicle,obstacles);
+    catch caughtError
+        errorText = caughtError.message;
+    end
+    assert(endsWith(errorText,'empty.'));
+end
+
 %%
 % %%
-% 
+%
 % getNewData = 1;
 % if 1 == getNewData
 %     clearvars

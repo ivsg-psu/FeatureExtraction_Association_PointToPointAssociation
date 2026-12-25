@@ -79,6 +79,8 @@ function [collFlag,time,angle,collLoc,clearance,bodyLoc] = fcn_Patch_checkCollis
 %     2022_03_15
 %     -- fixed intersection detection and near-miss position calculation,
 %     added additional comments
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- the checks for an empty dr and w look at dr and w, not at df
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -130,10 +132,10 @@ if flag_check_inputs == 1
   if isfield(vehicle,'df') && isempty(vehicle.df)
     error('CG-front bumper distance empty.')
   end
-  if isfield(vehicle,'dr') && isempty(vehicle.df)
+  if isfield(vehicle,'dr') && isempty(vehicle.dr)
     error('CG-rear bumper distance empty.')
   end
-  if isfield(vehicle,'w') && isempty(vehicle.df)
+  if isfield(vehicle,'w') && isempty(vehicle.w)
     error('Vehicle width empty.')
   end
 end

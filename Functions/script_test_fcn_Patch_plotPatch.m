@@ -32,6 +32,12 @@ orangePatch(1).pointsY = [74.2335766423358; 66.9343065693431; 72.4817518248175; 
 
 [h1, hpts1] = fcn_Patch_plotPatch(orangePatch,1);      % Plot orange patch with figure number 1
 f1 = gcf;
+
+% BUG B009: the points' handles were all 0, so using one stopped with an
+% error. (2026_12_25 by S. Brennan, sbrennan@psu.edu, drafted with Claude)
+assert(isgraphics(h1) && isgraphics(hpts1));
+pointsLine = handle(hpts1);
+assert(isequal([pointsLine.XData' pointsLine.YData'],[orangePatch.pointsX orangePatch.pointsY]));
 fprintf("\nCall A: At this point, you should have one figure open with an orange patch plotted and\nthe 1x1 handle variables h1 and hpts1 in the workspace.\n\n");
 pause();
 

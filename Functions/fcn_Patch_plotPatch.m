@@ -10,8 +10,8 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 %
 %      patchStruct: a structure containing subfields of X and Y coordinates
 %      in the following form
-%           patchArray{i_patch}.X
-%           patchArray{i_patch}.Y
+%           patchArray(i_patch).pointsX
+%           patchArray(i_patch).pointsY
 %      Note that i_patch denotes an array of patch structures. Each 
 %      structure will be plotted separately.
 %
@@ -23,8 +23,9 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 %
 %      h: a vector of handles to the resulting patch objects plotted in
 %         order of the indices (if provided)
-%      hpts: a vector of handles to the resulting points plotted on the
-%            patch in order of the indices (if provided)
+%      hpts: a vector of handles to the points of each patch, in order of
+%            the indices (if provided). The points are not shown; to show
+%            them: set(hpts,'Visible','on')
 %
 % DEPENDENCIES:
 %
@@ -41,6 +42,8 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 % Revision history:
 %     2022_01_25
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     -- the points' handles (hpts) can be used again; they were all 0
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_this_is_a_new_figure = 1; % Flag to check to see if this is a new figure
@@ -119,7 +122,12 @@ h = zeros(NumPatches,1);
 hpts = zeros(NumPatches,1);
 for i_patch= 1:NumPatches
     h(i_patch) = patch(patchArray(idxVec(i_patch)).pointsX,patchArray(idxVec(i_patch)).pointsY,patchArray(idxVec(i_patch)).color);
-    %hpts(i_patch) = plot(patchArray(idxVec(i_patch)).pointsX,patchArray(idxVec(i_patch)).pointsY,'k*');
+    % The points are made only when their handles are asked for, and they are
+    % not shown: showing them was switched off in March 2022
+    if nargout > 1
+        hpts(i_patch) = plot(patchArray(idxVec(i_patch)).pointsX,patchArray(idxVec(i_patch)).pointsY,'k*',...
+            'Visible','off','HandleVisibility','off');
+    end
 end
 
 % Shut the hold off?
