@@ -18,7 +18,7 @@
 ## Purpose
 A MATLAB library that associates 2D point data: it finds matches between sets of (X,Y) points, measures their error, and simulates bias and noise (from README.md, checked against `Functions/fcn_Points_*.m`). It also holds "patch" functions the README barely mentions: objects such as barrels, cones and barricades as outlines, and checks for collisions between them and a vehicle on a straight or circular path (from `Functions/fcn_Patch_checkCollisions.m:2-5`, `fcn_Patch_checkStraightCollisions.m:2-5`).
 - For whom: IVSG repos that list it as a dependency (from the Kit's setup message, quoting RepoCensus; which repos: waiting on Sean).
-- State: no GitHub release yet (from `gh release list`, 2026-12-24; W003).
+- State: first GitHub release published 2026-12-24 (from `gh release list`).
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -27,9 +27,8 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-None of these was run during setup.
-- Demo: `script_demo_PointToPointAssociation`, with the repo root as the current folder, since it installs into `pwd` (from script_demo_PointToPointAssociation.m:616, :777). It is interactive: it waits for typed input and mouse clicks (:179, :204), so it cannot run hidden as it is.
-- Full test suite: none; there is no test runner (from the file list). Single tests: `Functions/script_test_fcn_*.m`, after the demo has set the path. Only `script_test_fcn_Patch_checkStraightCollisions.m` has active `assert` checks (from a search of the tests).
+- Demo (not run by Claude yet): `script_demo_PointToPointAssociation`, with the repo root as the current folder, since it installs into `pwd` (from script_demo_PointToPointAssociation.m:616, :777). It is interactive: it waits for typed input and mouse clicks (:179, :204), so it cannot run hidden as it is.
+- Full test suite: none; there is no test runner (from the file list). Single tests: `Functions/script_test_fcn_*.m`, after the demo has set the path. Few of them check their answers with `assert` (W007).
 - Rebuild / batch: none (from the file list).
 
 ## Layout (only what differs from the profile's standard)

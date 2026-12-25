@@ -1,5 +1,5 @@
-# Work queue: PointToPointAssociation   (updated 2026-12-24)
-Next IDs: Q004 · S001 · W011 · D005 · T001 · B005 · L001 · R001
+# Work queue: PointToPointAssociation   (updated 2026-12-25)
+Next IDs: Q005 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,59 +16,28 @@ Next IDs: Q004 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-24 23:10*
+*As of: 2026-12-25 00:02*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The library has a GitHub release, so other repos can install it
-*There is no release yet. Sean chose to release after the two circular-collision fixes. Both are done and tested on the branch, with two further fixes.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Merge the branch `claude/2026-12-24-kit-add`, then publish a first full release.
-- **Why:** IVSG installers ask GitHub for the latest release, so the installer of any repo that lists this library stops (reported by RepoCensus; the installer itself was not read here).
-- **How:** The merge message and the release notes are drafted in the work folder, `commits\PointToPointAssociation\`. Never a pre-release: installers skip those.
-- **Then:** Sean or RepoCensus tries the install from a repo that lists this library.
-- **Next by:** Sean
-- **Next:** Merge the branch, then publish the release with the notes.
-- **Sean's part:** Light: one merge, one release
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **Waits on:** Sean's merge
-- **As of:** 2026-12-24 23:10
-- **ID:** W003
-
-### #2 The demo installs every library the code needs
+### #1 The demo installs every library the code needs
 *The demo, `dependencies.json` and the README list different libraries.*
-- **Status:** Now
+- **Status:** Waiting
 - **Goal:** G1
 - **What:** Bring the demo's install list, `dependencies.json` and the README's list into agreement.
 - **Why:** The circular collision check needs GeometryClass (`fcn_Patch_checkCollisions.m:62`), which only `dependencies.json` names. After a fresh install by the demo, `script_test_fcn_Patch_checkCollisions` would lack it.
 - **How:** Compare `script_demo_PointToPointAssociation.m:38-46`, `dependencies.json` and README lines 133-139. Add the MATLAB toolboxes: Statistics and Machine Learning (`knnsearch`, `mvnrnd`), and Mapping (`polyxpoly`, `fcn_Patch_checkStraightCollisions.m:177`). Check that the two 2023 download links still work. Then rerun the circular collision test with the real GeometryClass function: on 2026-12-24 it ran with a stand-in written by Claude.
-- **Then:** Moving to the current lab installer would replace this list (skill repo-migration), if Sean wants that.
-- **Next by:** Claude
-- **Next:** Propose the one list.
-- **Sean's part:** Light: agrees to the list and to the download
-- **Duration:** Claude 30 min, Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-24 23:10
+- **Then:** Claude makes the change on the branch and runs the circular collision test with the real library.
+- **Proposed list:** GeometryClass and PathClass, which the functions call, and DebugTools, which only the demo's own installer calls; plus the two MATLAB toolboxes, named in the README.
+- **Next by:** Sean
+- **Next:** Answer Q004 (which installer the demo uses).
+- **Sean's part:** Light: one answer, and the OK to download the libraries
+- **Duration:** Claude 1 h, Sean 5 min
+- **Can start:** when Q004 is answered
+- **Waits on:** Q004
+- **As of:** 2026-12-25 00:02
 - **ID:** W005
 
-### #3 The straight collision test passes
-*Its first check fails. Found on 2026-12-24 while testing the other fixes; the test and the code it runs have not changed since 2022.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** Correct the expected answer in Example 1 of `script_test_fcn_Patch_checkStraightCollisions.m`, then see whether the later examples pass.
-- **Why:** The script stops at its first check (line 68), so none of its six later checks has been seen to pass.
-- **How:** Example 1 moves the barrel 8 m further away (line 39) but expects the same collision point as Example 2, where it is not moved (line 121). So the expected value looks wrong, not the function. Work out the right point by hand first, then compare.
-- **Then:** The same for any later example that fails.
-- **Next by:** Claude
-- **Next:** Work out the collision point of Example 1 by hand.
-- **Sean's part:** Unattended: nothing until the merge
-- **Duration:** Claude 20 min
-- **Can start:** now
-- **As of:** 2026-12-24 23:10
-- **ID:** W010
-
-### #4 All tests run without a person and check their answers
+### #2 All tests run without a person and check their answers
 *There are test scripts for most functions, but no runner, and few scripts check any result.*
 - **Status:** Now
 - **Goal:** G2
@@ -84,7 +53,7 @@ Next IDs: Q004 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 - **As of:** 2026-12-24 23:10
 - **ID:** W007
 
-### #5 The README's formats and examples agree with the code
+### #3 The README's formats and examples agree with the code
 *README compared with the code by reading; four places differ.*
 - **Status:** Now
 - **Goal:** G3
@@ -100,7 +69,7 @@ Next IDs: Q004 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 - **As of:** 2026-12-24 23:10
 - **ID:** W008
 
-### #6 The repo holds no leftover or doubled files
+### #4 The repo holds no leftover or doubled files
 *Seen in the list of tracked files.*
 - **Status:** Someday
 - **Goal:** G3
@@ -120,7 +89,8 @@ Next IDs: Q004 · S001 · W011 · D005 · T001 · B005 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q003** Which units and axes do the point sets in PointToPointAssociation use? The plots say meters, but the pairing functions state nothing. (A) Meters, x east and y north; vehicle x forward and y left. (B) Meters, in any flat frame the caller chooses. (C) Something else: Sean says what. The answer replaces the two UNCONFIRMED marks in `CLAUDE.md`. Asked again, clickable, when the work needs it (README, W008).
+- **Q003** Which units and axes do the point sets in PointToPointAssociation use? The plots say meters, but the pairing functions state nothing. (A) Meters, x east and y north; vehicle x forward and y left. (B) Meters, in any flat frame the caller chooses. (C) Something else: Sean says what. The answer replaces the two UNCONFIRMED marks in `CLAUDE.md`. The README corrections (W008) need it.
+- **Q004** How should the PointToPointAssociation demo install its libraries? Today its own 2023 installer leaves out GeometryClass, which the circular collision check needs. (A) Move to the current lab installer, which reads `dependencies.json`: one list, latest releases, a larger change to the demo. (B) Keep the 2023 installer and add GeometryClass to its list: a small change, but two lists to keep in step. (C) Leave the demo; the README tells users to get GeometryClass themselves.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -143,6 +113,8 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B004** (from W006) `fcn_Points_plotSetsXY(datasets,[])` stopped with an error. Cause: no figure number was set. Fix: an empty number opens a new figure, the same as leaving it out. Guard: case B004 in `script_test_fcn_Points_plotSetsXY.m`.
 
 ## Finished (newest first)
+- 2026-12-25 W010: the straight collision test passes. The function was right in all seven examples (checked with a second method); the test's expected points in Examples 1, 4, 6 and 7 were wrong and are corrected.
+- 2026-12-24 W003: Sean merged pull request 1 (9e41079) and published the first full release, `PointToPointAssociation_2026_12_24` (checked with `gh release view`). Not checked: an install from a repo that lists this library.
 - 2026-12-24 W001, W002, W004, W006: four bugs fixed, each with a kept test (B001 to B004, Item notes above; commit: see git log).
 - 2026-12-24 First session (bc-setup): `CLAUDE.md` filled in from the repo, findings and questions recorded. No code changed, nothing run in MATLAB.
 - 2026-12-24 Project set up from Claude_BrennanStarterKit (core, matlab).

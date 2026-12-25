@@ -12,6 +12,10 @@
 % Functionalized code and added example, creating test suite with
 % different cases
 % 2022_07_)6-- Shashank Garikipati
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% -- corrected the expected points in Examples 1, 4, 6 and 7, which did not
+%    fit the barrels in those examples. The new values were worked out
+%    separately, by walking along each barrel's outline in small steps.
 
 %% Example 1
 % vehicle vertex to object left edge collision with figure num
@@ -65,7 +69,8 @@ figure(2)
 axis([collLoc(firstColl,1)-2 collLoc(firstColl,1)+2 collLoc(firstColl,2)-2 collLoc(firstColl,2) + 2]);
 
 % assertion to ensure collision point is correct
-assert(isequal(round(collLoc,2),[-4.93 21.74]));
+assert(isequal(collFlags(:),1));
+assert(all(abs(collLoc - [-5.7348 29.6786])<0.001,'all'));
 %% Example 2
 % vehicle vertex to right object edge collision with figure num
 
@@ -238,7 +243,8 @@ figure(8)
 axis([collLoc(firstColl,1)-2 collLoc(firstColl,1)+2 collLoc(firstColl,2)-2 collLoc(firstColl,2) + 2]);
 
 % assertion to ensure collision point is correct
-assert(isequal(round(collLoc,2),[-4.93 21.74]));
+assert(isequal(collFlags(:),[1;1;1]));
+assert(all(abs(collLoc - [-4.184 21.569; -0.184 13.569; -7.184 29.569])<0.001,'all'));
 %% Example 5
 % vehicle "misses" object
 
@@ -356,7 +362,8 @@ figure(12)
 axis([collLoc(firstColl,1)-2 collLoc(firstColl,1)+2 collLoc(firstColl,2)-2 collLoc(firstColl,2) + 2]);
 
 % assertion to ensure near miss point is correct
-assert(isequal(round(collLoc,2),[-12.72,18.92]));
+assert(isequal(collFlags(:),[0;0;0]));
+assert(all(abs(collLoc - [-12.715 18.923; -1.159 16.763; -15.159 28.763])<0.001,'all'));
 %% Example 7
 % multiple objects => multiple collision and misses
 
@@ -421,8 +428,9 @@ a2 = copyobj(a1,f2);
 figure(14)
 axis([collLoc(firstColl,1)-2 collLoc(firstColl,1)+2 collLoc(firstColl,2)-2 collLoc(firstColl,2) + 2]);
 
-% assertion to ensure near miss point is correct
-assert(isequal(round(collLoc,2),[-7.36,17.12;-4.26 12.63;-1.16 21.76]));
+% assertion to ensure collision and near miss points are correct
+assert(isequal(collFlags(:),[1;1;0]));
+assert(all(abs(collLoc - [-7.357 17.122; -1.256 9.6296; -13.159 27.763])<0.001,'all'));
 
 %%
 % %%
