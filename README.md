@@ -62,13 +62,13 @@
         <li>
         <a href="#point-set-association-functions">Point-Set Association Functions</a>
          <ul>
-         <li><a href="#fcn_points_plotsetsxy">fcn_Points_plotSetsXY</a></li>
-          <li><a href="#fcn_points_fillpointsamplesets">fcn_Points_fillPointSampleSets</a></li>
-          <li><a href="#fcn_points_fillpointsetviauserinputs">fcn_Points_fillPointSetViaUserInputs</a></li>
-          <li><a href="#fcn_points_adjustpointsetstatistics">fcn_Points_adjustPointSetStatistics</a></li>
-          <li><a href="#fcn_points_addradialnoise">fcn_Points_addRadialNoise</a></li>
-          <li><a href="#fcn_points_calcpairstatistics">fcn_Points_calcPairStatistics</a></li>
-          <li><a href="#fcn_points_pairxydata">fcn_Points_pairXYdata</a></li>
+         <li><a href="#fcn_p2p_pointsplotsetsxy">fcn_P2P_pointsPlotSetsXY</a></li>
+          <li><a href="#fcn_p2p_pointsfillpointsamplesets">fcn_P2P_pointsFillPointSampleSets</a></li>
+          <li><a href="#fcn_p2p_pointsfillpointsetviauserinputs">fcn_P2P_pointsFillPointSetViaUserInputs</a></li>
+          <li><a href="#fcn_p2p_pointsadjustpointsetstatistics">fcn_P2P_pointsAdjustPointSetStatistics</a></li>
+          <li><a href="#fcn_p2p_pointsaddradialnoise">fcn_P2P_pointsAddRadialNoise</a></li>
+          <li><a href="#fcn_p2p_pointscalcpairstatistics">fcn_P2P_pointsCalcPairStatistics</a></li>
+          <li><a href="#fcn_p2p_pointspairxydata">fcn_P2P_pointsPairXYdata</a></li>
           <li><a href="#script_associatepointsincremental">script_AssociatePointsIncremental</a></li>
         </ul>
         </li>
@@ -112,7 +112,7 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation.git
    ```
 
-3. Run the main code in the root of the folder (script_demo_PointToPointAssociation.m). The first run downloads the latest release of each library listed in dependencies.json, unzips each into its own folder under .\Utilities, and adds those folders to the MATLAB path. An internet connection is needed for this first run. Later runs use the libraries already there. To force a fresh install, delete the Utilities folder and run the script again.
+3. Run the main code in the root of the folder (script_demo_P2P.m). The first run downloads the latest release of each library listed in dependencies.json, unzips each into its own folder under .\Utilities, and adds those folders to the MATLAB path. An internet connection is needed for this first run. Later runs use the libraries already there. To force a fresh install, delete the Utilities folder and run the script again.
 
 4. Confirm it works! If the code works, the script runs without errors, then opens a menu of demos in its own window (see <a href="#demos">Demos</a>).
 
@@ -156,17 +156,18 @@ They are installed by running the main demo script, each at its latest release. 
 <!-- DEMOS -->
 ## Demos
 
-script_demo_PointToPointAssociation opens a menu of demos. Click one, or type its number. Each plays as panels in one figure, with buttons to step back and forward, pause, and change speed. Each has an explanation file:
+script_demo_P2P opens a menu of demos. Click one, or type its number. Each plays as panels in one figure, with buttons to step back and forward, pause, and change speed. Each has an explanation file:
 
 | Demo | Shows | Explanation |
 |---|---|---|
-| 1 | Plot sets of points | [plotSets](Documents/Documentation_PointToPointAssociation_DemoExplanation_plotSets.md) |
-| 2 | Shift a set of points, then measure the shift | [measureShift](Documents/Documentation_PointToPointAssociation_DemoExplanation_measureShift.md) |
-| 3 | Add random noise to points, two ways | [addNoise](Documents/Documentation_PointToPointAssociation_DemoExplanation_addNoise.md) |
-| 4 | Pair the points of two sets, within a chosen distance | [pairPoints](Documents/Documentation_PointToPointAssociation_DemoExplanation_pairPoints.md) |
-| 5 | Match map points to seen points along a drive | [followPath](Documents/Documentation_PointToPointAssociation_DemoExplanation_followPath.md) |
+| 1 | Plot sets of points | [plotSets](Documents/Documentation_P2P_DemoExplanation_plotSets.md) |
+| 2 | Shift a set of points, then measure the shift | [measureShift](Documents/Documentation_P2P_DemoExplanation_measureShift.md) |
+| 3 | Add random noise to points, two ways | [addNoise](Documents/Documentation_P2P_DemoExplanation_addNoise.md) |
+| 4 | Pair the points of two sets, within a chosen distance | [pairPoints](Documents/Documentation_P2P_DemoExplanation_pairPoints.md) |
+| 5 | Match map points to seen points along a drive | [followPath](Documents/Documentation_P2P_DemoExplanation_followPath.md) |
+| 6 | Drive through a construction zone, then check its barrels against a map | [constructionSite](Documents/Documentation_P2P_DemoExplanation_constructionSite.md) |
 
-Making points with mouse clicks is not in the menu: run script_test_fcn_Points_fillPointSetViaUserInputs to try it.
+Making points with mouse clicks is not in the menu: run script_test_fcn_P2P_pointsFillPointSetViaUserInputs to try it.
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 
@@ -176,31 +177,35 @@ Making points with mouse clicks is not in the menu: run script_test_fcn_Points_f
 ## Functions
 The majority of the code for the point association functionalities are implemented in this directory. All functions as well as test scripts are provided.
 
+Functions for points start with fcn_P2P_points, and functions for objects with fcn_P2P_patch. Optional inputs are given by name, in any order, for example FigNum=3. In the formats below they are in round brackets, which are not typed. Every function accepts FigNum=-1, a fast mode that skips the input checks.
+
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 ***
 
 ### Point-Set Association Functions
 <ul>
-	<li>fcn_Points_fillPointSampleSets: a function to load some sample data sets to use for testing the other functions</li>
-	<li>fcn_Points_fillPointSetViaUserInputs: a function that allows a user to create (X,Y) point sets by clicking in a figure with the mouse</li>
-	<li>fcn_Points_plotSetsXY: a function that plots (X,Y) point sets with various options</li>
-	<li>fcn_Points_pairXYdata: a function that associates the mutually closest points in two different point sets and returns the pairs as well as points which don't have an obvious mutual pair, in both directions</li>
-	<li>fcn_Points_calcPairStatistics: a function that calculates the statistics for paired sets of points, returning RMS deviation, variance in point locations, and the offset between the centroids of the two point sets (a measurement of the systematic "shift" between two point sets)</li>
-	<li>fcn_Points_adjustPointSetStatistics: a function to add 2D Gaussian noise and/or bias to a point set (e.g. to simulate sensor noise or bias) </li>
-    <li>fcn_Points_addRadialNoise: Adds radial noise to the datasets using R (radius of max noise) </li>
+	<li>fcn_P2P_pointsFillPointSampleSets: a function to load some sample data sets to use for testing the other functions</li>
+	<li>fcn_P2P_pointsFillPointSetViaUserInputs: a function that allows a user to create (X,Y) point sets by clicking in a figure with the mouse</li>
+	<li>fcn_P2P_pointsPlotSetsXY: a function that plots (X,Y) point sets with various options</li>
+	<li>fcn_P2P_pointsPairXYdata: a function that associates the mutually closest points in two different point sets and returns the pairs as well as points which don't have an obvious mutual pair, in both directions</li>
+	<li>fcn_P2P_pointsCalcPairStatistics: a function that calculates the statistics for paired sets of points, returning RMS deviation, variance in point locations, and the offset between the centroids of the two point sets (a measurement of the systematic "shift" between two point sets)</li>
+	<li>fcn_P2P_pointsAdjustPointSetStatistics: a function to add 2D Gaussian noise and/or bias to a point set (e.g. to simulate sensor noise or bias) </li>
+    <li>fcn_P2P_pointsAddRadialNoise: Adds radial noise to the datasets using R (radius of max noise) </li>
+	<li>fcn_P2P_pointsPlotLaneMarkers, fcn_P2P_pointsPlotTrajectoryFromPath: plot lane markers, or a line on each side, along a path</li>
+	<li>fcn_P2P_pointsCheckInputsToFunctions: checks that a variable has the form a function expects</li>
 </ul>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 
 ***
 
-#### fcn_Points_plotSetsXY
+#### fcn_P2P_pointsPlotSetsXY
 
 Plots the XY positions of all datasets existing in a data structure. This function is used to plot the data in the cell arrays.
 
 FORMAT: 
 ```MATLAB
-      h = fcn_Points_plotSetsXY(datasets,{fig_num})
+      h = fcn_P2P_pointsPlotSetsXY(datasets, (FigNum=figNum))
 ```
 **INPUTS:**
 
@@ -210,21 +215,21 @@ datasets: a cell array with one N x 2 matrix per data set, with one
     datasets{i_set}(:,1)   the X values
     datasets{i_set}(:,2)   the Y values
 
-fig_num is an optional input.
+FigNum is an optional input: the number of the figure to plot in. Without it, a new figure is opened.
 
 Note that i_set denotes a data set structure. Each set can be
 plotted separately and all the dataset can also be plotted in the same figure.  
 
 **OUTPUTS:**
 
-h: a handle to the resulting figure
+h: the handles of the plotted sets, one per set
 
 **Examples:**
 
 ```MATLAB
 % Example 1
 % Plots XY positions of one dataset
-fig_num = 8;
+figNum = 8;
 
 dataset = {};
 
@@ -236,11 +241,11 @@ dataset{1} = [1,21;
               6,32;
               7,0.5];
 
-fcn_Points_plotSetsXY(dataset,fig_num)
-title('fcn_Points_plotSetsXY: Example plotting XY positions of one dataset','Interpreter','none')
+fcn_P2P_pointsPlotSetsXY(dataset, FigNum=figNum)
+title('fcn_P2P_pointsPlotSetsXY: Example plotting XY positions of one dataset','Interpreter','none')
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_plotSetsXY_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsPlotSetsXY_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Example plotting XY positions of one dataset.</figcaption>
 </pre>
 
@@ -248,7 +253,7 @@ title('fcn_Points_plotSetsXY: Example plotting XY positions of one dataset','Int
 % Example 2
 % Plots XY positions of three datasets
 
-fig_num = 9;
+figNum = 9;
 
 dataset2 = {};
 dataset2{1} = [1,21;
@@ -269,37 +274,37 @@ dataset2{3} = [9,2;
               10,31;
               2,1];
 
-fcn_Points_plotSetsXY(dataset2,fig_num)
-title('fcn_Points_plotSetsXY: Example plotting XY positions of three datasets','Interpreter','none')
+fcn_P2P_pointsPlotSetsXY(dataset2, FigNum=figNum)
+title('fcn_P2P_pointsPlotSetsXY: Example plotting XY positions of three datasets','Interpreter','none')
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_plotSetsXY_Ex2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsPlotSetsXY_Ex2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Example plotting XY positions of three datasets.</figcaption>
 </pre>
 
 ```MATLAB
 % Example 3
-% Plots from a sample data set inside fcn_Points_fillPointSampleSets
+% Plots from a sample data set inside fcn_P2P_pointsFillPointSampleSets
 
-fig_num = 10;
-datasets3 = fcn_Points_fillPointSampleSets;
+figNum = 10;
+datasets3 = fcn_P2P_pointsFillPointSampleSets;
 
-fcn_Points_plotSetsXY(datasets3,fig_num);
-title('fcn_Points_plotSetsXY: Example plotting sample data set inside fcn_Points_fillPointSampleSets','Interpreter','none')
+fcn_P2P_pointsPlotSetsXY(datasets3, FigNum=figNum);
+title('fcn_P2P_pointsPlotSetsXY: Example plotting sample data set inside fcn_P2P_pointsFillPointSampleSets','Interpreter','none')
 for i_set = 1:length(datasets3)
     text(datasets3{i_set}(1,1),datasets3{i_set}(1,2),'Start');
 end
 
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_plotSetsXY_Ex3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
-  <figcaption> Example plotting sample data set in fcn_Points_fillPointSampleSets.</figcaption>
+  <img src=".\Images\fcn_P2P_pointsPlotSetsXY_Ex3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
+  <figcaption> Example plotting sample data set in fcn_P2P_pointsFillPointSampleSets.</figcaption>
 </pre>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 ***
 
-#### fcn_Points_fillPointSampleSets
+#### fcn_P2P_pointsFillPointSampleSets
 
 Produces pre-defined sample datasets or loads an existing dataset from a
 file.
@@ -307,12 +312,14 @@ file.
 FORMAT:
 
 ```MATLAB
-      datasets_array = fcn_Points_fillPointSampleSets({filename})
+      datasets_array = fcn_P2P_pointsFillPointSampleSets((FileName=fileName), (FigNum=figNum))
 ```
 INPUTS:
 
 (OPTIONAL INPUTS)
-filename: a file name from which to load data
+FileName: a file name from which to load data
+
+FigNum: the number of a figure to plot the sets in
 
 OUTPUTS:
 
@@ -323,21 +330,21 @@ datasets_array: an cell array of datasets
 ```MATLAB
 % Setup
 % Call the function to fill in an array of "dataset" type
-datasets_array = fcn_Points_fillPointSampleSets;
+datasets_array = fcn_P2P_pointsFillPointSampleSets;
 
 
 % Example 1
 % We can save one of these as a single "dataset"
-fig_num = 1;
+figNum = 1;
 single_path = {datasets_array{1}};
 
-fcn_Points_plotSetsXY(single_path,fig_num);
+fcn_P2P_pointsPlotSetsXY(single_path, FigNum=figNum);
 text(single_path{1}(1,1),single_path{1}(1,2),'Start');
-title('fcn_Points_plotSetsXY: Example plotting of one dataset ','Interpreter','none')  
+title('fcn_P2P_pointsPlotSetsXY: Example plotting of one dataset ','Interpreter','none')  
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSampleSets_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
-  <figcaption>Plot for the 1st dataset in fcn_Points_fillPointSampleSets.</figcaption>
+  <img src=".\Images\fcn_P2P_pointsFillPointSampleSets_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
+  <figcaption>Plot for the 1st dataset in fcn_P2P_pointsFillPointSampleSets.</figcaption>
 </pre>
 
 ```MATLAB
@@ -346,46 +353,46 @@ title('fcn_Points_plotSetsXY: Example plotting of one dataset ','Interpreter','n
 % illustrating the different XY points on different plots
 
 for i_set = 1:length(datasets_array)
-    fig_num = i_set+1;
-    fcn_Points_plotSetsXY(datasets_array(i_set),fig_num);
+    figNum = i_set+1;
+    fcn_P2P_pointsPlotSetsXY(datasets_array(i_set), FigNum=figNum);
     text(datasets_array{i_set}(1,1),datasets_array{i_set}(1,2),'Start');
-    title(sprintf('fcn_Points_plotSetsXY: Example plotting of dataset: %.0d',i_set),'Interpreter','none'); 
+    title(sprintf('fcn_P2P_pointsPlotSetsXY: Example plotting of dataset: %.0d',i_set),'Interpreter','none'); 
 end
 
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSampleSets_Ex2_1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
-  <figcaption>Plot for the 1st dataset in fcn_Points_fillPointSampleSets.</figcaption>
+  <img src=".\Images\fcn_P2P_pointsFillPointSampleSets_Ex2_1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
+  <figcaption>Plot for the 1st dataset in fcn_P2P_pointsFillPointSampleSets.</figcaption>
   
 </pre>
 
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSampleSets_Ex2_2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
-  <figcaption>Plot for the 2nd dataset in fcn_Points_fillPointSampleSets.</figcaption>
+  <img src=".\Images\fcn_P2P_pointsFillPointSampleSets_Ex2_2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
+  <figcaption>Plot for the 2nd dataset in fcn_P2P_pointsFillPointSampleSets.</figcaption>
 </pre>
 
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSampleSets_Ex2_3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
-  <figcaption>Plot for the 3rd dataset in fcn_Points_fillPointSampleSets.</figcaption>
+  <img src=".\Images\fcn_P2P_pointsFillPointSampleSets_Ex2_3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
+  <figcaption>Plot for the 3rd dataset in fcn_P2P_pointsFillPointSampleSets.</figcaption>
 </pre>
 
 ```MATLAB
-fig_num = 5;
-fcn_Points_plotSetsXY(datasets_array,fig_num);
-title('fcn_Points_plotSetsXY: Example plotting of all datasets in one call','Interpreter','none')
+figNum = 5;
+fcn_P2P_pointsPlotSetsXY(datasets_array, FigNum=figNum);
+title('fcn_P2P_pointsPlotSetsXY: Example plotting of all datasets in one call','Interpreter','none')
 
 
 ```
 
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSampleSets_Ex3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
-  <figcaption>Plot for the all the datasets in fcn_Points_fillPointSampleSets.</figcaption>
+  <img src=".\Images\fcn_P2P_pointsFillPointSampleSets_Ex3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
+  <figcaption>Plot for the all the datasets in fcn_P2P_pointsFillPointSampleSets.</figcaption>
 </pre>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 ***
 
-#### fcn_Points_fillPointSetViaUserInputs
+#### fcn_P2P_pointsFillPointSetViaUserInputs
 
 A function for the user to click on the figure to generate XY data.
 Points are collected and plotted until the user double clicks. If the
@@ -395,13 +402,13 @@ the user double-clicks, the results are output from the function.
 FORMAT:
 
 ```MATLAB
-     dataXY = fcn_Points_fillPointSetViaUserInputs({fig_num})
+     dataXY = fcn_P2P_pointsFillPointSetViaUserInputs((FigNum=figNum))
 ```
 
 **INPUTS:**
 
 (OPTIONAL INPUTS)
-fig_num: an integer specifying which figure to use
+FigNum: an integer specifying which figure to use
 
 **OUTPUTS:**
 
@@ -413,8 +420,8 @@ clicked on the map
 ```MATLAB
 % Shows step by step instructions about using function
 
-fig_num = 6;
-h = figure(fig_num);
+figNum = 6;
+h = figure(figNum);
 hold on;
 
 num_iterations = input('How many point sets do you want to create? [Hit enter for default of 3]:','s');
@@ -431,7 +438,7 @@ fprintf(1,'Double click on the plot to end the set creation. \n');
 fprintf(1,'When the last set is completed, another plot will be created to show results. \n');
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSetViaUserInputs_Ex1_1.png" alt="fcn_Points_fillPointSampleSets picture" width="500" height="100">
+  <img src=".\Images\fcn_P2P_pointsFillPointSetViaUserInputs_Ex1_1.png" alt="fcn_P2P_pointsFillPointSampleSets picture" width="500" height="100">
   <figcaption>Instructions and selecting number of point sets to create.</figcaption>
 </pre>
 
@@ -448,38 +455,38 @@ for i_set = 1:num_iterations
     % Save the results
     set(gcf,'UserData',UserData);
     
-    pointsXY = fcn_Points_fillPointSetViaUserInputs(fig_num);
-    title('fcn_Points_fillPointSetViaUserInputs: Plotting the points via user inputs','Interpreter','none')
+    pointsXY = fcn_P2P_pointsFillPointSetViaUserInputs(FigNum=figNum);
+    title('fcn_P2P_pointsFillPointSetViaUserInputs: Plotting the points via user inputs','Interpreter','none')
     point_array{i_set} = pointsXY;
 end
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSetViaUserInputs_Ex1_2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsFillPointSetViaUserInputs_Ex1_2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plotting the set1 points via user inputs.</figcaption>
 </pre>
 
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSetViaUserInputs_Ex1_3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsFillPointSetViaUserInputs_Ex1_3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plotting the set2 points via user inputs.</figcaption>
 </pre>
 
 ```MATLAB
 clear data, close;
 % Plot the results
-fig_num = 7;
-fcn_Points_plotSetsXY(point_array,fig_num);
+figNum = 7;
+fcn_P2P_pointsPlotSetsXY(point_array, FigNum=figNum);
 title('Plotting the point array (points plotted via user inputs) in a new figure','Interpreter','none')
 
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_fillPointSetViaUserInputs_Ex2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsFillPointSetViaUserInputs_Ex2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plotting the point array (points plotted via user inputs).</figcaption>
 </pre>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 ***
 
-#### fcn_Points_adjustPointSetStatistics
+#### fcn_P2P_pointsAdjustPointSetStatistics
 
 Adjusts the XY positions of all datasets existing in a data structure by
 the provided values of bias, noise mean and noise variance.
@@ -487,7 +494,7 @@ the provided values of bias, noise mean and noise variance.
 FORMAT: 
 
 ```MATLAB
-      h = fcn_Points_adjustPointSetStatistics(datasets,bias,noiseMean,noiseVariance)
+      datasets = fcn_P2P_pointsAdjustPointSetStatistics(datasets,bias,noiseMean,noiseVariance, (FigNum=figNum))
 ```
 **INPUTS:**
 
@@ -521,48 +528,48 @@ datasets: the input datasets will be modified and returned
 
 ```MATLAB
 % Load some test data sets
-origXYdatasets = fcn_Points_fillPointSampleSets;
+origXYdatasets = fcn_P2P_pointsFillPointSampleSets;
 biasx = -2.2;
 biasy = 1.2;
 
 noiseMean = zeros(1,2);
 noiseVariance = zeros(1,2);
 %Corrupt one set of test data with only a systematic bias (for each)
-biasedXYdataset = fcn_Points_adjustPointSetStatistics(origXYdatasets(1),[biasx biasy],noiseMean,noiseVariance);
+biasedXYdataset = fcn_P2P_pointsAdjustPointSetStatistics(origXYdatasets(1),[biasx biasy],noiseMean,noiseVariance);
 
 % Plotting the original data and biased data
 % fh(1) = figure;
-fig_num = 12;
-figure(fig_num)
+figNum = 12;
+figure(figNum)
 clf;
 axis equal
 grid on
 xlabel('x [m]')
 ylabel('y [m]')
     
-horig(1) = fcn_Points_plotSetsXY(origXYdatasets(1),figure(fig_num))
+horig(1) = fcn_P2P_pointsPlotSetsXY(origXYdatasets(1), FigNum=figNum)
 set(horig(1),'color','blue');
-hcorr(1) = fcn_Points_plotSetsXY(biasedXYdataset,figure(fig_num))
+hcorr(1) = fcn_P2P_pointsPlotSetsXY(biasedXYdataset, FigNum=figNum)
 set(hcorr(1),'marker','*')
 set(hcorr(1),'color','blue');
 legend([horig(1) hcorr(1)],{'Original data','Biased data'})
-title('fcn_Points_adjustPointSetStatistics: Plot of the original and biased datasets','Interpreter','none');
+title('fcn_P2P_pointsAdjustPointSetStatistics: Plot of the original and biased datasets','Interpreter','none');
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_adjustPointSetStatistics.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsAdjustPointSetStatistics.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plot of the original and biased datasets.</figcaption>
 </pre>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
 ***
 
-#### fcn_Points_addRadialNoise
+#### fcn_P2P_pointsAddRadialNoise
 
 Adds radial noise to the datasets using R (radius of max noise)
 
 FORMAT: 
 ```MATLAB
-      datasets_out = fcn_Points_addRadialNoise(datasets,R,(flag_noise_type),(fig_num))
+      datasets_out = fcn_P2P_pointsAddRadialNoise(datasets, noiseRadius, (NoiseType=noiseType), (FigNum=figNum))
 ```
 **INPUTS:**
 
@@ -575,14 +582,14 @@ datasets: a cell array with one N x 2 matrix per data set, with one
 </ul>
 Note that i_set addresses a particular data set structure. Each set
 will be modified separately.
-R: radius of max noise
+noiseRadius: radius of max noise (R)
 
 
 OPTIONAL INPUTS:
 
-flag_noise_type: 1 (default) for a distance from 0 to R, all equally likely; 2 for a distance from a bell curve with R as its standard deviation
+NoiseType: 1 (default) for a distance from 0 to R, all equally likely; 2 for a distance from a bell curve with R as its standard deviation
 
-fig_num: figure number
+FigNum: figure number
 
 **OUTPUTS:**
 
@@ -591,27 +598,27 @@ datasets_out: the input datasets will be modified and returned
 **Examples:**
 ```MATLAB
 % Load some test data sets
-origXYdatasets = fcn_Points_fillPointSampleSets;
+origXYdatasets = fcn_P2P_pointsFillPointSampleSets;
 
 % Example 1
 % shows addition of radial noise
 
-fig_num = 14;
+figNum = 14;
 new_set1 = {[0.0 0.0]};
 
 
 RadiusMaxNoise = 0.5;
 for i =  1:100
-    datasets_out = fcn_Points_addRadialNoise(new_set1,RadiusMaxNoise);
-    fcn_Points_plotSetsXY(new_set1,fig_num);
-    fcn_Points_plotSetsXY(datasets_out,fig_num);
-    title('fcn_Points_addRadialNoise: Demonstrates the addition of radial noise','Interpreter','none');
+    datasets_out = fcn_P2P_pointsAddRadialNoise(new_set1,RadiusMaxNoise);
+    fcn_P2P_pointsPlotSetsXY(new_set1, FigNum=figNum);
+    fcn_P2P_pointsPlotSetsXY(datasets_out, FigNum=figNum);
+    title('fcn_P2P_pointsAddRadialNoise: Demonstrates the addition of radial noise','Interpreter','none');
     axis([-1 1 -1 1])
     axis square
 end
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_addRadialNoise_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsAddRadialNoise_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Demonstrates the addition of radial noise.</figcaption>
 </pre>
 
@@ -619,34 +626,34 @@ end
 % Example 2
 % Addition of radial noise for one data set
 
-fig_num = 15;
+figNum = 15;
 RadiusMaxNoise = 1;
 new_set2 = {origXYdatasets{1}}; %#ok<CCAT1> 
-datasets_out2 = fcn_Points_addRadialNoise(new_set2,RadiusMaxNoise);
-fcn_Points_plotSetsXY(new_set2,fig_num); 
-fcn_Points_plotSetsXY(datasets_out2,fig_num);
-title('fcn_Points_addRadialNoise: Adding noise to the one of the datasets','Interpreter','none')
+datasets_out2 = fcn_P2P_pointsAddRadialNoise(new_set2,RadiusMaxNoise);
+fcn_P2P_pointsPlotSetsXY(new_set2, FigNum=figNum); 
+fcn_P2P_pointsPlotSetsXY(datasets_out2, FigNum=figNum);
+title('fcn_P2P_pointsAddRadialNoise: Adding noise to the one of the datasets','Interpreter','none')
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_addRadialNoise_Ex2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsAddRadialNoise_Ex2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Adding noise to the one of the datasets.</figcaption>
 </pre>
 
 ```MATLAB
 % Example 3
 % Addition of radial noise for one data set
-fig_num = 16;
+figNum = 16;
 RadiusMaxNoise = 1;
 
 new_set3 = origXYdatasets;
-datasets_out3 = fcn_Points_addRadialNoise(new_set3,RadiusMaxNoise);
-fcn_Points_plotSetsXY(new_set3,fig_num);
-fcn_Points_plotSetsXY(datasets_out3,fig_num);
-title('fcn_Points_addRadialNoise: Adding noise to all the datasets','Interpreter','none')
+datasets_out3 = fcn_P2P_pointsAddRadialNoise(new_set3,RadiusMaxNoise);
+fcn_P2P_pointsPlotSetsXY(new_set3, FigNum=figNum);
+fcn_P2P_pointsPlotSetsXY(datasets_out3, FigNum=figNum);
+title('fcn_P2P_pointsAddRadialNoise: Adding noise to all the datasets','Interpreter','none')
 
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_addRadialNoise_Ex3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsAddRadialNoise_Ex3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Adding noise to all the datasets.</figcaption>
 </pre>
 
@@ -654,7 +661,7 @@ title('fcn_Points_addRadialNoise: Adding noise to all the datasets','Interpreter
 
 ***
 
-#### fcn_Points_calcPairStatistics
+#### fcn_P2P_pointsCalcPairStatistics
 
 Calculates the statistics of the errors between two sets of paired XY
 data points and an overall X,Y map shift to match the centroids of the
@@ -663,7 +670,7 @@ data sets.
 FORMAT:
 
 ```MATLAB
-      [errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(pairedXYdata)
+      [errRMS,errVar,meanShift] = fcn_P2P_pointsCalcPairStatistics(pairedXYdata, (FigNum=figNum))
 ```
 **INPUTS:**
 
@@ -694,7 +701,7 @@ plot(t,x,'LineWidth',1.5);
 title('Sinusoidal wave with a frequency of 1 Hz','Interpreter','none');
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_calcPairStatistics_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsCalcPairStatistics_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Sinusoidal wave with a frequency of 1 Hz.</figcaption>
 </pre>
 
@@ -713,31 +720,31 @@ biasy = 0.9;
 noiseMean = zeros(1,2);
 noiseVariance = zeros(1,2);
 
-biasedXYdata = fcn_Points_adjustPointSetStatistics(XYdata,[biasx biasy],noiseMean,noiseVariance);
+biasedXYdata = fcn_P2P_pointsAdjustPointSetStatistics(XYdata,[biasx biasy],noiseMean,noiseVariance);
 
 
 % Plotting the original and biased data on the same figure
-fig_num = 21;
-figure(fig_num)
+figNum = 21;
+figure(figNum)
 axis equal
 grid on
 xlabel('t')
 ylabel('x')
 
-Orig = fcn_Points_plotSetsXY(XYdata,figure(fig_num));
+Orig = fcn_P2P_pointsPlotSetsXY(XYdata, FigNum=figNum);
 set(Orig,'color','blue');
-biaS = fcn_Points_plotSetsXY(biasedXYdata,figure(fig_num));
+biaS = fcn_P2P_pointsPlotSetsXY(biasedXYdata, FigNum=figNum);
 set(biaS,'marker','*')
 set(biaS,'color','blue');
 
 legend([Orig biaS],{'Original data','Biased data'})
-title('fcn_Points_adjustPointSetStatistics: Plot of the original and biased datasets','Interpreter','none');
+title('fcn_P2P_pointsAdjustPointSetStatistics: Plot of the original and biased datasets','Interpreter','none');
 
 % Run the statistics on the original and biased data
 
 OrignBiasData = [XYdata{1},biasedXYdata{1}];
 
-[errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(OrignBiasData);
+[errRMS,errVar,meanShift] = fcn_P2P_pointsCalcPairStatistics(OrignBiasData);
 
 fprintf(1,'\n The RMS error is %.4f. \n',errRMS);
 fprintf(1,'The variance is %.4f. \n',errVar);
@@ -745,7 +752,7 @@ fprintf(1,'The meanShift is %.4f. \n',meanShift);
 
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_calcPairStatistics_Ex2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsCalcPairStatistics_Ex2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plot of the original and biased datasets.</figcaption>
 </pre>
 
@@ -753,23 +760,23 @@ fprintf(1,'The meanShift is %.4f. \n',meanShift);
 
 % Noisy data
 RadiusMaxNoise = 0.5;
-NoisyXYData = fcn_Points_addRadialNoise(XYdata,RadiusMaxNoise);
+NoisyXYData = fcn_P2P_pointsAddRadialNoise(XYdata,RadiusMaxNoise);
 
 axis equal
 grid on
-fig_num = 51;    
-Orig = fcn_Points_plotSetsXY(XYdata,fig_num);
+figNum = 51;    
+Orig = fcn_P2P_pointsPlotSetsXY(XYdata, FigNum=figNum);
 set(Orig,'color','blue');
-noisY = fcn_Points_plotSetsXY(NoisyXYData,fig_num);
+noisY = fcn_P2P_pointsPlotSetsXY(NoisyXYData, FigNum=figNum);
 set(noisY,'marker','*')
 set(noisY,'color','red')
 
 legend([Orig noisY],{'Original data','Noisy data'})
-title('fcn_Points_addRadialNoise: Plot of the original and noisy datasets','Interpreter','none');
+title('fcn_P2P_pointsAddRadialNoise: Plot of the original and noisy datasets','Interpreter','none');
 
 OrignNoisyData = [XYdata{1},NoisyXYData{1}];
 
-[errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(OrignNoisyData);
+[errRMS,errVar,meanShift] = fcn_P2P_pointsCalcPairStatistics(OrignNoisyData);
 
 fprintf(1,'\n The RMS error is %.4f. \n',errRMS);
 fprintf(1,'The variance is %.4f. \n',errVar);
@@ -777,7 +784,7 @@ fprintf(1,'The meanShift is %.4f. \n',meanShift);
 
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_calcPairStatistics_Ex3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsCalcPairStatistics_Ex3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plot of the original and noisy datasets.</figcaption>
 </pre>
 
@@ -785,7 +792,7 @@ fprintf(1,'The meanShift is %.4f. \n',meanShift);
 
 ***
 
-#### fcn_Points_pairXYdata
+#### fcn_P2P_pointsPairXYdata
 
 Determines the closest pairs of matching X,Y data points from two
 different data sets of (potentially) different length. The algorithm uses
@@ -799,7 +806,7 @@ B are returned.
 
 FORMAT:
 ```MATLAB
-      [pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyDataA,xyDataB,(maxDist))
+      [pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_P2P_pointsPairXYdata(xyDataA, xyDataB, (MaxDistance=maxDistance), (FigNum=figNum))
 ```
 
 **INPUTS:**
@@ -809,7 +816,9 @@ xyDataA: an N x 2 matrix with [X Y] data in each row.
 xyDataB: an N x 2 matrix with [X Y] data in each row.
 
 (OPTIONAL INPUTS)
-maxDist: a maximum radius outside of which to reject matched pairs
+MaxDistance: a maximum radius outside of which to reject matched pairs
+
+FigNum: the number of a figure to plot the pairs in
 
 **OUTPUTS:**
 
@@ -828,13 +837,13 @@ load testDatasetVehicle.mat
 
 % Call the pairing function to obtain the matrix of paired XY data without
 % a limiting radius
-%[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2});
+%[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_P2P_pointsPairXYdata(xyData{1},xyData{2});
 
 % Define a maximum radius within which to consider data points as pairs
 pairRadius = 1.0;
 
 % Call the pairing function to obtain the matrix of paired XY data
-[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2},pairRadius);
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_P2P_pointsPairXYdata(xyData{1},xyData{2}, MaxDistance=pairRadius);
 
 
 % Now plot the matches with stars in various colors (to identify the pairs)
@@ -855,10 +864,10 @@ for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesB
     plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
 end
 
-title('fcn_Points_pairXYdata: Pairing the nearest points','Interpreter','none')
+title('fcn_P2P_pointsPairXYdata: Pairing the nearest points','Interpreter','none')
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_pairXYdata_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsPairXYdata_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Pairing the nearest points.</figcaption>
 </pre>
 
@@ -868,13 +877,13 @@ load testDatasetVehicle.mat
 
 % Call the pairing function to obtain the matrix of paired XY data without
 % a limiting radius
-%[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2});
+%[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_P2P_pointsPairXYdata(xyData{1},xyData{2});
 
 % Define a maximum radius within which to consider data points as pairs
 pairRadius = 3.0;
 
 % Call the pairing function to obtain the matrix of paired XY data
-[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData{1},xyData{2},pairRadius);
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_P2P_pointsPairXYdata(xyData{1},xyData{2}, MaxDistance=pairRadius);
 
 
 % Now plot the matches with stars in various colors (to identify the pairs)
@@ -895,10 +904,10 @@ for i = 1+numMatches+nonMatchesA:nonMatchesA+numMatches+nonMatchesB
     plot(pairedXYdata(i,3),pairedXYdata(i,4),'d')
 end
 
-title('fcn_Points_pairXYdata: Pairing the nearest points for larger pairRadius','Interpreter','none')
+title('fcn_P2P_pointsPairXYdata: Pairing the nearest points for larger pairRadius','Interpreter','none')
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_pairXYdata_Ex2.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\fcn_P2P_pointsPairXYdata_Ex2.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Pairing the nearest points for larger pairRadius.</figcaption>
 </pre>
 
@@ -906,7 +915,7 @@ title('fcn_Points_pairXYdata: Pairing the nearest points for larger pairRadius',
 CalcpairedXYdata = pairedXYdata(1:numMatches,:);
 
 % Run the statistics on the paired data
-[errRMS,errVar,meanShift] = fcn_Points_calcPairStatistics(CalcpairedXYdata);
+[errRMS,errVar,meanShift] = fcn_P2P_pointsCalcPairStatistics(CalcpairedXYdata);
 
 fprintf(1,'\n The RMS error is %.4f. \n',errRMS);
 fprintf(1,'The variance is %.4f. \n',errVar);
@@ -919,26 +928,26 @@ shiftDist = norm(meanShift,2);
 shiftAngle = atan2(meanShift(2),meanShift(1));
 
 % Load some test data sets
-origXYdatasets = fcn_Points_fillPointSampleSets;
+origXYdatasets = fcn_P2P_pointsFillPointSampleSets;
 biasx = -1.2;
 biasy = 0.6;
 
 noiseMean = zeros(1,2);
 noiseVariance = zeros(1,2);
 %Corrupt one set of test data with only a systematic bias (for each)
-biasedXYdataset = fcn_Points_adjustPointSetStatistics(origXYdatasets(1),[biasx biasy],noiseMean,noiseVariance);
+biasedXYdataset = fcn_P2P_pointsAdjustPointSetStatistics(origXYdatasets(1),[biasx biasy],noiseMean,noiseVariance);
 
 
 % Call the pairing function to obtain pair the original data with the
 % biased data
-[pairedXYdataBias, numMatchesBias, nonMatchesABias, nonMatchesBBias] = fcn_Points_pairXYdata(origXYdatasets{1},biasedXYdataset{:});
+[pairedXYdataBias, numMatchesBias, nonMatchesABias, nonMatchesBBias] = fcn_P2P_pointsPairXYdata(origXYdatasets{1},biasedXYdataset{:});
 
 % Calculate the statistics for the biased data set relative to the original
-[errRMSBias,errVarBias,meanShiftBias] = fcn_Points_calcPairStatistics(pairedXYdataBias(1:numMatchesBias,:));
+[errRMSBias,errVarBias,meanShiftBias] = fcn_P2P_pointsCalcPairStatistics(pairedXYdataBias(1:numMatchesBias,:));
 
 % fh(1) = figure;
-fig_num = 12;
-figure(fig_num)
+figNum = 12;
+figure(figNum)
 set(gcf,'Position',[100 100 1200 500])
 clf;
 % Plot to provide a visual inspection of the bias
@@ -948,9 +957,9 @@ grid on
 xlabel('x [m]')
 ylabel('y [m]')
     
-horig(1) = fcn_Points_plotSetsXY(origXYdatasets(1),figure(fig_num));
+horig(1) = fcn_P2P_pointsPlotSetsXY(origXYdatasets(1), FigNum=figNum);
 set(horig(1),'color','blue');
-hcorr(1) = fcn_Points_plotSetsXY(biasedXYdataset,figure(fig_num));
+hcorr(1) = fcn_P2P_pointsPlotSetsXY(biasedXYdataset, FigNum=figNum);
 set(hcorr(1),'marker','*')
 set(hcorr(1),'color','blue');
 legend([horig(1) hcorr(1)],{'Original data','Biased data'})
@@ -969,10 +978,10 @@ for i = 1:size(pairedXYdataBias,1)
     plot([pairedXYdataBias(i,1) pairedXYdataBias(i,3)],[pairedXYdataBias(i,2) pairedXYdataBias(i,4)],'*')
 end
 
-sgtitle('fcn_Points_pairXYdata with Bias: Plotting the biased dataset and pairing the biased datatset with original','Interpreter','none')
+sgtitle('fcn_P2P_pointsPairXYdata with Bias: Plotting the biased dataset and pairing the biased datatset with original','Interpreter','none')
 ```
 <pre align="center">
-  <img src=".\Images\fcn_Points_pairXYdata_Ex3.jpg" alt="fcn_Points_fillPointSampleSets picture" width="600" height="300">
+  <img src=".\Images\fcn_P2P_pointsPairXYdata_Ex3.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="600" height="300">
   <figcaption>Plotting the biased dataset and pairing the biased datatset with original.</figcaption>
 </pre>
 
@@ -1015,7 +1024,7 @@ for i = 1:length(xyData{3})
 end
 ```
 <pre align="center">
-  <img src=".\Images\script_AssociatePointsIncremental_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="400" height="300">
+  <img src=".\Images\script_AssociatePointsIncremental_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="400" height="300">
   <figcaption>Plot for all the datasets in testDatasetVehicle.mat.</figcaption>
 </pre>
 
@@ -1191,7 +1200,7 @@ for locInd = 1:length(xyData{3})
 ```
 
 <pre align="center">
-  <img src=".\Images\script_AssociatePointsIncremental_Ex1.jpg" alt="fcn_Points_fillPointSampleSets picture" width="600" height="300">
+  <img src=".\Images\script_AssociatePointsIncremental_Ex1.jpg" alt="fcn_P2P_pointsFillPointSampleSets picture" width="600" height="300">
   <figcaption>Plotting the biased dataset and pairing the biased datatset with original.</figcaption>
 </pre>
 
@@ -1204,15 +1213,18 @@ for locInd = 1:length(xyData{3})
 A patch is an object, such as a barrel, stored as a closed outline of points. These functions make patches, plot them, and check whether a vehicle would hit them.
 
 <ul>
-	<li>fcn_Patch_fillSamplePatches: loads some sample patches to use for testing the other functions</li>
-	<li>fcn_Patch_fillBarrelAtPoint, fcn_Patch_fillConeAtPoint, fcn_Patch_fillSquareAtPoint, fcn_Patch_fillType3BarricadeAtPoint: make a patch of that shape at a chosen place and orientation</li>
-	<li>fcn_Patch_fillPatchArrayViaUserInputs: makes patches from points clicked in a figure with the mouse</li>
-	<li>fcn_Patch_insertPoints: adds points to a patch, keeping them in order around its outline</li>
-	<li>fcn_Patch_determineAABB: finds the box, lined up with the X and Y axes, that just holds a patch</li>
-	<li>fcn_Patch_inferPrimitive: fits a circle and a rectangle to a patch, and keeps the one closer to its outline. If neither is close, the patch is called irregular</li>
-	<li>fcn_Patch_plotPatch: plots patches</li>
-	<li>fcn_Patch_checkStraightCollisions: checks whether a vehicle on a straight path hits any of the patches, and where; if not, how close it comes</li>
-	<li>fcn_Patch_checkCollisions: the same, for a vehicle on a circular path</li>
+	<li>fcn_P2P_patchFillSamplePatches: loads some sample patches to use for testing the other functions</li>
+	<li>fcn_P2P_patchFillBarrelAtPoint, fcn_P2P_patchFillConeAtPoint, fcn_P2P_patchFillSquareAtPoint, fcn_P2P_patchFillType3BarricadeAtPoint: make a patch of that shape at a chosen place and orientation</li>
+	<li>fcn_P2P_patchFillPatchArrayViaUserInputs: makes a patch from points clicked in a figure with the mouse</li>
+	<li>fcn_P2P_patchInsertPoints: adds points to a patch, keeping them in order around its outline</li>
+	<li>fcn_P2P_patchDetermineAABB: finds the box, lined up with the X and Y axes, that just holds a patch</li>
+	<li>fcn_P2P_patchInferPrimitive: fits a circle and a rectangle to a patch, and keeps the one closer to its outline. If neither is close, the patch is called irregular</li>
+	<li>fcn_P2P_patchPlotPatch: plots patches</li>
+	<li>fcn_P2P_patchCheckStraightCollisions: checks whether a vehicle on a straight path hits any of the patches, and where; if not, how close it comes</li>
+	<li>fcn_P2P_patchCheckCollisions: the same, for a vehicle on a circular path</li>
+	<li>fcn_P2P_patchCalcCircularTrajectoryGeometry: the radii that the corners and sides of a turning vehicle follow</li>
+	<li>fcn_P2P_patchPlotStraightTrajectory, fcn_P2P_patchPlotCircularTrajectory, fcn_P2P_patchPlotStraightCollisions, fcn_P2P_patchPlotCircularCollisions: plot the paths of a vehicle, and its collisions</li>
+	<li>fcn_P2P_conditionalMin: the smallest value among those that satisfy a condition, used by the collision checks</li>
 </ul>
 
 <a href="#featureextraction_association_pointtopointassociation">Back to top</a>
@@ -1224,15 +1236,15 @@ A patch is an object, such as a barrel, stored as a closed outline of points. Th
 Additional screenshots, code examples and demos work well in this space. You may
 also link to more resources. -->
 
-1. Open MATLAB and run script_demo_PointToPointAssociation once, from the root of the folder: it puts every folder on the MATLAB path
+1. Open MATLAB and run script_demo_P2P once, from the root of the folder: it puts every folder on the MATLAB path
 
 2. Run any of the various test scripts, such as
    ```sh
-   script_test_fcn_Points_pairXYdata
+   script_test_fcn_P2P_pointsPairXYdata
    ```
    or
    ```sh
-   script_test_fcn_Patch_checkCollisions
+   script_test_fcn_P2P_patchCheckCollisions
    ```
 _For more examples, please refer to the [Documentation] 
 
@@ -1246,12 +1258,12 @@ https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociatio
 
 Other repositories install the latest GitHub release of this one, not its main branch, so a change reaches them only through a release.
 
-1. Run the lab's release check, from the root of the folder, after script_demo_PointToPointAssociation has set the path. It runs the tests of every function (a few minutes), and ends with how many test sections passed:
+1. Run the lab's release check, from the root of the folder, after script_demo_P2P has set the path. It runs the tests of every function (a few minutes), and ends with how many test sections passed:
    ```sh
-   fcn_DebugTools_testRepoForRelease('_PointToPointAssociation_')
+   fcn_DebugTools_testRepoForRelease('_P2P_')
    ```
-   Two tests need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs. The check leaves out script_test_fcn_Patch_construction_site, which has no function of its own: run it separately.
-2. Move the finished notes from the REVISION HISTORY of script_demo_PointToPointAssociation.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
+   The first demo case of two tests needs a person to click, and skips itself under matlab -batch: script_test_fcn_P2P_pointsFillPointSetViaUserInputs and script_test_fcn_P2P_patchFillPatchArrayViaUserInputs.
+2. Move the finished notes from the REVISION HISTORY of script_demo_P2P.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
 3. Commit, and merge into main.
 4. On GitHub, choose "Draft a new release". Use the name PointToPointAssociation_ and the date, for example PointToPointAssociation_2026_12_24, as both the tag and the title. Publish it as a full release, not a pre-release: the installer skips those.
 
@@ -1260,6 +1272,53 @@ Other repositories install the latest GitHub release of this one, not its main b
 
 <!-- RELEASE NOTES -->
 ## Release notes
+
+### PointToPointAssociation_2026_12_26
+
+New function names, options given by name, a construction-zone demo, and 15 bug fixes. **Code that calls the old names must be changed: see "How to update".**
+
+What's new:
+
+* **Names.** Every function now carries the library's short name, P2P: fcn_Points_pairXYdata is fcn_P2P_pointsPairXYdata, and fcn_Patch_checkCollisions is fcn_P2P_patchCheckCollisions.
+* **Options by name.** Optional inputs are given as Name=Value, in any order, for example fcn_P2P_pointsPairXYdata(setA, setB, MaxDistance=2, FigNum=1). Every function that computes something can plot its result with FigNum, and skips its input checks with FigNum=-1.
+* **Clear messages.** Wrong inputs stop with a message that says what is wrong.
+* **Rectangles.** fcn_P2P_patchInferPrimitive fits a rectangle as well as a circle, and keeps the one closer to the outline. A rectangle is [xCenter yCenter length width angle].
+* **Demo 6.** A vehicle drives through a construction zone of 59 barrels, and a map check finds the one that was moved.
+* **Tests.** The lab's release check runs every test, and the tests check their answers.
+
+Fixed:
+
+* fcn_P2P_pointsPairXYdata lost the points of one set when the other was empty.
+* fcn_P2P_patchInsertPoints often made an outline that crossed itself.
+* fcn_P2P_patchCheckCollisions and fcn_P2P_patchCheckStraightCollisions gave wrong times when the vehicle overlaps an object at the start, and wrong clearances in some cases. They stopped with an error when there were no objects, and drew their plots many times over.
+* The collision checks no longer stop and wait for a typed time. Without TimeHorizon, the plotted path runs until the last collision or closest approach.
+* fcn_P2P_pointsAddRadialNoise returned only the first set when the sets were given as a column.
+* fcn_P2P_pointsCheckInputsToFunctions accepted wrong datasets.
+* fcn_P2P_conditionalMin stopped with an error for a row of values with a column of flags.
+
+How to update:
+
+1. Change the start of each name, and make the next letter a capital: fcn_Points_ becomes fcn_P2P_points, and fcn_Patch_ becomes fcn_P2P_patch. conditionalMin becomes fcn_P2P_conditionalMin. The main demo is now script_demo_P2P.
+2. Give the optional inputs by name:
+
+   | Old optional input | Now |
+   |---|---|
+   | fig_num (every function) | FigNum=1 |
+   | t_f (both collision checks) | TimeHorizon=5 |
+   | maxDist (pointsPairXYdata) | MaxDistance=2 |
+   | flag_noise_type (pointsAddRadialNoise) | NoiseType=2 |
+   | filename (pointsFillPointSampleSets, patchFillSamplePatches) | FileName='myFile.mat' |
+   | indices (patchPlotPatch, patchDetermineAABB, patchInferPrimitive) | Indices=[1 3] |
+   | flag_show_points (patchPlotPatch) | ShowPoints=true |
+
+What may break:
+
+* The old names are gone; nothing forwards them to the new ones.
+* The flags, times and clearances of fcn_P2P_patchCheckStraightCollisions are now columns, as its header says. They were rows.
+* fcn_P2P_patchPlotCircularCollisions no longer takes a time, which it never used.
+* Some patches that were called circular are now rectangular (a square, a cone's base) or irregular (a triangle).
+* fcn_P2P_pointsCheckInputsToFunctions refuses types it does not know.
+* The environment flags are now MATLABFLAG_P2P_FLAG_CHECK_INPUTS and MATLABFLAG_P2P_FLAG_DO_DEBUG.
 
 ### PointToPointAssociation_2026_12_25
 
