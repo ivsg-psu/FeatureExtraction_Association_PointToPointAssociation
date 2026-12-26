@@ -165,6 +165,7 @@ script_demo_PointToPointAssociation opens a menu of demos. Click one, or type it
 | 3 | Add random noise to points, two ways | [addNoise](Documents/Documentation_PointToPointAssociation_DemoExplanation_addNoise.md) |
 | 4 | Pair the points of two sets, within a chosen distance | [pairPoints](Documents/Documentation_PointToPointAssociation_DemoExplanation_pairPoints.md) |
 | 5 | Match map points to seen points along a drive | [followPath](Documents/Documentation_PointToPointAssociation_DemoExplanation_followPath.md) |
+| 6 | Drive past the barrels of a construction zone, then check them against a map | [constructionSite](Documents/Documentation_PointToPointAssociation_DemoExplanation_constructionSite.md) |
 
 Making points with mouse clicks is not in the menu: run script_test_fcn_Points_fillPointSetViaUserInputs to try it.
 
@@ -1250,8 +1251,7 @@ Other repositories install the latest GitHub release of this one, not its main b
    ```sh
    fcn_DebugTools_testRepoForRelease('_PointToPointAssociation_')
    ```
-   Two tests need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs. The check leaves out script_test_fcn_Patch_construction_site, which has no function of its own: run it separately.
-2. Move the finished notes from the REVISION HISTORY of script_demo_PointToPointAssociation.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
+   Two tests need a person to click, and skip themselves under matlab -batch: script_test_fcn_Points_fillPointSetViaUserInputs and script_test_fcn_Patch_fillPatchArrayViaUserInputs.2. Move the finished notes from the REVISION HISTORY of script_demo_PointToPointAssociation.m to <a href="#release-notes">Release notes</a>, and leave one line in their place.
 3. Commit, and merge into main.
 4. On GitHub, choose "Draft a new release". Use the name PointToPointAssociation_ and the date, for example PointToPointAssociation_2026_12_24, as both the tag and the title. Publish it as a full release, not a pre-release: the installer skips those.
 

@@ -28,7 +28,7 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 
 ## Commands
 - Demo: `script_demo_PointToPointAssociation` installs the libraries, sets the path, then opens the demo menu. Under `matlab -batch` it skips the menu, unless `MATLABFLAG_POINTTOPOINTASSOCIATION_DEMO_MENU_RESPONSES` holds answers such as `1|4|q`.
-- Full test suite: `fcn_DebugTools_testRepoForRelease('_PointToPointAssociation_')` from the repo root, after the demo has set the path (D014; about 2 minutes, hidden). It runs each `%%` section of a test on its own, so every section makes its own variables, and it refuses any file in `Functions/` that holds the command that clears the command window. Not in it: `script_test_fcn_Patch_construction_site` (2 to 4 minutes; run it separately). Single tests: `Functions/script_test_fcn_*.m`.
+- Full test suite: `fcn_DebugTools_testRepoForRelease('_PointToPointAssociation_')` from the repo root, after the demo has set the path (D014; about 2 minutes, hidden). It runs each `%%` section of a test on its own, so every section makes its own variables, and it refuses any file in `Functions/` that holds the command that clears the command window. Single tests: `Functions/script_test_fcn_*.m`.
 - Rebuild / batch: none (from the file list).
 
 ## Layout (only what differs from the profile's standard)

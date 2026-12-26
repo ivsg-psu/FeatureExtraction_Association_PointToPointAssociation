@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q011 · S001 · W017 · D015 · T002 · B011 · L001 · R001
+Next IDs: Q012 · S001 · W017 · D015 · T002 · B012 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q011 · S001 · W017 · D015 · T002 · B011 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 23:22*
+*As of: 2026-12-25 23:35*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The last files follow the template's names and form
@@ -25,35 +25,18 @@ Next IDs: Q011 · S001 · W017 · D015 · T002 · B011 · L001 · R001
 - **Goal:** G3
 - **What:** Settle the names and form that still differ from the lab's template.
 - **Why:** The repo should look like the lab's other repos.
-- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) `script_test_fcn_Patch_construction_site.m` tests no function of its own; it is a study, and could become a demo. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway. The lab's release check warns about the same things: `fig_num` in 22 files, old comment marks in 13, and no debug flags of this repo's own in 27 of the 30 functions.
+- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) Done on the branch `claude/2026-12-25-construction-demo`, waiting for Sean's merge (MRG6): `script_test_fcn_Patch_construction_site.m`, which tested no function of its own, became the demo `script_demo_PointToPointAssociation_constructionSite`. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway. The lab's release check warns about the same things: `fig_num` in 21 files, old comment marks in 13, and no debug flags of this repo's own in 27 of the 30 functions.
 - **Then:** nothing more
 - **Next by:** RepoCensus
-- **Next:** Answer REQ_PointToPointAssociation_W014 (who calls `conditionalMin`, and which repos list this library). Parts (2) and (3) do not wait for it.
-- **Sean's part:** Light: agrees to the new name
+- **Next:** Answer REQ_PointToPointAssociation_W014 (who calls `conditionalMin`, and which repos list this library). Part (3) does not wait for it.
+- **Sean's part:** Light: merges part (2), agrees to the new name
 - **Duration:** Claude 1 h, Sean 5 min
 - **Can start:** when RepoCensus answers
 - **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
-- **As of:** 2026-12-25 23:22
+- **As of:** 2026-12-25 23:35
 - **ID:** W014
 
-### #2 All tests run without a person and check their answers
-*The tests now run in the lab's own release check (D014): 294 test sections, all passing. Nine tests that checked nothing now check answers. The merge is left.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Make the tests run in the lab's runner, and add real checks to the older scripts.
-- **Why:** Functions that could not run went unnoticed for years.
-- **How:** Plan, measurements and results: Item notes, W007. Still without checks: the two tests that need mouse clicks, when nobody clicks (they skip themselves under `matlab -batch`), and `script_test_fcn_Patch_construction_site.m`, which tests no function of its own (W014).
-- **Then:** The runner is used before every release (README, "Making a release").
-- **Next by:** Sean
-- **Next:** Review and merge the branch `claude/2026-12-25-test-runner`.
-- **Sean's part:** Light: the merge
-- **Duration:** Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge
-- **As of:** 2026-12-25 23:22
-- **ID:** W007
-
-### #3 Another repo installs this library without errors
+### #2 Another repo installs this library without errors
 *The library has a full release since 2026-12-24, but no install from another repo has been tried.*
 - **Status:** Blocked
 - **Goal:** G1
@@ -74,7 +57,7 @@ Next IDs: Q011 · S001 · W017 · D015 · T002 · B011 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- none
+- **Q011** (B011) `fcn_Patch_checkStraightCollisions` draws its whole plot again for every object. When is it fixed? (A) *Recommended:* now, on the branch `claude/2026-12-25-construction-demo`, so that one merge (MRG6) holds both. (B) After MRG6, on a branch of its own.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -82,7 +65,7 @@ Next IDs: Q011 · S001 · W017 · D015 · T002 · B011 · L001 · R001
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- none
+- **B011** (2026-12-25, found by Claude; waits for Q011) With a figure number, `fcn_Patch_checkStraightCollisions` draws everything once per object, on top of what is there. Repro: 8 squares and a figure number (hidden R2025b). Expected: 8 patches and 1 path line. Actual: 64 patches and 8 path lines; 4 squares give 16 and 4. Cause: the plotting code (lines 256-266) is inside the loop over the objects, which ends at line 267. The answers are right; the plot is slow, which is why the old construction-site script took minutes.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
@@ -138,6 +121,7 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B010** (2026-12-25) The two collision checks looked at `df` when checking `dr` and `w` for being empty. Fix: the right fields. Guard: case B010 in both test scripts (in `checkCollisions` a later check already caught it, so that case passed before the fix too).
 
 ## Finished (newest first)
+- 2026-12-25 W007: all tests run in the lab's release check, 294 test sections, all passing; nine tests that checked nothing now check answers. Sean merged MRG5 (ea0ea79). Still unchecked: the two functions that need mouse clicks.
 - 2026-12-25 W015: `fcn_Patch_inferPrimitive` recognizes rectangles; Sean merged MRG4 (b2791cc). It goes into the next release.
 - 2026-12-25 W013: Sean merged MRG3 (3e62eff) and published the second full release, `PointToPointAssociation_2026_12_25` (checked with `gh release view`: full, Latest, on 3e62eff).
 - 2026-12-25 W009: seven leftover files moved to `Archive/`, one test renamed after its function, four system files no longer tracked (two `.DS_Store`, two PowerPoint lock files). `Data/testDataset1.mat` and `Data/twoPatches.mat` stay.

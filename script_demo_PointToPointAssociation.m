@@ -51,6 +51,9 @@
 % - (next release) In the test scripts
 %   % * All run in fcn_DebugTools_testRepoForRelease, the lab's release check
 %   % * Nine that only ran their function now check its answers
+% - (next release) New demo: script_demo_PointToPointAssociation_constructionSite
+%   % * It replaces script_test_fcn_Patch_construction_site, which is now in
+%   %   % the Archive folder
 
 % TO-DO:
 %
@@ -179,6 +182,7 @@ demoList = {
 	'script_demo_PointToPointAssociation_addNoise',      'Add random noise to points, two ways',                 'about 15 s';
 	'script_demo_PointToPointAssociation_pairPoints',    'Pair the points of two sets, within a chosen distance', 'about 15 s';
 	'script_demo_PointToPointAssociation_followPath',    'Match map points to seen points along a drive',        'about 30 s';
+	'script_demo_PointToPointAssociation_constructionSite', 'Drive past the barrels of a construction zone',     'about 40 s';
 	};
 
 if flagShowDemoMenu

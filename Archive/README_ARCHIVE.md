@@ -9,5 +9,6 @@ Old files, kept for reference. This folder is not on the MATLAB path, and nothin
 | `README_old.md` | The README before May 2023 | `README.md` |
 | `script_AssociatePointsIncremental.m` | Matches map points to seen points along a drive, by C. Beal | the demo `script_demo_PointToPointAssociation_followPath`, in DemoScripts |
 | `script_test_fcn_Points_fillSetViaUserInputs.m` | A second test of `fcn_Points_fillPointSetViaUserInputs` | `script_test_fcn_Points_fillPointSetViaUserInputs.m`, in Functions |
+| `script_test_fcn_Patch_construction_site.m` | A study of barrels in a construction zone, by S. Garikipati, from the Functions folder; it tested no function of its own | the demo `script_demo_PointToPointAssociation_constructionSite`, in DemoScripts |
 | `testDatasetVehicle.mat` | A second, identical copy, from the root folder | `Data/testDatasetVehicle.mat` |
 | `taskList.txt` | An old list of ideas, from the Functions folder | nothing yet |
