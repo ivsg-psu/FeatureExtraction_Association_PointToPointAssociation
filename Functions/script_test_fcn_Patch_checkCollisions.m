@@ -4,7 +4,12 @@
 
 % Notation: px denotes points. For example, p0 is initial point, pc is the
 % center point, etc.
-addpath('C:\Users\shash\OneDrive\Desktop\FeatureExtraction_Association_PointToPointAssociation\Utilities')  
+
+% Revision history
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - each section makes its own variables, so that it can be run on its own
+% - no longer adds a folder that exists only on another computer
+% - the comments on df and dr were the wrong way round
 
 % Set the getNewData flag to 1 to set new obstacles by mouse clicking
 flag_getNewObst = 1;
@@ -37,8 +42,8 @@ tf = 2;        % time horizon to plot (arbitrary)
 % Create a vector of the trajectory information
 x0 = [p0'; CoG0; a0; vx; R];
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 obstacles = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
@@ -74,8 +79,8 @@ tf = 1;        % time horizon to plot (arbitrary)
 % Create a vector of the trajectory information
 x0 = [p0'; CoG0; a0; vx; R];
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 obstacles = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
@@ -100,8 +105,8 @@ tf = 1;        % time horizon to plot (arbitrary)
 % Create a vector of the trajectory information
 x0 = [p0'; CoG0; a0; vx; R];
 % Vehicle dimensional information
-vehicle.dr = 2.2;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 2.2;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 obstacles = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
@@ -126,8 +131,8 @@ tf = 1;        % time horizon to plot (arbitrary)
 % Create a vector of the trajectory information
 x0 = [p0'; CoG0; a0; vx; R];
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 obstacles = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
@@ -162,6 +167,9 @@ obstacles(4).pointsY = [3.49; 3.87; 4.79; 5.70; 6.08; 5.70; 4.79; 3.87]*0.3 + 7;
 close all
 fig_num = 20001;
 tf = 2;
+x0 = [10; -5; pi/2; 5*pi/180; 20; 20]; % x, y (m), course, body slip (rad), speed (m/s), radius (m)
+vehicle = struct('df',3.5,'dr',1.8,'w',2.3); % CG to front bumper, CG to rear bumper, width (m)
+obstacles = fcn_Patch_fillSquareAtPoint([-10 15], 0); % a 4 m square on the vehicle's path
 fcn_Patch_checkCollisions(x0,vehicle,obstacles,fig_num,tf);
 
 % The plot is in the figure asked for, and in no other
@@ -174,6 +182,9 @@ assert(numel(pathLine.XData)==201);
 %% BUG B010: an empty rear distance or width was not noticed
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % The checks looked at the front distance three times
+x0 = [10; -5; pi/2; 5*pi/180; 20; 20]; % x, y (m), course, body slip (rad), speed (m/s), radius (m)
+vehicle = struct('df',3.5,'dr',1.8,'w',2.3); % CG to front bumper, CG to rear bumper, width (m)
+obstacles = fcn_Patch_fillSquareAtPoint([-10 15], 0);
 for fieldName = {'dr','w'}
     incompleteVehicle = vehicle;
     incompleteVehicle.(fieldName{1}) = [];
@@ -361,8 +372,8 @@ end
 % % Create a vector of the trajectory information
 % x0 = [p0'; CoG0; a0; vx; R];
 % % Vehicle dimensional information
-% vehicle.dr = 2.2;       % CG-front bumper distance (m)
-% vehicle.df = 3.5;        % CG-rear bumper distance (m)
+% vehicle.dr = 2.2;       % CG-rear bumper distance (m)
+% vehicle.df = 3.5;        % CG-front bumper distance (m)
 % vehicle.w = 2.3;        % vehicle width (m)
 % 
 % 

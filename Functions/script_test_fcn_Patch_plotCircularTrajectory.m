@@ -9,6 +9,10 @@
 % 2026_12_24 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Patch_plotCircularTrajectory
 %   % * First write of the script, after the function was found not to run
+%
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_Patch_plotCircularTrajectory
+%   % * Each section can be run on its own
 
 % TO-DO:
 % (none)
@@ -59,6 +63,9 @@ assert(all(abs(hypot(pathX-20, pathY+5) - 10)<1e-9));
 %% TEST cases: figures start with 2
 
 %% TEST 20001: no figure number opens one new figure
+timeHorizon = 1;
+vehicleState = [10; -5; pi/2; 5*pi/180; 20; -10];
+vehicle = struct('df',3.5,'dr',1.8,'w',2.3); % CG to front bumper, CG to rear bumper, width (m)
 figuresBefore = numel(findall(groot,'Type','figure'));
 fcn_Patch_plotCircularTrajectory(timeHorizon, vehicleState, vehicle)
 assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);

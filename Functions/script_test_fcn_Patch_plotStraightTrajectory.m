@@ -9,6 +9,7 @@
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Patch_plotStraightTrajectory
 %   % * First write of the script
+%   % * Each section can be run on its own
 
 % TO-DO:
 % (none)
@@ -39,6 +40,7 @@ assert(fcn_INTERNAL_hasEnds(figNum, '-', [3.2 2], [23.2 2]));
 
 %% TEST 20001: a vehicle driving along the Y axis
 figNum = 20001;
+vehicle = struct('df',3.5,'dr',1.8,'w',2); % CG to front bumper, CG to rear bumper, width (m)
 fcn_Patch_plotStraightTrajectory(1, [0; 0; pi/2; 10], vehicle, figNum)
 assert(fcn_INTERNAL_hasEnds(figNum, '-.', [0 0], [0 10]));
 assert(fcn_INTERNAL_hasEnds(figNum, '-', [-1 -1.8], [-1 8.2]));

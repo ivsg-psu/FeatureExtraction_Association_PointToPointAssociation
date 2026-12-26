@@ -12,14 +12,16 @@
 % -- cleaned up comments and organized sections
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % -- says so and stops when no one can click (matlab -batch)
+% - the check for that is now in the section that needs the clicks
 
-clc, close all;
-if batchStartupOptionUsed
+close all;
+%% BASIC example
+% Shows step by step instructions about using function
+
+if batchStartupOptionUsed % for automatic testing only: nobody can click
     fprintf(1,'SKIPPED: script_test_fcn_Points_fillPointSetViaUserInputs needs a person to click.\n');
     return
 end
-%% BASIC example
-% Shows step by step instructions about using function
 
 fig_num = 1;
 h = figure(fig_num);

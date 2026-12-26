@@ -3,7 +3,7 @@
 % fcn_Patch_fillPatchArrayViaUserInputs.m
 %
 % It needs a person: the function asks for a color, then for mouse clicks.
-% Started with matlab -batch, the script says so and stops.
+% Started with matlab -batch, the script says so and skips that case.
 %
 % This script was written on 2026_12_25 by S. Brennan (drafted with Claude)
 % Questions or comments? sbrennan@psu.edu
@@ -12,28 +12,30 @@
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Patch_fillPatchArrayViaUserInputs
 %   % * First write of the script. It has not been run with a person yet.
+%   % * The case that needs clicks skips itself, so that the other sections
+%   %   % can run without a person
 
 % TO-DO:
 % (none)
 
 %% Set up the workspace
 close all
-if batchStartupOptionUsed
-    fprintf(1,'SKIPPED: script_test_fcn_Patch_fillPatchArrayViaUserInputs needs a person to click.\n');
-    return
-end
 
 %% DEMO cases: figures start with 1
 
 %% DEMO 10001: make one patch by clicking
-figNum = 10001;
+if batchStartupOptionUsed % for automatic testing only: nobody can click
+    fprintf(1,'SKIPPED: script_test_fcn_Patch_fillPatchArrayViaUserInputs needs a person to click.\n');
+else
+    figNum = 10001;
 
-fprintf(1,'Choose a color. Then left-click at least three points, right-click to remove one, and double-click to end.\n');
-userPatch = fcn_Patch_fillPatchArrayViaUserInputs(figNum);
+    fprintf(1,'Choose a color. Then left-click at least three points, right-click to remove one, and double-click to end.\n');
+    userPatch = fcn_Patch_fillPatchArrayViaUserInputs(figNum);
 
-assert(isscalar(userPatch));
-assert(numel(userPatch.color)==3);
-assert(isequal(size(userPatch.pointsX),size(userPatch.pointsY)));
+    assert(isscalar(userPatch));
+    assert(numel(userPatch.color)==3);
+    assert(isequal(size(userPatch.pointsX),size(userPatch.pointsY)));
+end
 
 %% TEST cases: figures start with 2
 % (none)

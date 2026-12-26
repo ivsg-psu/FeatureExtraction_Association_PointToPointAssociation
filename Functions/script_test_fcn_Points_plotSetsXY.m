@@ -6,8 +6,10 @@
 %% Revision 
 % -- Shashank Garikipati
 % -- First write of code
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - added case B004 (2026_12_24); each section can be run on its own
 
-clc, close all
+close all
 %% Example 1
 % Plots XY positions of one dataset
 fig_num = 1;
@@ -36,7 +38,7 @@ dataset2{1} = [1,21;
               6,32;
               7,0.5];
 
-dataset2{2} = dataset{1}*1.8+0.3;
+dataset2{2} = dataset2{1}*1.8+0.3;
 
 dataset2{3} = [9,2;
               8,0;
@@ -64,6 +66,7 @@ end
 % 2026_12_24 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % This stopped with an error. It now opens a new figure, the same as leaving
 % the figure number out.
+dataset = {[1 21; 2 2; 3 3]};
 figuresBefore = numel(findall(groot,'Type','figure'));
 h = fcn_Points_plotSetsXY(dataset,[]);
 assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);

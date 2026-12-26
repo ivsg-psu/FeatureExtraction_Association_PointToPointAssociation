@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
+Next IDs: Q011 · S001 · W017 · D015 · T002 · B011 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 16:37*
+*As of: 2026-12-25 23:22*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The last files follow the template's names and form
@@ -25,7 +25,7 @@ Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 - **Goal:** G3
 - **What:** Settle the names and form that still differ from the lab's template.
 - **Why:** The repo should look like the lab's other repos.
-- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) `script_test_fcn_Patch_construction_site.m` tests no function of its own; it is a study, and could become a demo. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway.
+- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) `script_test_fcn_Patch_construction_site.m` tests no function of its own; it is a study, and could become a demo. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway. The lab's release check warns about the same things: `fig_num` in 22 files, old comment marks in 13, and no debug flags of this repo's own in 27 of the 30 functions.
 - **Then:** nothing more
 - **Next by:** RepoCensus
 - **Next:** Answer REQ_PointToPointAssociation_W014 (who calls `conditionalMin`, and which repos list this library). Parts (2) and (3) do not wait for it.
@@ -33,24 +33,24 @@ Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 - **Duration:** Claude 1 h, Sean 5 min
 - **Can start:** when RepoCensus answers
 - **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
-- **As of:** 2026-12-25 15:50
+- **As of:** 2026-12-25 23:22
 - **ID:** W014
 
 ### #2 All tests run without a person and check their answers
-*Every `fcn_` function has a test script. The lab's DebugTools library, already installed here, has a test runner, but 13 of the 30 quick scripts fail in it, and 11 of all 31 scripts check no answer.*
+*The tests now run in the lab's own release check (D014): 294 test sections, all passing. Nine tests that checked nothing now check answers. The merge is left.*
 - **Status:** Waiting
 - **Goal:** G2
 - **What:** Make the tests run in the lab's runner, and add real checks to the older scripts.
 - **Why:** Functions that could not run went unnoticed for years.
-- **How:** Plan and measurements: Item notes, W007. `script_test_fcn_Patch_checkCollisions.m:7` adds a folder that exists only on another person's computer, and its comments label `df` and `dr` the wrong way round (lines 40-41, and the same in `script_test_fcn_Patch_checkStraightCollisions.m`). `script_test_fcn_Patch_construction_site.m` takes about 4 minutes. Two tests need mouse clicks and skip themselves under `matlab -batch`, but not in the runner.
-- **Then:** The runner is used before every release.
+- **How:** Plan, measurements and results: Item notes, W007. Still without checks: the two tests that need mouse clicks, when nobody clicks (they skip themselves under `matlab -batch`), and `script_test_fcn_Patch_construction_site.m`, which tests no function of its own (W014).
+- **Then:** The runner is used before every release (README, "Making a release").
 - **Next by:** Sean
-- **Next:** Answer Q010: which runner.
-- **Sean's part:** Light: answers Q010
-- **Duration:** Claude 2 h, Sean 2 min
+- **Next:** Review and merge the branch `claude/2026-12-25-test-runner`.
+- **Sean's part:** Light: the merge
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **Waits on:** Sean's answer to Q010
-- **As of:** 2026-12-25 16:37
+- **Waits on:** Sean's merge
+- **As of:** 2026-12-25 23:22
 - **ID:** W007
 
 ### #3 Another repo installs this library without errors
@@ -74,7 +74,7 @@ Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q010** (W007) Which test runner should this repo use? (A) *Recommended:* the lab's own, `fcn_DebugTools_testRepoForRelease`; Claude first repairs the 13 test scripts that fail in it, and takes `clc` out of 8. (B) A small runner of this repo's own, in `Functions/`, that runs each script whole; no repairs are needed, but the lab's release check still cannot run here.
+- none
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -90,12 +90,14 @@ Next IDs: Q011 · S001 · W017 · D014 · T002 · B011 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
-**W007, the runner and the order of the checks** (Claude, 2026-12-25; proposed, waits for Q010):
+**W007, the runner and the order of the checks** (Claude, 2026-12-25; the plan as proposed in Q010, the results below it):
 1. `fcn_DebugTools_testRepoForRelease` (DebugTools_2026_12_24) runs every test script that has a matching function, and ends with a count of the sections that passed and did not. The main demo already holds the call, switched off (`script_demo_PointToPointAssociation.m:127-136`). It has not been run here as a whole yet.
 2. It stops with an error if any file in `Functions/` holds `clc`; 8 test scripts do.
 3. It runs each `%%` section on its own, so a section cannot use a variable made in an earlier one. Tried the same way (`testsuite`, hidden MATLAB, 2026-12-25), 17 of the 30 quick scripts pass in full. The 13 that do not: `checkCollisions`, `checkStraightCollisions`, `fillPatchArrayViaUserInputs`, `inferPrimitive`, `plotCircularCollisions`, `plotCircularTrajectory`, `plotPatch`, `plotStraightCollisions`, `plotStraightTrajectory` (Patch); `checkInputsToFunctions`, `fillPointSampleSets`, `fillPointSetViaUserInputs`, `plotSetsXY` (Points). Two of them wait for mouse clicks; the other eleven use variables of an earlier section. All of them pass when the script is run whole.
 4. Repair: each section makes its own variables; the two with clicks skip themselves in the runner too.
 5. Then checks for the 11 scripts without any `assert`, those that other functions rely on first: (a) `CalcCircularTrajectoryGeometry` (the circular collision check uses it; its header also lists the outputs in another order than the code gives them), `calcPairStatistics`, `determineAABB`; (b) `adjustPointSetStatistics`, `addRadialNoise`; (c) `fillBarrelAtPoint`, `fillConeAtPoint`, `fillType3BarricadeAtPoint`, `fillSamplePatches`; (d) `fillPointSetViaUserInputs`, as far as it goes without clicks. The eleventh, `construction_site`, tests no function and goes with W014.
+
+W007, results, 2026-12-25 23:22 (R2025b, hidden): steps 1 to 5 are done, except (d), where nothing can be checked without clicks. The release check ran whole: 294 test sections, all passing; its three warnings are in W014. The new checks found no fault in any function; one header was wrong (`fcn_Patch_CalcCircularTrajectoryGeometry`) and is corrected. `script_test_fcn_Patch_fillSamplePatches.m` was an empty file, and counted as passed. `script_test_fcn_Patch_plotPatch.m` waited for a key press 7 times, and no longer does.
 
 **W015, design of the rectangle fit** (Claude, 2026-12-25; written and tested the same day, results below the list):
 1. `primitive = 'rectangular'`, `primparams = [xCenter yCenter length width angle]`: length is the longer side, angle its direction from the X axis (rad).

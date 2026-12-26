@@ -13,7 +13,7 @@ function [trajectoryRadii,boundingPoints,radiiFlags] = fcn_Patch_CalcCircularTra
 %
 % FORMAT:
 %
-%       [time,angle,location,clearance,bodyLoc] = fcn_Patch_checkCollisions(x0,vehicle,patchArray)
+%       [trajectoryRadii,boundingPoints,radiiFlags] = fcn_Patch_CalcCircularTrajectoryGeometry(x0,vehicle)
 %
 % INPUTS:
 %
@@ -30,33 +30,31 @@ function [trajectoryRadii,boundingPoints,radiiFlags] = fcn_Patch_CalcCircularTra
 %
 % OUTPUTS:
 %
-%      trajectoryRadii: a 5 x 1 vector representing the relevant radii for
-%           a vehicle traveling around a circular trajectory, with the
-%           following elements:
-%           (2) RinsideFront: a scalar value representing the radius upon
-%               which the inside front wheel travels (sometimes coincident
-%               with Rmin, depending on the vehicle slip angle)
-%           (3) RinsideRear: a scalar value representing the radius upon
-%               which the inside rear wheel travels (sometimes coincident
-%               with Rmin, depending on the vehicle slip angle)
-%           (4) RoutsideFront: a scalar value representing the radius upon
-%               which the outside front wheel travels (sometimes coincident
-%               with Rmax, depending on the vehicle slip angle)
-%           (5) RoutsideRear: a scalar value representing the radius upon
-%               which the outside rear wheel travels (sometimes coincident
-%               with Rmax, depending on the vehicle slip angle)
-%           (6) RinsideEdge: a scalar value representing the radius that is
+%      trajectoryRadii: a 1 x 7 vector representing the relevant radii for
+%           a vehicle traveling around a circular trajectory, all positive,
+%           with the following elements:
+%           (1) the radius upon which the left front corner travels
+%           (2) the radius upon which the right front corner travels
+%           (3) the radius upon which the right rear corner travels
+%           (4) the radius upon which the left rear corner travels
+%               (left is the inside of a left turn, where the trajectory
+%               radius is positive, and the outside of a right turn)
+%           (5) RinsideEdge: a scalar value representing the radius that is
 %               tangent to the inside edge of the vehicle and is sometimes
-%               the minimum clearance radius
-%           (6) Rmin: smallest radius on the circular trajectory that the 
+%               the minimum clearance radius; NaN if the tangent point is
+%               not on the vehicle's side
+%           (6) Rmin: smallest radius on the circular trajectory that the
 %               vehicle will "clear" and not collide with an obstacle
 %               placed inside this radius
-%           (7) Rmax: largest radius on the circular trajectory that the 
+%           (7) Rmax: largest radius on the circular trajectory that the
 %               vehicle will "clear" and not collide with an obstacle
-%               placed outside of this radiusActual 
-%      boundingPoints: a 4 x 2 vector representing the locations of the
-%           corners of the bounding box for the vehicle, in order of LF,
-%           LR, RF, RR
+%               placed outside of this radius
+%      boundingPoints: a 4 x 2 matrix representing the locations of the
+%           corners of the bounding box for the vehicle, in the same order:
+%           left front, right front, right rear, left rear. If the tangent
+%           point of (5) is on the vehicle's side, it is added as a 5th row
+%      radiiFlags: a 1 x 2 vector that says which of the elements (1) to
+%           (5) is the smallest radius, and which of (1) to (4) the largest
 %
 % DEPENDENCIES:
 %
@@ -73,6 +71,9 @@ function [trajectoryRadii,boundingPoints,radiiFlags] = fcn_Patch_CalcCircularTra
 % Revision history:
 %     2022_03_08
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - corrected the header: the outputs' order and sizes. No change to the
+%     code
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

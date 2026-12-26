@@ -11,6 +11,8 @@
 % 2023_05_29 - sbrennan@psu.edu
 % -- minor rewrite, fixed header on function to actually reference this
 % script!
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - added cases with known answers
 
 
 % Clear out the workspace
@@ -141,3 +143,35 @@ flag_noise_type = 2;
 datasets_out2 = fcn_Points_addRadialNoise(new_set2,1,flag_noise_type);
 fcn_Points_plotSetsXY(new_set2,fig_num);
 fcn_Points_plotSetsXY(datasets_out2,fig_num);
+
+%% TEST: uniform noise stays within the radius
+% The distance moved is spread evenly from 0 to R, so its mean is R/2, and
+% all directions are equally likely, so the mean move is 0. With 10000
+% points, 0.1 is far more than chance
+rng(1);
+startSets = {repmat([3 -4],10000,1),[1 2; 5 6]};
+noisySets = fcn_Points_addRadialNoise(startSets,2);
+assert(isequal(cellfun(@numel,noisySets),cellfun(@numel,startSets)));
+movedBy = noisySets{1} - startSets{1};
+distanceMoved = vecnorm(movedBy,2,2);
+assert(max(distanceMoved)<=2 && max(distanceMoved)>1.9);
+assert(abs(mean(distanceMoved) - 1)<0.1);
+assert(max(abs(mean(movedBy)))<0.1);
+assert(max(vecnorm(noisySets{2} - startSets{2},2,2))<=2);
+
+%% TEST: normal noise has R as its standard deviation
+rng(1);
+startSet = {repmat([3 -4],10000,1)};
+noisySet = fcn_Points_addRadialNoise(startSet,2,2);
+distanceMoved = vecnorm(noisySet{1} - startSet{1},2,2);
+assert(abs(sqrt(mean(distanceMoved.^2)) - 2)<0.1);
+assert(max(distanceMoved)>2); % unlike uniform noise, it can go beyond R
+
+%% TEST: a noise type that does not exist is refused
+errorText = '';
+try
+    fcn_Points_addRadialNoise({[0 0]},1,3);
+catch caughtError
+    errorText = caughtError.message;
+end
+assert(contains(errorText,'Unknown noise type'));

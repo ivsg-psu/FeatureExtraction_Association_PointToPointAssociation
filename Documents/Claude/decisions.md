@@ -72,3 +72,8 @@ Affects: W009 (leftover files, now in `Archive/`), W014 (what still differs).
 ## D013 · 2026-12-25 15:48 ET · Sean Brennan (answered in this session)
 A rectangle is described by "Center, size, angle": xCenter, yCenter, length, width, angle.  ← Q009
 Affects: W015.
+
+## D014 · 2026-12-25, by 23:06 ET · Sean Brennan (clicked in this session)
+The tests run in the lab's own runner, `fcn_DebugTools_testRepoForRelease`; the test scripts are repaired to suit it.  ← Q010
+Why: not given.
+Affects: W007, the test scripts, README.md ("Making a release").

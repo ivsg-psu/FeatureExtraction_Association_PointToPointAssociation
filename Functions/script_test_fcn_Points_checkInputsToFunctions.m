@@ -9,6 +9,7 @@
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Points_checkInputsToFunctions
 %   % * First write of the script
+%   % * Each section can be run on its own
 
 % TO-DO:
 % (none)
@@ -42,6 +43,7 @@ fcn_INTERNAL_assertRefused([1 2], 'station');        % needs one column
 fcn_INTERNAL_assertRefused(1, 'stations');           % needs two rows
 
 %% TEST 20002: a wrong traversal inside a list is refused
+oneTraversal = struct('X',[0; 1],'Y',[0; 0],'Z',[0; 0],'Station',[0; 1]);
 wrongTraversal = oneTraversal;
 wrongTraversal.Station = [1; 0]; % decreasing
 wrongData.traversal = {oneTraversal, wrongTraversal};

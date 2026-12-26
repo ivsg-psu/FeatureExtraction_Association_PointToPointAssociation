@@ -8,6 +8,8 @@
 % Revision history
 %     2022_01_21
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - added cases with known answers
 
 % Clear out the workspace
 clearvars
@@ -31,3 +33,19 @@ quiver(pairedXYdata(:,1),pairedXYdata(:,2),pairedXYdata(:,3)-pairedXYdata(:,1),p
 for i = 1:size(pairedXYdata,1)
     plot([pairedXYdata(i,1) pairedXYdata(i,3)],[pairedXYdata(i,2) pairedXYdata(i,4)],'*')
 end
+
+%% TEST: two pairs, 5 m and 0 m apart
+% The RMS distance is sqrt((25 + 0)/2). The distances 5 and 0 are both 2.5
+% from their mean, so their variance is (2.5^2 + 2.5^2)/(2 - 1) = 12.5
+[knownRMS,knownVar,knownShift] = fcn_Points_calcPairStatistics([0 0 3 4; 1 1 1 1]);
+assert(abs(knownRMS - sqrt(12.5))<1e-12);
+assert(abs(knownVar - 12.5)<1e-12);
+assert(max(abs(knownShift - [1.5 2]))<1e-12);
+
+%% TEST: every point moved by the same amount
+% All distances are 5, so they do not vary, and the shift is the move itself
+pointsXY = [0 0; 10 -3; 7 22; -4 8];
+[knownRMS,knownVar,knownShift] = fcn_Points_calcPairStatistics([pointsXY pointsXY+[-3 4]]);
+assert(abs(knownRMS - 5)<1e-12);
+assert(knownVar<1e-12);
+assert(max(abs(knownShift - [-3 4]))<1e-12);

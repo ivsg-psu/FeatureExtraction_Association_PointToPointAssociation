@@ -16,6 +16,9 @@
 % -- corrected the expected points in Examples 1, 4, 6 and 7, which did not
 %    fit the barrels in those examples. The new values were worked out
 %    separately, by walking along each barrel's outline in small steps.
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - case B010 makes its own variables, so that it can be run on its own
+% - the comments on df and dr were the wrong way round
 
 %% Example 1
 % vehicle vertex to object left edge collision with figure num
@@ -31,8 +34,8 @@ t_h = 1.5;         % time horizon to check (s)
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.5;       % CG-front bumper distance (m)
-vehicle.df = 3.0;        % CG-rear bumper distance (m)
+vehicle.dr = 1.5;       % CG-rear bumper distance (m)
+vehicle.df = 3.0;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -85,8 +88,8 @@ t_h = 1.5;         % time horizon to check (s)
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.5;       % CG-front bumper distance (m)
-vehicle.df = 3.0;        % CG-rear bumper distance (m)
+vehicle.dr = 1.5;       % CG-rear bumper distance (m)
+vehicle.df = 3.0;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -139,8 +142,8 @@ t_f = 1.5;
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -194,8 +197,8 @@ t_h = 1.5;         % time horizon to check (s)
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.5;       % CG-front bumper distance (m)
-vehicle.df = 3.0;        % CG-rear bumper distance (m)
+vehicle.dr = 1.5;       % CG-rear bumper distance (m)
+vehicle.df = 3.0;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -259,8 +262,8 @@ t_f = 1.5;
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -314,8 +317,8 @@ t_f = 1.5;
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -378,8 +381,8 @@ t_f = 1.5;
 x0 = [p0'; h0; vx];
 
 % Vehicle dimensional information
-vehicle.dr = 1.8;       % CG-front bumper distance (m)
-vehicle.df = 3.5;        % CG-rear bumper distance (m)
+vehicle.dr = 1.8;       % CG-rear bumper distance (m)
+vehicle.df = 3.5;        % CG-front bumper distance (m)
 vehicle.w = 2.3;        % vehicle width (m)
 
 % Define an octagon obstacle that represents a barrel
@@ -435,6 +438,9 @@ assert(all(abs(collLoc - [-7.357 17.122; -1.256 9.6296; -13.159 27.763])<0.001,'
 %% BUG B010: an empty rear distance or width was not noticed
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % The checks looked at the front distance three times
+x0 = [2; 8; 6*pi/8; 20]; % x, y (m), heading (rad), speed (m/s)
+vehicle = struct('df',3.5,'dr',1.8,'w',2.3); % CG to front bumper, CG to rear bumper, width (m)
+obstacles = fcn_Patch_fillSquareAtPoint([-8 18], 0);
 for fieldName = {'dr','w'}
     incompleteVehicle = vehicle;
     incompleteVehicle.(fieldName{1}) = [];
@@ -464,8 +470,8 @@ end
 % % Create a vector of the trajectory information
 % x0 = [p0'; h0; vx];
 % % Vehicle dimensional information
-% vehicle.dr = 2.2;       % CG-front bumper distance (m)
-% vehicle.df = 3.5;        % CG-rear bumper distance (m)
+% vehicle.dr = 2.2;       % CG-rear bumper distance (m)
+% vehicle.df = 3.5;        % CG-front bumper distance (m)
 % vehicle.w = 2.3;        % vehicle width (m)
 % 
 % % Plot the points

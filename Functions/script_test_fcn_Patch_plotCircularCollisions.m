@@ -9,6 +9,7 @@
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Patch_plotCircularCollisions
 %   % * First write of the script
+%   % * Each section can be run on its own
 
 % TO-DO:
 % (none)
@@ -44,6 +45,8 @@ assert(fcn_INTERNAL_distanceToOutlines(figNum, collLoc(2,:))<1e-6);
 %% TEST 20001: a right turn, with some body slip
 figNum = 20001;
 vehicleState = [-20; 0; pi/2; 5*pi/180; 10; -20];
+vehicle = struct('df',3.5,'dr',1.8,'w',2); % CG to front bumper, CG to rear bumper, width (m)
+timeHorizon = 3;
 oneSquare = fcn_Patch_fillSquareAtPoint([0 20], 0);
 [collFlags, ~, collAngle, collLoc] = fcn_Patch_checkCollisions(vehicleState, vehicle, oneSquare);
 fcn_Patch_plotCircularCollisions(vehicleState, vehicle, oneSquare, collAngle, collLoc, timeHorizon, figNum)
@@ -59,6 +62,9 @@ assert(fcn_INTERNAL_distanceToOutlines(figNum, collLoc)<1e-6);
 % Only the first object's collision was drawn, with no error message
 figNum = 90001;
 vehicleState = [20; 0; pi/2; 0; 10; 20];
+vehicle = struct('df',3.5,'dr',1.8,'w',2); % CG to front bumper, CG to rear bumper, width (m)
+timeHorizon = 3;
+twoSquares = fcn_Patch_fillSquareAtPoint([0 20; -20 0], [0; 0]);
 [~, ~, collAngle, collLoc] = fcn_Patch_checkCollisions(vehicleState, vehicle, twoSquares(:));
 fcn_Patch_plotCircularCollisions(vehicleState, vehicle, twoSquares(:), collAngle, collLoc, timeHorizon, figNum)
 assert(fcn_INTERNAL_countOutlines(figNum)==2);
