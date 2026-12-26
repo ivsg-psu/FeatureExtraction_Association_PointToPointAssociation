@@ -48,6 +48,9 @@
 %   %   % keeps the better of the circle and the rectangle
 %   % * May break: some patches that were called circular are now
 %   %   % rectangular (a square, a cone's base) or irregular (a triangle)
+% - (next release) In the test scripts
+%   % * All run in fcn_DebugTools_testRepoForRelease, the lab's release check
+%   % * Nine that only ran their function now check its answers
 
 % TO-DO:
 %

@@ -11,6 +11,8 @@
 %     2022_07_19
 %     -- added test case with AABB overlap and organised script into
 %     sections
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - added cases with known answers
 
 % Clean up the workspace
 clearvars
@@ -107,3 +109,18 @@ testPatches = fcn_Patch_determineAABB(testPatches); % Determine the axis-aligned
 [testPatches,hbb] = fcn_Patch_determineAABB(testPatches,3); % Determine and plot the axis-aligned bounding boxes
 
 [h,hpts] = fcn_Patch_plotPatch(testPatches,3);    % Plot the patches with the definition points
+
+%% TEST: boxes with known limits, as [xMin yMin xMax yMax]
+knownPatches = struct('aabb',{[];[]},'pointsX',{[1; 4; 2];[-5; 0; -7]},'pointsY',{[5; 3; 9];[2; -1; 0]});
+boxedPatches = fcn_Patch_determineAABB(knownPatches);
+assert(isequal(boxedPatches(1).aabb,[1 3 4 9]));
+assert(isequal(boxedPatches(2).aabb,[-7 -1 0 2]));
+
+%% TEST: only the patch asked for by its index is changed, and its box drawn
+knownPatches = struct('aabb',{[];[]},'pointsX',{[1; 4; 2];[-5; 0; -7]},'pointsY',{[5; 3; 9];[2; -1; 0]});
+[boxedPatches,boxHandle] = fcn_Patch_determineAABB(knownPatches,4,2);
+assert(isempty(boxedPatches(1).aabb));
+assert(isequal(boxedPatches(2).aabb,[-7 -1 0 2]));
+assert(isscalar(boxHandle));
+boxLine = handle(boxHandle);
+assert(isequal([min(boxLine.XData) min(boxLine.YData) max(boxLine.XData) max(boxLine.YData)],[-7 -1 0 2]));

@@ -9,6 +9,7 @@
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Patch_plotStraightCollisions
 %   % * First write of the script
+%   % * Each section can be run on its own
 
 % TO-DO:
 % (none)
@@ -43,6 +44,12 @@ assert(fcn_INTERNAL_hasBox(figNum, [12.7 18 -1 1]));
 %% TEST cases: figures start with 2
 
 %% TEST 20001: at a miss, the vehicle is drawn on its own path
+figNum = 20001;
+vehicle = struct('df',3.5,'dr',1.8,'w',2); % CG to front bumper, CG to rear bumper, width (m)
+twoSquares = fcn_Patch_fillSquareAtPoint([20 0; 30 8], [0; 0]);
+[collFlags, ~, collLoc, clearance, bodyCollLoc] = ...
+    fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, twoSquares);
+fcn_Patch_plotStraightCollisions(collFlags, collLoc, clearance, bodyCollLoc, vehicle, 0, figNum)
 % Its front is level with the closest corner of the second square, x = 28
 % or x = 32, and it stays between y = -1 and y = 1
 assert(fcn_INTERNAL_hasBox(figNum, [28-5.3 28 -1 1]) || fcn_INTERNAL_hasBox(figNum, [32-5.3 32 -1 1]));
@@ -55,7 +62,11 @@ assert(fcn_INTERNAL_hasBox(figNum, [28-5.3 28 -1 1]) || fcn_INTERNAL_hasBox(figN
 %% BUG B006: flags given as a column, as the header says
 % This stopped with an index error when there was more than one object
 figNum = 90001;
-fcn_Patch_plotStraightCollisions(collFlags(:), collLoc, clearance(:), bodyCollLoc, vehicle, vehicleState(3), figNum)
+vehicle = struct('df',3.5,'dr',1.8,'w',2); % CG to front bumper, CG to rear bumper, width (m)
+twoSquares = fcn_Patch_fillSquareAtPoint([20 0; 30 8], [0; 0]);
+[collFlags, ~, collLoc, clearance, bodyCollLoc] = ...
+    fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, twoSquares);
+fcn_Patch_plotStraightCollisions(collFlags(:), collLoc, clearance(:), bodyCollLoc, vehicle, 0, figNum)
 assert(fcn_INTERNAL_hasBox(figNum, [12.7 18 -1 1]));
 
 %% Fail conditions

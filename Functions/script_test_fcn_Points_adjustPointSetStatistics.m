@@ -8,6 +8,8 @@
 % Revision history
 %     2022_01_28
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - added cases with known answers
 
 % Clear out the workspace
 close all
@@ -141,6 +143,7 @@ legend([horig(1) hcorr(1)],{'Original data','Biased data'})
 
 % Calculate the statistics for the biased data set relative to the original
 [errRMSBias,errVarBias,meanShiftBias] = fcn_Points_calcPairStatistics(pairedXYdataBias(1:numMatchesBias,:));
+assert(max(abs(meanShiftBias - bias))<1e-12); % the shift found is the bias put in
 
 % Plot to provide a visual inspection of the bias
 figure(17);
@@ -151,6 +154,16 @@ for i = 1:size(pairedXYdataBias,1)
     plot([pairedXYdataBias(i,1) pairedXYdataBias(i,3)],[pairedXYdataBias(i,2) pairedXYdataBias(i,4)],'*')
 end
 
+%% TEST: each set gets its own bias
+twoSets = {[0 0; 1 2; 3 4],[5 6; 7 8]};
+movedSets = fcn_Points_adjustPointSetStatistics(twoSets,[1 -1; 10 20],zeros(2,2),zeros(2,2));
+assert(max(abs(movedSets{1} - [1 -1; 2 1; 4 3]),[],'all')<1e-12);
+assert(max(abs(movedSets{2} - [15 26; 17 28]),[],'all')<1e-12);
 
-
-
+%% TEST: the noise has the mean and the variance asked for
+% With 10000 points, the mean and the variance are known to about 0.01, so
+% a difference of 0.04 is not chance
+rng(1);
+noisySet = fcn_Points_adjustPointSetStatistics({zeros(10000,2)},[0 0],[1 -2],[0.5 0.1]);
+assert(max(abs(mean(noisySet{1}) - [1 -2]))<0.04);
+assert(max(abs(var(noisySet{1}) - [0.5 0.1]))<0.04);

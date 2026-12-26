@@ -11,12 +11,13 @@
 % -- wrote the code
 % 2022_07_03 - Shashank Garikipati
 % -- organized script into 4 examples and added patch for demonstration
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - each example can be run on its own, and none waits for a key press
+% - the examples check what was plotted; Examples 5 and 6 are now one, since
+%   the second one undoes the first
 
 % Clean up the workspace
-
-clc
-clear vars
-close
+close all
 
 %% Example 1
 % Create and plot a test patch that is orange and very vaguely round
@@ -31,7 +32,6 @@ orangePatch(1).pointsX = [50.8640552995392; 58.2373271889401; 72.0622119815668; 
 orangePatch(1).pointsY = [74.2335766423358; 66.9343065693431; 72.4817518248175; 85.3284671532847; 88.8321167883212];
 
 [h1, hpts1] = fcn_Patch_plotPatch(orangePatch,1);      % Plot orange patch with figure number 1
-f1 = gcf;
 
 % BUG B009: the points' handles were all 0, so using one stopped with an
 % error. (2026_12_25 by S. Brennan, sbrennan@psu.edu, drafted with Claude)
@@ -39,11 +39,12 @@ assert(isgraphics(h1) && isgraphics(hpts1));
 pointsLine = handle(hpts1);
 assert(isequal([pointsLine.XData' pointsLine.YData'],[orangePatch.pointsX orangePatch.pointsY]));
 fprintf("\nCall A: At this point, you should have one figure open with an orange patch plotted and\nthe 1x1 handle variables h1 and hpts1 in the workspace.\n\n");
-pause();
 
 %% Example 1b
 % Show the points of a patch as black stars
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+threePatches = fcn_INTERNAL_makeThreePatches;
+orangePatch = threePatches(1);
 figure(11); clf;
 flag_show_points = 1; % 1 shows the points; 0, or leaving it out, hides them
 [~, shownPoints] = fcn_Patch_plotPatch(orangePatch,11,[],flag_show_points); % [] plots every patch
@@ -58,14 +59,13 @@ assert(isscalar(findall(figure(12),'Type','line','Marker','*','Visible','on')));
 
 % By default they are hidden, and not even made unless their handles are
 % asked for
-hiddenLine = handle(hpts1);
-assert(strcmp(hiddenLine.Visible,'off'));
 figure(13); clf;
 fcn_Patch_plotPatch(orangePatch,13);
 fcn_Patch_plotPatch(orangePatch,13,1,0);
 assert(isempty(findall(figure(13),'Type','line')));
-close([11 12 13]);
-figure(f1);
+[~, hiddenPoints] = fcn_Patch_plotPatch(orangePatch,13);
+hiddenLine = handle(hiddenPoints);
+assert(strcmp(hiddenLine.Visible,'off'));
 
 %% Example 2
 % Create and plot a test patch that is gray and very vaguely rectangular
@@ -83,47 +83,32 @@ grayPatch(1).pointsY = [8.83211678832116; 20.2189781021898; 28.1021897810219; 24
 
 
 [h2, hpts2] = fcn_Patch_plotPatch(grayPatch,fig_num);      % Plot gray patch with figure number
-f2 = gcf;
+assert(isgraphics(h2) && isgraphics(hpts2));
 fprintf("\nCall B: At this point, you should have one figure open with an gray patch plotted and\nthe 1x1 handle variables h2 and hpts2 in the workspace.\n\n");
-pause();
 
 %% Example 3
 % Save orange, gray, and new blue triangle patch into one structure and plot them on the same plot
 
-testPatches = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
-
-testPatches(1,:) = orangePatch;    % Run examples 1 and 2 before runnning example 3
-testPatches(2,:) = grayPatch;
-
-% Create a new blue triangle patch into the third row of the testPatches
-% struct array
-testPatches(3,1).id = 'dwqbed';       % Give it a unique identifier
-testPatches(3).color = [0.2 0.3 0.8]; % Set the color to blue
-testPatches(3).primitive = 'irregular'; % By default, set the primitive shape to 'irregular'
-% Add some points
-testPatches(3).pointsX = [55; 60; 65];
-testPatches(3).pointsY = [30; 50; 20];
-
+testPatches = fcn_INTERNAL_makeThreePatches;
 
 % Plot all of the patches (with points) in the patch array on a new figure
 % with no return arguments
+figure(3); clf;
 fcn_Patch_plotPatch(testPatches,3);
-f3 = gcf;
+assert(numel(findall(figure(3),'Type','patch'))==3);
 fprintf("\nCall C: At this point, you should have one figure open with an orange, a gray, and a blue patch plotted.");
-whos
-pause();
 
 % Plot all of the patches (with points) in the patch array and save a vector
 % of handles to each of the patch objects and point plot objects
 [h3, hpts3] = fcn_Patch_plotPatch(testPatches,4);
-f4 = gcf;
-fprintf("\nCall D: At this point, you should have one figure open with an orange, a gray, and a blue patch plotted\nand the 3x1 handle vectors h2 and hpts2 in the workspace.\n\n");
-whos
-pause();
+assert(numel(h3)==3 && all(isgraphics(h3)));
+assert(numel(hpts3)==3 && all(isgraphics(hpts3)));
+fprintf("\nCall D: At this point, you should have one figure open with an orange, a gray, and a blue patch plotted\nand the 3x1 handle vectors h3 and hpts3 in the workspace.\n\n");
 
 
 %% Example 4
-% Create an empty figure ready for spatial plotting
+% Plot into a figure that was made ready before
+testPatches = fcn_INTERNAL_makeThreePatches;
 figure(5)
 clf         % Clear the figure for a new run of this script
 axis equal  % Set the axes to be equal spacing for spatial plotting
@@ -131,29 +116,41 @@ grid on     % Turn on the reference grid
 
 % Plot all of the patches (with points) in the patch array into the
 % provided figure and save the vectors of handles
-[h4,hpts4] = fcn_Patch_plotPatch(testPatches,4);
-f5 = gcf;
-fprintf("\nCall E: At this point, you should have figure 4 (specifically) open with an orange, gray, and blue patch plotted.\n\n");
-pause();
+[h4,hpts4] = fcn_Patch_plotPatch(testPatches,5);
+assert(numel(findall(figure(5),'Type','patch'))==3);
+assert(numel(h4)==3 && numel(hpts4)==3);
+fprintf("\nCall E: At this point, you should have figure 5 (specifically) open with an orange, gray, and blue patch plotted.\n\n");
 
-%% Example 5
-% Add the first patch on figure 2 (which previously only had the plot of
-% the second patch) and add the handles for the plot objects to the handle
-% vectors
-figure(f2)          % Foreground the second figure for the user to see
-[h2(2,1),hpts2(2,1)] = fcn_Patch_plotPatch(testPatches,f2,1);
-fprintf("\nCall F: At this point, the third figure created (initially with only the gray patch) should have the orange patch added.\nThe handle variables h2 and hpts2 should now be 2x1 to reflect the new plot objects.\n\n");
-whos
-pause();
+%% Examples 5 and 6
+% Example 5: plot the gray patch, then add the orange one to the same figure,
+% and add its handles to the handle vectors
+testPatches = fcn_INTERNAL_makeThreePatches;
+figure(6); clf;
+[h6, hpts6] = fcn_Patch_plotPatch(testPatches,6,2);           % the second patch only: gray
+[h6(2,1),hpts6(2,1)] = fcn_Patch_plotPatch(testPatches,6,1);  % the first patch only: orange
+assert(numel(findall(figure(6),'Type','patch'))==2);
+fprintf("\nCall F: At this point, figure 6 (initially with only the gray patch) should have the orange patch added.\nThe handle variables h6 and hpts6 should now be 2x1 to reflect the new plot objects.\n\n");
 
+% Example 6: delete the orange patch again
+delete(h6(2))       % Delete the patch object
+delete(hpts6(2))    % Delete the points on the object
+h6 = h6(1);         % Remove the patch handle from the patch handle vector
+hpts6 = hpts6(1);   % Remove the points handle from the points handle vector
+remainingPatch = findall(figure(6),'Type','patch');
+assert(isscalar(remainingPatch));
+assert(isequal(remainingPatch.FaceColor,testPatches(2).color));
+fprintf("\nCall G: This is not a call to the function, per se, but on figure 6, the orange patch should be gone.\nThe object handles h6 and hpts6 should now be 1x1 to reflect this.\n\n");
 
-%% Example 6
-% Delete the first object from the second figure created
-figure(f2)          % Foreground the third figure for the user to see
-delete(h2(1))       % Delete the patch object
-delete(hpts2(1))    % Delete the points on the object
-h3 = h3(2);         % Remove the patch handle from the patch handle vector
-hpts3 = hpts2(2);   % Remove the points handle from the points handle vector
-fprintf("\nCall G: This is not a call to the function, per se, but on the second figure, the orange patch should be gone.\nThe object handles h2 and hpts2 should now be 1x1 to reflect this.\n\n");
-whos
-pause();
+%% Functions follow
+function threePatches = fcn_INTERNAL_makeThreePatches
+% The orange patch of Example 1, the gray one of Example 2, and a blue
+% triangle, as a column
+threePatches = fcn_Patch_fillSamplePatches; % the orange and the gray patch
+threePatches = threePatches(:);
+threePatches(3,1).id = 'dwqbed';            % Give it a unique identifier
+threePatches(3).color = [0.2 0.3 0.8];      % Set the color to blue
+threePatches(3).primitive = 'irregular';    % By default, set the primitive shape to 'irregular'
+% Add some points
+threePatches(3).pointsX = [55; 60; 65];
+threePatches(3).pointsY = [30; 50; 20];
+end % Ends fcn_INTERNAL_makeThreePatches

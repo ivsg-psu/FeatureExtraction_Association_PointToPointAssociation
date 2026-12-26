@@ -10,19 +10,22 @@
 %     -- wrote the code
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- added case B008, and shapes with known answers for the rectangle fit
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - each section can be run on its own
 
 % Clean up the workspace
 clearvars
-clc
+
+% A patch that the sections below use: eight points on a circle with its
+% center at (3,4) and a radius of 2. It is made here, before the first
+% section, so that every section has it, also when it is run on its own
+circleAngles = (0:45:315)';
+knownPatch = struct('id','circle','color',[0 0 1],'primitive','irregular','primparams',[],'aabb',[], ...
+    'pointsX',3+2*cosd(circleAngles),'pointsY',4+2*sind(circleAngles));
 
 %% BUG B008: no call could run, because two variables were never set
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % Shapes with known answers
-
-% Eight points on a circle with its center at (3,4) and a radius of 2
-circleAngles = (0:45:315)';
-knownPatch = struct('id','circle','color',[0 0 1],'primitive','irregular','primparams',[],'aabb',[], ...
-    'pointsX',3+2*cosd(circleAngles),'pointsY',4+2*sind(circleAngles));
 fittedPatch = fcn_Patch_inferPrimitive(knownPatch);
 assert(strcmp(fittedPatch.primitive,'circular'));
 assert(max(abs(fittedPatch.primparams(:)' - [3 4 2]))<1e-3);
@@ -170,7 +173,7 @@ testPatches(2).pointsY = [8.83211678832116; 20.2189781021898; 28.1021897810219; 
 testPatches2 = testPatches;
 testPatches3 = [testPatches; testPatches];
 
-%% Find the best fit primitives to each patch, using different calls
+% Find the best fit primitives to each patch, using different calls
 
 % Find the best fit for all of the objects in the array of patches
 fprintf('Before call A to inferPrimitive, testPatches.primitive and testPatches.primparams are:\n');

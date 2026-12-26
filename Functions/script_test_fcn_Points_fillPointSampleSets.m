@@ -14,8 +14,9 @@
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % -- named after its function (it was script_test_fcn_Points_fillSampleSets)
 % -- checks the size of each set
+% - each section can be run on its own
 
-clc, close all
+close all
 %% Setup
 
 % Call the function to fill in an array of "dataset" type
@@ -27,6 +28,7 @@ assert(all(cellfun(@(oneSet) size(oneSet,2)==2, datasets_array)));
 %% Example 1
 % We can save one of these as a single "dataset"
 
+datasets_array = fcn_Points_fillPointSampleSets;
 single_path = {datasets_array{1}};
 
 fcn_Points_plotSetsXY(single_path,1);
@@ -36,6 +38,7 @@ text(single_path{1}(1,1),single_path{1}(1,2),'Start');
 %% Example 2
 % illustrating the different XY points on different plots
 
+datasets_array = fcn_Points_fillPointSampleSets;
 for i_set = 1:length(datasets_array)
     fcn_Points_plotSetsXY(datasets_array(i_set),(i_set+1));
     text(datasets_array{i_set}(1,1),datasets_array{i_set}(1,2),'Start');
@@ -44,9 +47,7 @@ end
 %% Example 3
 % All plots on the same graph
 
+datasets_array = fcn_Points_fillPointSampleSets;
 fcn_Points_plotSetsXY(datasets_array,5);
-
-
-%%
 
 
