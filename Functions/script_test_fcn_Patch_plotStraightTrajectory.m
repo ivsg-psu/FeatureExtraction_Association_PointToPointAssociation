@@ -10,6 +10,7 @@
 % - In script_test_fcn_Patch_plotStraightTrajectory
 %   % * First write of the script
 %   % * Each section can be run on its own
+%   % * Added case B022
 
 % TO-DO:
 % (none)
@@ -51,6 +52,17 @@ assert(fcn_INTERNAL_hasEnds(figNum, '-', [1 -1.8], [1 8.2]));
 
 %% BUG cases
 % (none)
+
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now opens a new figure, the same as
+% leaving the figure number out
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_Patch_plotStraightTrajectory(1,[0;0;0;10],vehicle,[]);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
 
 %% Fail conditions
 if 1==0

@@ -10,6 +10,7 @@
 % - each section makes its own variables, so that it can be run on its own
 % - no longer adds a folder that exists only on another computer
 % - the comments on df and dr were the wrong way round
+% - added cases B013 to B016 and B022, and random objects
 
 % Set the getNewData flag to 1 to set new obstacles by mouse clicking
 flag_getNewObst = 1;
@@ -197,6 +198,89 @@ for fieldName = {'dr','w'}
     assert(endsWith(errorText,'empty.'));
 end
 
+%% BUG B013: an object that the vehicle overlaps at the start
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The time was that of a later edge, up to nearly a lap away
+x0 = [20; 0; pi/2; 0; 10; 20];
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+for squareX = [20 22.5] % around the vehicle, and at its side
+    [collFlags,collTime,collAngle] = fcn_Patch_checkCollisions(x0, vehicle, fcn_Patch_fillSquareAtPoint([squareX 0], 0));
+    assert(collFlags==1 && collTime==0 && collAngle==0);
+end
+
+%% BUG B014: the clearance missed an edge between two far corners
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The vehicle circles around (0,0); its right front corner is farthest out.
+% The object's long side is at x = 30, but its two closest corners are at
+% x = 33, and only the edge between those two was looked at
+x0 = [20; 0; pi/2; 0; 10; 20];
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+longObject = struct('pointsX',[30; 33; 33; 30],'pointsY',[-20; -1; 1; 20]);
+[collFlags,~,~,collLoc,clearance] = fcn_Patch_checkCollisions(x0, vehicle, longObject);
+assert(collFlags==0);
+assert(abs(clearance - (30-hypot(21,3.5)))<1e-9);
+assert(max(abs(collLoc - [30 0]))<1e-9);
+
+%% BUG B015: plotting closed the user's figure first
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+close all
+figure(90015); hold on
+plot(1:3,1:3,'g','Tag','drawnBefore');
+fcn_Patch_checkCollisions([20; 0; pi/2; 0; 10; 20], struct('df',3.5,'dr',1.8,'w',2), fcn_Patch_fillSquareAtPoint([0 20], 0), 90015, 1);
+assert(isscalar(findall(groot,'Tag','drawnBefore')));
+
+%% BUG B016 and B022: no objects, and an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+x0 = [20; 0; pi/2; 0; 10; 20];
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+obstacles = fcn_Patch_fillSquareAtPoint([0 20], 0);
+warning('off','all'); % the function warns that there is nothing to do
+[collFlags,collTime,collAngle,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkCollisions(x0, vehicle, obstacles([]));
+warning('on','all');
+assert(isempty(collFlags) && isempty(collTime) && isempty(collAngle) && isempty(collLoc) && isempty(clearance) && isempty(bodyCollLoc));
+figuresBefore = numel(findall(groot,'Type','figure'));
+collFlags = fcn_Patch_checkCollisions(x0, vehicle, obstacles, [], 1);
+assert(collFlags==1);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore); % no plot
+
+%% TEST: 200 random objects, checked with a second method
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The vehicle is moved around in small steps. At each step, the separating
+% axis method says whether it overlaps the object: two convex shapes are
+% apart if, seen along one of their sides, there is a gap between them
+rng(1);
+stepAngle = 0.004;
+driveAngles = 0:stepAngle:2*pi;
+for ith_case = 1:200
+    vehicle = struct('df',1+3*rand,'dr',1+2*rand,'w',1+2*rand);
+    radius = (4+30*rand)*sign(randn);
+    x0 = [10*randn(2,1); 2*pi*rand; 0.35*(2*rand-1); 5+20*rand; radius];
+    centerXY = x0(1:2)' + radius*[cos(x0(3)+pi/2) sin(x0(3)+pi/2)];
+    objectXY = 3*randn(6,2);
+    hullIndices = convhull(objectXY);
+    placeAngle = 2*pi*rand;
+    objectXY = objectXY(hullIndices(1:end-1),:) + centerXY + (abs(radius)+5*randn)*[cos(placeAngle) sin(placeAngle)];
+    [collFlags,collTime,~,~,clearance] = fcn_Patch_checkCollisions(x0, vehicle, struct('pointsX',objectXY(:,1),'pointsY',objectXY(:,2)));
+    gaps = fcn_INTERNAL_findGaps(objectXY, vehicle, x0, centerXY, driveAngles);
+    if abs(min(gaps))<0.1
+        continue % they only just touch, or only just do not: the steps cannot tell
+    end
+    firstOverlap = find(gaps<=0,1);
+    assert(collFlags==~isempty(firstOverlap));
+    if collFlags
+        assert(abs(collTime - driveAngles(firstOverlap)*abs(radius)/x0(5)) <= 1.01*stepAngle*abs(radius)/x0(5));
+    else
+        % The room is measured from points spread along the object's outline
+        radii = fcn_Patch_CalcCircularTrajectoryGeometry(x0,vehicle);
+        closedXY = [objectXY; objectXY(1,:)];
+        outlineXY = interp1(1:size(closedXY,1),closedXY,linspace(1,size(closedXY,1),5000));
+        outlineRadii = vecnorm(outlineXY-centerXY,2,2);
+        room = min(max(outlineRadii-radii(7),radii(6)-outlineRadii));
+        assert(abs(clearance-room)<0.01);
+    end
+end
+
+%%
 %%
 
 % 
@@ -616,4 +700,37 @@ end
 % % Plot the vehicle bounding box
 % plot(vehicleBB([1:end 1],X),vehicleBB([1:end 1],Y),'b-','linewidth',1);
 % end
-% 
+%
+
+%% Functions follow
+function gaps = fcn_INTERNAL_findGaps(objectXY, vehicle, x0, centerXY, driveAngles)
+% For each angle that the vehicle has driven around the center, the widest
+% gap between it and a convex object, over all directions of their sides;
+% negative when they overlap. Instead of moving the vehicle forward, the
+% object is turned backward around the center.
+turnAngles = driveAngles*sign(x0(6));
+heading = x0(3)+x0(4);
+cornersXY = [vehicle.df vehicle.w/2; vehicle.df -vehicle.w/2; -vehicle.dr -vehicle.w/2; -vehicle.dr vehicle.w/2];
+cornersXY = x0(1:2)' + cornersXY*[cos(heading) sin(heading); -sin(heading) cos(heading)];
+fromCenter = objectXY - centerXY;
+turnedX = centerXY(1) + fromCenter(:,1)*cos(turnAngles) + fromCenter(:,2)*sin(turnAngles);
+turnedY = centerXY(2) - fromCenter(:,1)*sin(turnAngles) + fromCenter(:,2)*cos(turnAngles);
+gaps = -inf(size(driveAngles));
+numCorners = size(objectXY,1);
+for ith_direction = 1:numCorners+2
+    if ith_direction <= numCorners % across a side of the object
+        nextCorner = mod(ith_direction,numCorners)+1;
+        directionX = turnedY(nextCorner,:) - turnedY(ith_direction,:);
+        directionY = turnedX(ith_direction,:) - turnedX(nextCorner,:);
+        directionLength = hypot(directionX,directionY);
+        directionX = directionX./directionLength;
+        directionY = directionY./directionLength;
+    else % along or across the vehicle
+        directionX = cos(heading + (ith_direction-numCorners)*pi/2)*ones(size(driveAngles));
+        directionY = sin(heading + (ith_direction-numCorners)*pi/2)*ones(size(driveAngles));
+    end
+    alongObject = turnedX.*directionX + turnedY.*directionY;
+    alongVehicle = cornersXY(:,1)*directionX + cornersXY(:,2)*directionY;
+    gaps = max(gaps, max(min(alongObject,[],1)-max(alongVehicle,[],1), min(alongVehicle,[],1)-max(alongObject,[],1)));
+end
+end % Ends fcn_INTERNAL_findGaps

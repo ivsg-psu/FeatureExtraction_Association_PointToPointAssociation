@@ -39,6 +39,13 @@ function patchStruct = fcn_Patch_insertPoints(patchStruct,pointArray)
 % Revision history:
 %     2022_01_25
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - each point goes into the side where it adds the least length; the old
+%     rule, next to the nearest point, often made an outline that crosses
+%     itself (B018)
+%     - a third point just to the left of the first two no longer makes the
+%     patch clockwise (B018)
+%     - prints nothing (B023)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -96,14 +103,6 @@ end
 NumPoints = size(pointArray,1);
 
 
-% The first point will be the closest point, the highest index will be the
-% one furthest around counter-clockwise, and the lowest index will be the
-% most clockwise point. We want to find the most counter-clockwise
-% half-space in which the test point fits.
-
-% define the dot product for use in testing half-space membership
-dot = @(x,y) x(:)'*y(:);
-
 for i = 1:NumPoints
     if flag_do_debug
         % Address the proper figure
@@ -136,7 +135,7 @@ for i = 1:NumPoints
             pointArray(i,2) - patchStruct.pointsY(1,1); 0]);
         % If the cross product is negative, the point is to the right of the line segment
         % formed by the existing two points and should go in between the two existing points
-        if 1 > crossProd(3)
+        if 0 > crossProd(3)
             patchStruct.pointsX = [patchStruct.pointsX(1); pointArray(i,1); patchStruct.pointsX(2)];
             patchStruct.pointsY = [patchStruct.pointsY(1); pointArray(i,2); patchStruct.pointsY(2)];
             % Otherwise, the point is to the left of the segment and can go after the existing
@@ -146,52 +145,20 @@ for i = 1:NumPoints
             patchStruct.pointsY = [patchStruct.pointsY; pointArray(i,2)];
         end
     else
-        % Find the closest patch point to the test point
-        [closePt,~] = knnsearch([patchStruct.pointsX patchStruct.pointsY],pointArray(i,:),'nsmethod','exhaustive')
-        prevPt = mod(closePt-2,length(patchStruct.pointsX))+1
-        nextPt = mod(closePt,length(patchStruct.pointsX))+1
-        dotProd = dot(pointArray(i,:) - [patchStruct.pointsX(closePt) patchStruct.pointsY(closePt)],[patchStruct.pointsX(nextPt) patchStruct.pointsY(nextPt)] - [patchStruct.pointsX(closePt) patchStruct.pointsY(closePt)])
-        % Check the cross product to avoid the case where the point
-        % could be in a "wedge" between the halfspace defined by the
-        % positive dot product above and the line extending from a
-        % line segment drawn from the previous point to the closest
-        % point. This fails the dot product above, but should still be
-        % placed between the closest point and the next point to avoid
-        % crossing the patch.
-        crossProd = cross([patchStruct.pointsX(closePt,1) - patchStruct.pointsX(prevPt,1);...
-            patchStruct.pointsY(closePt,1) - patchStruct.pointsY(prevPt,1); 0],...
-            [pointArray(i,1) - patchStruct.pointsX(prevPt,1);...
-            pointArray(i,2) - patchStruct.pointsY(prevPt,1); 0])
-        if((0 <= dotProd) | (0 > dotProd & 0 < crossProd(3)))
-            if(1 == nextPt)
-                if flag_do_debug
-                    fprintf('New point goes after point %d\n',closePt);
-                end
-                patchStruct.pointsX = [patchStruct.pointsX(1:end); pointArray(i,1)];
-                patchStruct.pointsY = [patchStruct.pointsY(1:end); pointArray(i,2)];
-            else
-                if flag_do_debug
-                    fprintf('New point goes between points %d and %d\n',closePt,nextPt);
-                end
-                patchStruct.pointsX = [patchStruct.pointsX(1:closePt); pointArray(i,1); patchStruct.pointsX(closePt+1:end)];
-                patchStruct.pointsY = [patchStruct.pointsY(1:closePt); pointArray(i,2); patchStruct.pointsY(closePt+1:end)];
-            end
-        else
-            
-            if(1 == closePt)
-                if flag_do_debug
-                    fprintf('New point goes before point %d\n',closePt);
-                end
-                patchStruct.pointsX = [pointArray(i,1); patchStruct.pointsX(closePt:end)];
-                patchStruct.pointsY = [pointArray(i,2); patchStruct.pointsY(closePt:end)];
-            else
-                if flag_do_debug
-                    fprintf('New point goes between points %d and %d\n',prevPt,closePt);
-                end
-                patchStruct.pointsX = [patchStruct.pointsX(1:prevPt); pointArray(i,1); patchStruct.pointsX(closePt:end)];
-                patchStruct.pointsY = [patchStruct.pointsY(1:prevPt); pointArray(i,2); patchStruct.pointsY(closePt:end)];
-            end
+        % Put the point into the side of the patch where it makes the
+        % outline longer by the least. For points around a convex shape, the
+        % shortest way around is the one that does not cross itself, so
+        % this keeps them in order whatever order they come in
+        pointsXY = [patchStruct.pointsX patchStruct.pointsY];
+        nextXY = pointsXY([2:end 1],:);
+        addedLength = vecnorm(pointsXY - pointArray(i,:),2,2) + ...
+            vecnorm(nextXY - pointArray(i,:),2,2) - vecnorm(nextXY - pointsXY,2,2);
+        [~,insertAfter] = min(addedLength);
+        if flag_do_debug
+            fprintf('New point goes after point %d\n',insertAfter);
         end
+        patchStruct.pointsX = [patchStruct.pointsX(1:insertAfter); pointArray(i,1); patchStruct.pointsX(insertAfter+1:end)];
+        patchStruct.pointsY = [patchStruct.pointsY(1:insertAfter); pointArray(i,2); patchStruct.pointsY(insertAfter+1:end)];
     end
     if flag_do_debug
         pause;

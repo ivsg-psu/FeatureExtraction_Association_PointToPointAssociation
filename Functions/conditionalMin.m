@@ -40,18 +40,19 @@ function [condMinVal,condMinInd] = conditionalMin(valueVect,conditionalVect,cond
 
 % Revision history:
 %     2022_02_26
-%     -- wrote the code 
+%     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - a row of values with a column of conditions works; it stopped with an
+%     error (B019)
+%     - rows (or columns) of different lengths are refused, as was meant (B019)
 
 % Check for size agreement
-if size(valueVect) ~= size(conditionalVect)
+if ~isequal(size(valueVect),size(conditionalVect))
     % If vectors are the same size but oriented differently, fix and
     % continue but warn the user
-    if size(valueVect,1) > size(conditionalVect,1) && size(valueVect,1) == size(conditionalVect,2)
-        warning('Input vectors are column and row vectors, respectively. Reshaping and continuing.')
-        conditionalVect = conditionalVect';
-    elseif size(valueVect,1) < size(conditionalVect,1) && size(valueVect,1) == size(conditionalVect,2)
-        warning('Input vectors are row and column vectors, respectively. Reshaping and continuing.')
-        minVect = minVect';
+    if isvector(valueVect) && isvector(conditionalVect) && numel(valueVect) == numel(conditionalVect)
+        warning('One input is a row and the other a column. Reshaping and continuing.')
+        conditionalVect = reshape(conditionalVect,size(valueVect));
     % If the vectors are truly different sizes, error and stop
     else
         error('Incompatible input vector sizes')

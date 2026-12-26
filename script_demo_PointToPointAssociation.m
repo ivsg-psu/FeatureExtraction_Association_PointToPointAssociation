@@ -42,7 +42,7 @@
 % - Lab installer, demo menu, and repaired patch functions: see README.md,
 %   % "Release notes", release PointToPointAssociation_2026_12_25
 %
-% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% 2026_12_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - (next release) In fcn_Patch_inferPrimitive
 %   % * Fits rectangles too, as [xCenter yCenter length width angle], and
 %   %   % keeps the better of the circle and the rectangle
@@ -54,6 +54,21 @@
 % - (next release) New demo: script_demo_PointToPointAssociation_constructionSite
 %   % * It replaces script_test_fcn_Patch_construction_site, which is now in
 %   %   % the Archive folder
+% - (next release) Fixed the bugs found by a systematic check of all
+%   % functions (B011 to B025 in Documents/Claude/work_queue.md)
+%   % * fcn_Points_pairXYdata: with one empty set, the other was lost
+%   % * fcn_Patch_insertPoints: the outline often crossed itself
+%   % * fcn_Patch_checkCollisions, fcn_Patch_checkStraightCollisions: wrong
+%   %   % times when the vehicle overlaps an object at the start, wrong
+%   %   % clearances in some cases, an error when there are no objects, and
+%   %   % plots drawn many times over or that closed the user's figure
+%   % * fcn_Points_addRadialNoise: only the first set of a column came back
+%   % * fcn_Points_checkInputsToFunctions: accepted wrong datasets
+%   % * conditionalMin: stopped with a row of values and a column of flags
+%   % * An empty figure number, [], works in every function with a figure
+%   % * May break: the flags, times and clearances of
+%   %   % fcn_Patch_checkStraightCollisions are now columns, as its header
+%   %   % says; fcn_Points_checkInputsToFunctions refuses unknown types
 
 % TO-DO:
 %
@@ -182,7 +197,7 @@ demoList = {
 	'script_demo_PointToPointAssociation_addNoise',      'Add random noise to points, two ways',                 'about 15 s';
 	'script_demo_PointToPointAssociation_pairPoints',    'Pair the points of two sets, within a chosen distance', 'about 15 s';
 	'script_demo_PointToPointAssociation_followPath',    'Match map points to seen points along a drive',        'about 30 s';
-	'script_demo_PointToPointAssociation_constructionSite', 'Drive past the barrels of a construction zone',     'about 40 s';
+	'script_demo_PointToPointAssociation_constructionSite', 'Drive through a construction zone, and check its map', 'about 1 min';
 	};
 
 if flagShowDemoMenu

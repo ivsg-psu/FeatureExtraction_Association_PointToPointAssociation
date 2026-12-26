@@ -45,6 +45,7 @@ A MATLAB library that associates 2D point data: it finds matches between sets of
 - Coordinates: 2D only. A positive path radius means counter-clockwise travel (from fcn_Patch_checkCollisions.m:10-11). World: x east, y north; vehicle: x forward, y left (D005).
 - A point data set is a cell array of N x 2 matrices, `datasets{i}(:,1)` = X, `(:,2)` = Y (from the `plot` call in fcn_Points_plotSetsXY.m).- A patch is a struct array with fields `id`, `color`, `primitive`, `primparams`, `aabb`, `pointsX`, `pointsY` (from fcn_Patch_fillSamplePatches.m:94).
 - Vehicle struct: `df` = CG to front bumper, `dr` = CG to rear bumper, `w` = body width (from fcn_Patch_checkCollisions.m:23-26).
+- Demos (D016): no dashed or dotted lines, except painted lane dashes (10 ft long, 20 ft gap), drawn on pavement; layouts at true scale (`axis equal`); a red arrow at what is easy to miss.
 - Prefixes: `fcn_Points_` for point sets, `fcn_Patch_` for objects and collisions (from the file list).
 
 ## Related repos

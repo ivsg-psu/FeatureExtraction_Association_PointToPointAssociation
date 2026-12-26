@@ -21,8 +21,10 @@ function fcn_Points_checkInputsToFunctions(variable,variable_type_string)
 %      variable: the variable to check
 % 
 %      variable_type_string: a string representing the variable type to
-%      check. The current strings include:
-% 
+%      check. Any other string is refused. The current strings are:
+%
+%            'dataset' - checks that the dataset type is N x 2 with N>=1
+%
 %            'station' - checks that the station type is N x 1 and is a
 %            number.
 % 
@@ -38,7 +40,7 @@ function fcn_Points_checkInputsToFunctions(variable,variable_type_string)
 % 
 %            'paths'  - checks that the path type is N x 2 with N>=3
 % 
-%            'traversal' - checks if a structure with X, Y, and Station,
+%            'traversal' - checks if a structure with X, Y, Z, and Station,
 %            and that each has an N x 1 vector within all of same length.
 %            Further, the Station field must be strictly increasing.
 % 
@@ -82,6 +84,10 @@ function fcn_Points_checkInputsToFunctions(variable,variable_type_string)
 %      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %      -- the 'traversals' check calls this function for each traversal; it
 %      called a PathClass function that no longer exists
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      - checks the 'dataset' type, and refuses a type that is not in the
+%      list; before, both passed whatever the variable was (B021)
+%      - an empty variable is refused with this function's own message (B021)
 
 
 flag_do_debug = 0; % Flag to debug the results
@@ -137,10 +143,24 @@ variable_name = inputname(1);
 % Make the variable lower case
 variable_type_string = lower(variable_type_string);
 
+% A type that is not in the list would pass every check below
+known_types = {'dataset','station','stations','path','path2or3d','elevated_path','paths','traversal','traversals'};
+if ~any(strcmp(variable_type_string,known_types))
+    error('The variable type ''%s'' is not known. The types are: %s.',variable_type_string,strjoin(known_types,', '));
+end
+
+%% Dataset
+% Must be an N x 2 with N>=1
+if strcmpi(variable_type_string,'dataset')
+    if (size(variable,2)~=2) || size(variable,1)<1 || ~isnumeric(variable)
+        error('The %s input must be a dataset type, namely an N x 2 vector with N>=1',variable_name);
+    end
+end
+
 %% Station
 if strcmpi(variable_type_string,'station')
     % Check the station input
-    if (length(variable(1,:))~=1) || ~isnumeric(variable)
+    if size(variable,1)<1 || (size(variable,2)~=1) || ~isnumeric(variable)
         error('The %s input must be a station type, namely an N x 1 vector with N>=1',variable_name);
     end
 end
@@ -148,12 +168,12 @@ end
 %% Stations
 if strcmpi(variable_type_string,'stations')
     % Check the station input type (e.g. stations must be a station)
-    if (length(variable(1,:))~=1) || ~isnumeric(variable)
+    if (size(variable,2)~=1) || ~isnumeric(variable)
         error('The %s input must be a stations type, namely an N x 1 vector with N>1',variable_name);
     end
     
     % Check the station input row length
-    if length(variable(:,1))==1
+    if size(variable,1)==1
         error('The %s input must be a stations type, namely an N x 1 vector with N>1',variable_name);
     end
 end
@@ -162,12 +182,12 @@ end
 % Must be an N x 2 with N>=2
 if strcmpi(variable_type_string,'path')
     % Check the paths input type (e.g. paths must be a matrix of numbers)
-    if (length(variable(1,:))~=2) || ~isnumeric(variable)
+    if (size(variable,2)~=2) || ~isnumeric(variable)
         error('The %s input must be a path type, namely an N x 2 vector with N>=2',variable_name);
     end
     
     % Check the paths input row length
-    if length(variable(:,1))<2
+    if size(variable,1)<2
         error('The %s input must be a path type, namely an N x 2 vector with N>=2',variable_name);
     end
 end
@@ -176,12 +196,12 @@ end
 % Must be an N x 2 or N x 3, with N>=2
 if strcmpi(variable_type_string,'path2or3D')
     % Check the paths input type (e.g. paths must be a matrix of numbers)
-    if (length(variable(1,:))~=2 && length(variable(1,:))~=3) || ~isnumeric(variable)
+    if (size(variable,2)~=2 && size(variable,2)~=3) || ~isnumeric(variable)
         error('The %s input must be a path2or3D type, namely an N x 2 or N x 3 vector with N>=2',variable_name);
     end
     
     % Check the paths input row length
-    if length(variable(:,1))<2
+    if size(variable,1)<2
         error('The %s input must be a path2or3D type, namely an N x 2 or N x 3 vector with N>=2',variable_name);
     end
 end
@@ -190,12 +210,12 @@ end
 % Must be a N x 3 with N>=2
 if strcmpi(variable_type_string,'elevated_path')
     % Check the elevated paths input type (e.g. elevated paths must be a matrix of numbers)
-    if (length(variable(1,:))~=3) || ~isnumeric(variable)
+    if (size(variable,2)~=3) || ~isnumeric(variable)
         error('The %s input must be a elevated path type, namely an N x 3 vector with N>=2',variable_name);
     end
     
     % Check the paths input row length
-    if length(variable(:,1))<2
+    if size(variable,1)<2
         error('The %s input must be a elevated path type, namely an N x 3 vector with N>=2',variable_name);
     end
 end
@@ -204,12 +224,12 @@ end
 % Must be an N x 2 with N>=3
 if strcmpi(variable_type_string,'paths')
     % Check the paths input type (e.g. paths must be a matrix of numbers)
-    if (length(variable(1,:))~=2) || ~isnumeric(variable)
+    if (size(variable,2)~=2) || ~isnumeric(variable)
         error('The %s input must be a paths type, namely an N x 2 vector with N>=3',variable_name);
     end
     
     % Check the paths input row length
-    if length(variable(:,1))<3
+    if size(variable,1)<3
         error('The %s input must be a paths type, namely an N x 2 vector with N>=3',variable_name);
     end
 end

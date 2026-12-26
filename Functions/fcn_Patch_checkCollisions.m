@@ -37,25 +37,26 @@ function [collFlag,time,angle,collLoc,clearance,bodyLoc] = fcn_Patch_checkCollis
 %      collFlag: an N x 1 vector of flags denoting whether there is a
 %           collision with each of the objects
 %      time: an N x 1 vector of collision times, where N is the number of
-%           patch objects. Elements of the time vector will be set to Inf
-%           if there is no overlap with the vehicle path.
+%           patch objects: 0 if the vehicle overlaps the object at the
+%           start. If there is no collision, the time when the vehicle is
+%           closest to the object.
 %      angle: an N x 1 vector of angular measurements to the collision
 %           locations, where N is the number of patch objects. The datum
 %           for these angles is the vehicle start angle.
 %      location: a N x 2 vector of collision locations, where N is the
 %           number of patch objects and the columns are the x and y
-%           coordinates of the collision. Elements of the location matrix
-%           will be set to NaN if there is no overlap with the vehicle
-%           path.
+%           coordinates of the collision, or, if there is none, of the
+%           closest point of the object.
 %       clearance: an N x 1 vector of minimum clearance distances between
 %           the vehicle and the patch objects, where N is the number of
 %           patch objects. Elements of the clearance vector will be set to
 %           NaN if there is a collision with the object.
 %       bodyLoc: an N x 2 vector of collision locations in vehicle body
 %           fixed coordinates, where N is the number of patch objects and
-%           the columns are the x and y coordinates of the collision.
-%           Elements of the location matrix will be set to NaN if there is
-%           no overlap with the vehicle path
+%           the columns are the x and y coordinates of the collision, or,
+%           if there is none, of the closest place on the vehicle.
+%
+%      If patchArray is empty, all outputs are empty.
 %
 % DEPENDENCIES:
 %
@@ -81,10 +82,23 @@ function [collFlag,time,angle,collLoc,clearance,bodyLoc] = fcn_Patch_checkCollis
 %     added additional comments
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- the checks for an empty dr and w look at dr and w, not at df
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - an object that the vehicle overlaps at the start is hit at time 0;
+%     before, the time was that of a later lap or edge (B013)
+%     - the clearance looks at every edge of an object outside the path, not
+%     only at the one between its two closest corners (B014)
+%     - plotting keeps what is already in the figure; before, the figure was
+%     closed first (B015)
+%     - no objects gives empty outputs, not an error (B016)
+%     - an empty figure number means no plot (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 flag_show_pertinent_obj_points = 0; % Flag to show pertinent object points when debug is on
+
+% With no objects, there is nothing to report
+[collFlag,time,angle,clearance] = deal(zeros(0,1));
+[collLoc,bodyLoc] = deal(zeros(0,2));
 
 
 if flag_do_debug
@@ -140,11 +154,11 @@ if flag_check_inputs == 1
   end
 end
 
-if nargin == 5
+if nargin == 5 && ~isempty(varargin{1})
     fig_num = varargin{1};
     t_f = varargin{2};
     flag_do_debug = 1;
-elseif nargin == 4
+elseif nargin == 4 && ~isempty(varargin{1})
     t_f = input('Enter time that the vehicle travels (to draw trajectory): ');
     fig_num = varargin{1};
     flag_do_debug = 1;
@@ -168,7 +182,9 @@ if Inf == abs(x0(6))
     error('This script does not handle straight line motion. Use script_test_fcn_Patch_checkStraightCollisions instead.');
 end
 
-if flag_do_debug == 1
+% The points where outlines and radii cross are drawn only on request
+flag_plot_pertinent = flag_do_debug == 1 && flag_show_pertinent_obj_points == 1;
+if flag_plot_pertinent
   figure(fig_num);
   hold on
 end
@@ -255,7 +271,24 @@ for patchInd = 1:Npatches
   % Pull out the points into temporary vectors for code brevity
   xobst = patchArray(patchInd).pointsX;
   yobst = patchArray(patchInd).pointsY;
-  
+
+  % Does the vehicle overlap the object at the start? Then a corner of one
+  % is inside the other, or their outlines cross. The checks below only find
+  % the moment when contact begins, so they would miss this
+  cornersXY = vehicleBB(1:4,:);
+  [xCross,yCross] = polyxpoly(cornersXY([1:4 1],X),cornersXY([1:4 1],Y),xobst([1:end 1]),yobst([1:end 1]));
+  isObjectInside = inpolygon(xobst,yobst,cornersXY(:,X),cornersXY(:,Y));
+  isVehicleInside = inpolygon(cornersXY(:,X),cornersXY(:,Y),xobst,yobst);
+  sharedXY = [xobst(isObjectInside) yobst(isObjectInside); cornersXY(isVehicleInside,:); xCross yCross];
+  if ~isempty(sharedXY)
+    collFlag(patchInd) = 1;
+    time(patchInd) = 0;
+    angle(patchInd) = 0;
+    collLoc(patchInd,:) = sharedXY(1,:);
+    bodyLoc(patchInd,:) = (rotMat*(sharedXY(1,:)' - p0))';
+    continue
+  end
+
   % Determine the distance from the center of the vehicle trajectory for
   % all vertices on the object
   vertexRadii = sqrt((xobst - pc(1)).^2 + (yobst - pc(2)).^2);
@@ -314,7 +347,7 @@ for patchInd = 1:Npatches
       % Store the calculated intersection point
       xyLeftFrontCorner(vertexInd,(2*intIndex-1):(2*intIndex)) = intersectionPoint(intIndex,:);
       % Plot, if flagged
-      if flag_do_debug
+      if flag_plot_pertinent
         plot(xyLeftFrontCorner(vertexInd,2*intIndex-1),xyLeftFrontCorner(vertexInd,2*intIndex),'rd')
       end
     end
@@ -331,7 +364,7 @@ for patchInd = 1:Npatches
       % Store the calculated intersection point
       xyRightFrontCorner(vertexInd,(2*intIndex-1):(2*intIndex)) = intersectionPoint(intIndex,:);
       % Plot, if flagged
-      if flag_do_debug
+      if flag_plot_pertinent
         plot(xyRightFrontCorner(vertexInd,2*intIndex-1),xyRightFrontCorner(vertexInd,2*intIndex),'bd')
       end
     end
@@ -361,7 +394,7 @@ for patchInd = 1:Npatches
       % Store the calculated intersection point
       xyLeftRearCorner(vertexInd,(2*intIndex-1):(2*intIndex)) = intersectionPoint(intIndex,:);
       % Plot, if flagged
-      if flag_do_debug
+      if flag_plot_pertinent
         plot(xyLeftRearCorner(vertexInd,2*intIndex-1),xyLeftRearCorner(vertexInd,2*intIndex),'cd')
       end
     end
@@ -391,7 +424,7 @@ for patchInd = 1:Npatches
       % Store the calculated intersection point
       xyRightRearCorner(vertexInd,(2*intIndex-1):(2*intIndex)) = intersectionPoint(intIndex,:);
       % Plot, if flagged
-      if flag_do_debug
+      if flag_plot_pertinent
         plot(xyRightRearCorner(vertexInd,2*intIndex-1),xyRightRearCorner(vertexInd,2*intIndex),'md')
       end
     end
@@ -425,7 +458,7 @@ for patchInd = 1:Npatches
           % location matrix
           xyFront(vertexInd,(2*intIndex-1):(2*intIndex)) = [xobst(vertexInd),yobst(vertexInd)];
           % Plot, if flagged
-          if flag_do_debug
+          if flag_plot_pertinent
             plot(xyFront(vertexInd,2*intIndex-1),xyFront(vertexInd,2*intIndex),'gs')
           end
           % Determine the location on the vehicle body by translating the
@@ -467,7 +500,7 @@ for patchInd = 1:Npatches
         % matrix
         xyLeftSide(vertexInd,(2*intIndex-1):(2*intIndex)) = [xobst(vertexInd),yobst(vertexInd)];
         % Plot, if flagged
-        if flag_do_debug
+        if flag_plot_pertinent
           plot(xyLeftSide(vertexInd,2*intIndex-1),xyLeftSide(vertexInd,2*intIndex),'rs')
         end
         % Determine the location on the vehicle body by translating the
@@ -509,7 +542,7 @@ for patchInd = 1:Npatches
         % matrix
         xyRightSide(vertexInd,(2*intIndex-1):(2*intIndex)) = [xobst(vertexInd),yobst(vertexInd)];
         % Plot, if flagged
-        if flag_do_debug
+        if flag_plot_pertinent
           plot(xyRightSide(vertexInd,2*intIndex-1),xyRightSide(vertexInd,2*intIndex),'bs')
         end
         % Determine the location on the vehicle body by translating the
@@ -528,34 +561,25 @@ for patchInd = 1:Npatches
   if all(isnan(thetaValues),'all')
     collFlag(patchInd) = 0;
     
-    % Determine the nearest two vertices on both inside and outside of
-    % the vehicle trajectory
-    [~,nearestOuters] = mink(min(inf(Nvertices,1),vertexRadii - Rmax),2);
-    [nearestInnerClearance,nearestInner] = mink(min(inf(Nvertices,1),Rmin - vertexRadii),1);
-    
-    % For the outer points, there could be a closer point along the
-    % edge of the obstacle (only on the outside due to the convexity of
-    % the outer trajectory). Determine the closest point on the line to
-    % the center of the circle.
-    
-    % Grab the two closest outer points
-    pa = [xobst(nearestOuters(1)) yobst(nearestOuters(1))];
-    pb = [xobst(nearestOuters(2)) yobst(nearestOuters(2))];
-    
-    % Compute the alpha associated with the min radius
-    alpha = -((pa(1)-pc(1))*(pb(1)-pa(1)) + (pa(2)-pc(2))*(pb(2)-pa(2)))/((pb(1)-pa(1))^2 + (pb(2)-pa(2))^2);
-    % Check to see if the minimum clearance is along the edge between
-    % the nearest two vertices
-    if alpha > 0 && alpha < 1
-      % Determine the nearest point on the line, based on the
-      % computed alpha parameter
-      pmin = pa + alpha*(pb-pa);
-    else
-      % Since the nearest outer points are sorted, pa is the closest
-      pmin = pa;
-    end
+    % Inside the vehicle trajectory, the nearest point of the object is
+    % always a vertex
+    [nearestInnerClearance,nearestInner] = min(Rmin - vertexRadii);
+
+    % Outside, there could be a closer point along an edge of the
+    % obstacle (only on the outside due to the convexity of the outer
+    % trajectory). It can be on any edge, not only on one that ends at the
+    % nearest vertex, so find the point of each edge that is closest to the
+    % center of the circle, and keep the closest of these
+    edgeStarts = [xobst yobst];
+    edgeVectors = edgeStarts([2:end 1],:) - edgeStarts;
+    alpha = -sum((edgeStarts - pc).*edgeVectors,2)./sum(edgeVectors.^2,2);
+    alpha(isnan(alpha)) = 0; % an edge without length: the same point given twice
+    alpha = min(max(alpha,0),1); % stay on the edge
+    closestPoints = edgeStarts + alpha.*edgeVectors;
+    [closestRadius,closestEdge] = min(vecnorm(closestPoints - pc,2,2));
+    pmin = closestPoints(closestEdge,:);
     % Determine the actual clearance from the closest outer point
-    nearestOuterClearance = norm(pmin - pc) - Rmax;
+    nearestOuterClearance = closestRadius - Rmax;
     
     % Check to see whether the closest point outside the trajectory is 
     % closer than the closest point inside the trajectory
@@ -696,10 +720,6 @@ for patchInd = 1:Npatches
         bodyLoc(patchInd,:) = bodyXYFront(idx,3:4);
     end
   end
-end
-
-if flag_show_pertinent_obj_points == 0 && flag_do_debug == 1
-    close
 end
 
 %% Plot the results (for debugging)

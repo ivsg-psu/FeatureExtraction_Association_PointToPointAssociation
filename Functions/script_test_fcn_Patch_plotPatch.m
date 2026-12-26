@@ -15,6 +15,7 @@
 % - each example can be run on its own, and none waits for a key press
 % - the examples check what was plotted; Examples 5 and 6 are now one, since
 %   the second one undoes the first
+% - added case B022
 
 % Clean up the workspace
 close all
@@ -140,6 +141,17 @@ remainingPatch = findall(figure(6),'Type','patch');
 assert(isscalar(remainingPatch));
 assert(isequal(remainingPatch.FaceColor,testPatches(2).color));
 fprintf("\nCall G: This is not a call to the function, per se, but on figure 6, the orange patch should be gone.\nThe object handles h6 and hpts6 should now be 1x1 to reflect this.\n\n");
+
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now opens a new figure, the same as
+% leaving the figure number out
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_Patch_plotPatch(onePatch,[]);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
 
 %% Functions follow
 function threePatches = fcn_INTERNAL_makeThreePatches

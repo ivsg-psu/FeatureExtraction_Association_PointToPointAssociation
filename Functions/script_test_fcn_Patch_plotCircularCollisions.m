@@ -10,6 +10,7 @@
 % - In script_test_fcn_Patch_plotCircularCollisions
 %   % * First write of the script
 %   % * Each section can be run on its own
+%   % * Added case B022
 
 % TO-DO:
 % (none)
@@ -68,6 +69,17 @@ twoSquares = fcn_Patch_fillSquareAtPoint([0 20; -20 0], [0; 0]);
 [~, ~, collAngle, collLoc] = fcn_Patch_checkCollisions(vehicleState, vehicle, twoSquares(:));
 fcn_Patch_plotCircularCollisions(vehicleState, vehicle, twoSquares(:), collAngle, collLoc, timeHorizon, figNum)
 assert(fcn_INTERNAL_countOutlines(figNum)==2);
+
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now opens a new figure, the same as
+% leaving the figure number out
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+[~,~,collAngle,collLoc] = fcn_Patch_checkCollisions([20;0;pi/2;0;10;20],vehicle,onePatch); fcn_Patch_plotCircularCollisions([20;0;pi/2;0;10;20],vehicle,onePatch,collAngle,collLoc,1,[]);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
 
 %% Fail conditions
 if 1==0

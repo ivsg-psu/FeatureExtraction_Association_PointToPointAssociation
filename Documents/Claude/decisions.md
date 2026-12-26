@@ -77,3 +77,11 @@ Affects: W015.
 The tests run in the lab's own runner, `fcn_DebugTools_testRepoForRelease`; the test scripts are repaired to suit it.  ← Q010
 Why: not given.
 Affects: W007, the test scripts, README.md ("Making a release").
+
+## D015 · 2026-12-25 23:55 ET · Sean Brennan (typed in this session)
+"If there are not many bugs, let's fix all of them within this same merge. It is unclear if Claude is testing for bugs comprehensively in this repo. If not, Sean suggests doing so."  ← Q011
+Affects: B011 to B025, all fixed in MRG6 (work_queue.md, Item notes).
+
+## D016 · 2026-12-25 23:54 ET · Sean Brennan (typed in this session)
+On demo 6: "Avoid use of dotted lines in demos", since Sean cannot tell whether they are painted dashes; painted dashes follow "10ft dash length, 20ft gap, repeated", with the pavement drawn; what should look solid is grey. The drive goes through the layout of panel 5, "one of the physical tests Sean did". "[P]lease try to use axis equal to avoid artificial distortions." A red arrow points out the moved barrel.
+Affects: script_demo_PointToPointAssociation_constructionSite.m, CLAUDE.md (Conventions), L001, L002.

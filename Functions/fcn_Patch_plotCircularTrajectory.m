@@ -38,6 +38,8 @@ function fcn_Patch_plotCircularTrajectory(t_f,x0,vehicle,varargin)
 %     2026_12_24 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- fixed the first word of the file, which was "xfunction" and
 %     stopped every call with an error
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - an empty figure number opens a new figure (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -70,7 +72,7 @@ if flag_check_inputs == 1
 end
 
 % Did the user provide a figure number?
-if 3 < nargin
+if 3 < nargin && ~isempty(varargin{1})
     fig_num = varargin{1};
     figure(fig_num);
 else    

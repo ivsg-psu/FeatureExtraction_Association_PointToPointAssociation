@@ -12,6 +12,7 @@
 %     -- added case B008, and shapes with known answers for the rectangle fit
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     - each section can be run on its own
+%     - added case B022
 
 % Clean up the workspace
 clearvars
@@ -147,6 +148,16 @@ for ith_corner = 1:4
     cornerXY = [rectanglePatch.pointsX(ith_corner) rectanglePatch.pointsY(ith_corner)];
     assert(min(vecnorm(curveXY - cornerXY,2,2))<1e-6);
 end
+
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now means no plot
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+boxedPatch = fcn_Patch_inferPrimitive(onePatch,[]);
+assert(isequal(boxedPatch.aabb,[18 -2 22 2]));
+assert(numel(findall(groot,'Type','figure'))==figuresBefore);
 
 %% Calls with the sample shapes
 % Create the empty scalar structure for the patches

@@ -13,6 +13,7 @@
 % script!
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - added cases with known answers
+% - added case B020
 
 
 % Clear out the workspace
@@ -175,3 +176,13 @@ catch caughtError
     errorText = caughtError.message;
 end
 assert(contains(errorText,'Unknown noise type'));
+
+%% BUG B020: sets given as a column, and a figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% Only the first set came back; and the figure stayed empty
+columnOfSets = {[0 0]; [5 5]; [9 9; 8 8]};
+noisySets = fcn_Points_addRadialNoise(columnOfSets,1,[],90020);
+assert(isequal(size(noisySets),[3 1]));
+assert(isequal(cellfun(@numel,noisySets),[2; 2; 4]));
+fh = findall(groot,'Type','figure','Number',90020);
+assert(numel(findall(fh,'Type','line'))==6); % each set as it was, and with the noise

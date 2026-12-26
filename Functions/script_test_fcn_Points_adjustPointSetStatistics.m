@@ -160,6 +160,23 @@ movedSets = fcn_Points_adjustPointSetStatistics(twoSets,[1 -1; 10 20],zeros(2,2)
 assert(max(abs(movedSets{1} - [1 -1; 2 1; 4 3]),[],'all')<1e-12);
 assert(max(abs(movedSets{2} - [15 26; 17 28]),[],'all')<1e-12);
 
+%% TEST: inputs of the wrong size are refused
+% Each of the three needs one row per set, and two columns
+rightInputs = {[0 0],[0 0],[0 0]};
+for ith_input = 1:3
+    for wrongInput = {zeros(2,2), 0}
+        theseInputs = rightInputs;
+        theseInputs{ith_input} = wrongInput{1};
+        errorText = '';
+        try
+            fcn_Points_adjustPointSetStatistics({[1 2; 3 4]},theseInputs{:});
+        catch caughtError
+            errorText = caughtError.message;
+        end
+        assert(contains(errorText,'vector should have'));
+    end
+end
+
 %% TEST: the noise has the mean and the variance asked for
 % With 10000 points, the mean and the variance are known to about 0.01, so
 % a difference of 0.04 is not chance

@@ -47,6 +47,8 @@ function [h, hpts] = fcn_Patch_plotPatch(patchArray,varargin)
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- the points' handles (hpts) can be used again; they were all 0
 %     -- added flag_show_points, to show the points
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - an empty figure number opens a new figure (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_this_is_a_new_figure = 1; % Flag to check to see if this is a new figure
@@ -83,7 +85,7 @@ if flag_check_inputs == 1
 end
 
 % Did the user provide a figure number?
-if 1 < nargin
+if 1 < nargin && ~isempty(varargin{1})
     fig_num = varargin{1};
     figure(fig_num);
     flag_this_is_a_new_figure = 0;

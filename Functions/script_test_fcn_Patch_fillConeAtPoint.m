@@ -13,6 +13,7 @@
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - no longer clears the command window: the lab's release check refuses that
 % - added a case with known answers
+% - added case B023
 
 % Clean up the workspace
 
@@ -65,3 +66,7 @@ assert(max(abs(baseLimits - [-1-halfDiagonal -1+halfDiagonal 2-halfDiagonal 2+ha
 % The first ring of the second cone has a radius of 0.15 m
 ringXY = [twoCones(4).pointsX twoCones(4).pointsY];
 assert(max(abs(vecnorm(ringXY - [-1 2],2,2) - 0.15))<1e-12);
+
+%% BUG B023: the function printed its working values
+printedText = evalc('fcn_Patch_fillConeAtPoint([0 0],0);');
+assert(isempty(printedText));

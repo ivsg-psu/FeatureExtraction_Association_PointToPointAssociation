@@ -14,6 +14,7 @@
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - no longer clears the command window: the lab's release check refuses that
 % - added a case with known answers
+% - added case B023
 
 % Clean up the workspace
 
@@ -57,8 +58,6 @@ for ith_part = 1:3
     assert(max(abs(partLimits - expectedLimits(ith_part,:)))<1e-12);
 end
 
-
-
-
-
-
+%% BUG B023: the function printed its working values
+printedText = evalc('fcn_Patch_fillType3BarricadeAtPoint([0 0],0);');
+assert(isempty(printedText));

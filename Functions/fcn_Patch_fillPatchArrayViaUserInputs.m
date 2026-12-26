@@ -2,7 +2,7 @@ function patchStruct = fcn_Patch_fillPatchArrayViaUserInputs(varargin)
 % fcn_Patch_fillPatchArrayViaUserInputs
 % A function for the user to click on the figure to generate XY data.
 % Points are collected and plotted until the user double clicks. If the
-% user right-clicks anywhere in the plot, the last point is deleted. Once
+% user right-clicks in the plot, the point nearest to it is deleted. Once
 % the user double-clicks, the results are output from the function.
 %
 % FORMAT:
@@ -35,6 +35,10 @@ function patchStruct = fcn_Patch_fillPatchArrayViaUserInputs(varargin)
 % Revision history:
 %      2022_01_28
 %      -- adapted for patch objects in a structure array
+%      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%      - a right-click when there are no points does nothing; it stopped with
+%      an error (B024)
+%      - Cancel in the color window gives a gray patch (B024)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_make_figure = 0;
@@ -99,6 +103,9 @@ if isempty(callback_type)
     patchStruct(1).primitive = 'irregular';
     % Set the patch color
     patchStruct(1).color = uisetcolor();
+    if numel(patchStruct(1).color) ~= 3
+        patchStruct(1).color = [0.6 0.6 0.6]; % the user pressed Cancel: gray
+    end
     % Make a new figure, initializing all data and handles within
     fcn_Patch_fillPatchArrayViaUserInputs_startPlot(patchStruct(1),fig_num);
     UserData = get(gcf,'UserData');
@@ -159,7 +166,12 @@ else
                     
                     % Grab the data out of the figure so we can update the plot
                     UserData = get(gcf,'UserData');
-                    
+
+                    % Without points, there is nothing to remove
+                    if isempty(UserData.patch.pointsX)
+                        return
+                    end
+
                     % Mouse was clicked - find the location
                     mousePos = get(gca,'CurrentPoint');
             

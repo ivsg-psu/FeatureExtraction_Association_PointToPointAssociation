@@ -51,6 +51,9 @@ function fcn_Patch_plotStraightCollisions(collFlags,collLoc,clearance,bodyCollLo
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- fixed an index error when the flags are a column, as described above
 %     -- corrected the header, which described another function
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - draws the vehicle in its place when the object is right behind it (B012)
+%     - an empty figure number opens a new figure (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -84,7 +87,7 @@ if flag_check_inputs == 1
 end
 
 % Did the user provide a figure number?
-if 6 < nargin
+if 6 < nargin && ~isempty(varargin{1})
     fig_num = varargin{1};
     figure(fig_num);
 else    
@@ -111,6 +114,11 @@ axis equal
 for collInd = 1:length(collFlags)
     plotOffset(1) = bodyCollLoc(collInd,1);
     if isnan(clearance(collInd))
+        plotOffset(2) = bodyCollLoc(collInd,2);
+    elseif bodyCollLoc(collInd,1) < 0
+        % The object is right behind the vehicle: the clearance is measured
+        % along the vehicle, from the rear bumper
+        plotOffset(1) = bodyCollLoc(collInd,1) - clearance(collInd);
         plotOffset(2) = bodyCollLoc(collInd,2);
     else
         plotOffset(2) = bodyCollLoc(collInd,2) + sign(bodyCollLoc(collInd,2))*clearance(collInd);

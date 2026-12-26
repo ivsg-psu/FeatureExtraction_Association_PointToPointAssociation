@@ -19,6 +19,7 @@
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - case B010 makes its own variables, so that it can be run on its own
 % - the comments on df and dr were the wrong way round
+% - added cases B011 to B013, B016, B017, B019 and B022, and random objects
 
 %% Example 1
 % vehicle vertex to object left edge collision with figure num
@@ -453,6 +454,109 @@ for fieldName = {'dr','w'}
     assert(endsWith(errorText,'empty.'));
 end
 
+%% BUG B011: the plot was drawn once per object
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% With 3 objects, 9 patches and 3 paths were drawn on top of each other
+close all
+obstacles = fcn_Patch_fillSquareAtPoint([20 0; 30 8; 40 -8], [0; 0; 0]);
+fcn_Patch_checkStraightCollisions([0; 0; 0; 10], struct('df',3.5,'dr',1.8,'w',2), obstacles, 1, 90011);
+fh = findall(groot,'Type','figure','Number',90011);
+assert(numel(findall(fh,'Type','patch'))==3);
+assert(isscalar(findall(fh,'Type','line','LineStyle','-.')));
+
+%% BUG B012: an object right behind the vehicle had a negative clearance
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The square reaches from x = -22 to -18, and the rear bumper is at x = -1.8
+close all
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+obstacles = fcn_Patch_fillSquareAtPoint([-20 0], 0);
+[collFlags,collTime,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, obstacles, 1, 90012);
+assert(collFlags==0 && collTime==0);
+assert(abs(clearance-16.2)<1e-9);
+assert(abs(collLoc(1)+18)<1e-9 && abs(bodyCollLoc(1)+1.8)<1e-9);
+% The vehicle is drawn where it starts
+vehicleBox = findall(groot,'Type','line','LineStyle','-','Color',[0 0 1],'LineWidth',1);
+assert(any(arrayfun(@(oneLine) max(abs([min(oneLine.XData) max(oneLine.XData)] - [-1.8 3.5]))<1e-9, vehicleBox)));
+% A part beside the vehicle can be closer than the part behind it. This L
+% ends 8.2 m behind the bumper, and its long arm passes 0.5 m to the side
+shapeL = struct('color',[1 0 0],'pointsX',[-12; -10; -10; 5; 5; -12],'pointsY',[-3; -3; 1.5; 1.5; 3; 3]);
+[collFlags,~,~,clearance] = fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, shapeL);
+assert(collFlags==0 && abs(clearance-0.5)<1e-9);
+
+%% BUG B013: the time was wrong when the object covers the rear of the vehicle
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The square reaches from x = -4 to 0 and covers both rear corners, at
+% x = -1.8. The front bumper, at x = 3.5, passed there 0.53 s ago
+obstacles = fcn_Patch_fillSquareAtPoint([-2 0], 0);
+[collFlags,collTime] = fcn_Patch_checkStraightCollisions([0; 0; 0; 10], struct('df',3.5,'dr',1.8,'w',2), obstacles);
+assert(collFlags==1 && abs(collTime+0.53)<1e-9);
+
+%% BUG B016, B017 and B022: no objects, columns, and an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+obstacles = fcn_Patch_fillSquareAtPoint([20 0; 30 8], [0; 0]);
+warning('off','all'); % the function warns that there is nothing to do
+[collFlags,collTime,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, obstacles([]));
+warning('on','all');
+assert(isempty(collFlags) && isempty(collTime) && isempty(collLoc) && isempty(clearance) && isempty(bodyCollLoc));
+figuresBefore = numel(findall(groot,'Type','figure'));
+[collFlags,collTime,~,clearance] = fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, obstacles, 1, []);
+assert(isequal(size(collFlags),[2 1]) && isequal(size(collTime),[2 1]) && isequal(size(clearance),[2 1]));
+assert(numel(findall(groot,'Type','figure'))==figuresBefore); % no plot
+
+%% BUG B019: conditionalMin with a row and a column, or different lengths
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This helper has no test script of its own yet; the examples above use it
+warning('off','all'); % it warns that it turns one of the two
+[smallest,place] = conditionalMin([3 1 2],[1; 0; 1],'== 1');
+assert(smallest==2 && place==3);
+[smallest,place] = conditionalMin([3; 1; 2],[1 0 1],'== 1');
+assert(smallest==2 && place==3);
+warning('on','all');
+errorText = '';
+try
+    conditionalMin([5 4 3 2 1],[1 1 1],'== 1');
+catch caughtError
+    errorText = caughtError.message;
+end
+assert(contains(errorText,'Incompatible'));
+
+%% TEST: 300 random objects, checked with a second method
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The object is cut with the strip that the vehicle sweeps, with MATLAB's
+% polyshape. What is left of it says when the vehicle gets there; if
+% nothing is, the rest of the object says how much room there is
+rng(1);
+for ith_case = 1:300
+    vehicle = struct('df',1+3*rand,'dr',1+2*rand,'w',1+2*rand);
+    x0 = [10*randn(2,1); 2*pi*rand; 5+20*rand];
+    % A shape with 3 to 8 corners, first as seen from the vehicle
+    numCorners = randi([3 8]);
+    cornerAngles = (0:numCorners-1)'*2*pi/numCorners + 0.3*rand;
+    bodyXY = 3*(0.3+rand(numCorners,1)).*[cos(cornerAngles) sin(cornerAngles)] + [60*rand-15 6*randn];
+    turn = [cos(x0(3)) sin(x0(3)); -sin(x0(3)) cos(x0(3))];
+    worldXY = bodyXY*turn + x0(1:2)';
+    [collFlags,collTime,~,clearance] = fcn_Patch_checkStraightCollisions(x0, vehicle, struct('pointsX',worldXY(:,1),'pointsY',worldXY(:,2)));
+    shape = polyshape(bodyXY);
+    halfWidth = vehicle.w/2;
+    ahead  = intersect(shape, polyshape([-vehicle.dr 1e4 1e4 -vehicle.dr],[-1 -1 1 1]*halfWidth));
+    behind = intersect(shape, polyshape([-1e4 -vehicle.dr -vehicle.dr -1e4],[-1 -1 1 1]*halfWidth));
+    beside = intersect(shape, polyshape([-vehicle.dr 1e4 1e4 -vehicle.dr],[-1 -1 1 1]*1e4));
+    assert(collFlags==(area(ahead)>1e-9));
+    if collFlags
+        assert(abs(collTime - (min(ahead.Vertices(:,1))-vehicle.df)/x0(4))<1e-6);
+    elseif area(behind)>1e-9
+        room = -vehicle.dr - max(behind.Vertices(:,1));
+        if area(beside)>1e-9
+            room = min(room, min(abs(beside.Vertices(:,2)))-halfWidth);
+        end
+        assert(abs(clearance-room)<1e-6);
+    else
+        assert(abs(clearance - (min(abs(bodyXY(:,2)))-halfWidth))<1e-6);
+    end
+end
+
+%%
 %%
 % %%
 %

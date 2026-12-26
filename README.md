@@ -165,7 +165,7 @@ script_demo_PointToPointAssociation opens a menu of demos. Click one, or type it
 | 3 | Add random noise to points, two ways | [addNoise](Documents/Documentation_PointToPointAssociation_DemoExplanation_addNoise.md) |
 | 4 | Pair the points of two sets, within a chosen distance | [pairPoints](Documents/Documentation_PointToPointAssociation_DemoExplanation_pairPoints.md) |
 | 5 | Match map points to seen points along a drive | [followPath](Documents/Documentation_PointToPointAssociation_DemoExplanation_followPath.md) |
-| 6 | Drive past the barrels of a construction zone, then check them against a map | [constructionSite](Documents/Documentation_PointToPointAssociation_DemoExplanation_constructionSite.md) |
+| 6 | Drive through a construction zone, then check its barrels against a map | [constructionSite](Documents/Documentation_PointToPointAssociation_DemoExplanation_constructionSite.md) |
 
 Making points with mouse clicks is not in the menu: run script_test_fcn_Points_fillPointSetViaUserInputs to try it.
 

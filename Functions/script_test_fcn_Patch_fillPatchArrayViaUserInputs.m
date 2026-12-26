@@ -14,6 +14,7 @@
 %   % * First write of the script. It has not been run with a person yet.
 %   % * The case that needs clicks skips itself, so that the other sections
 %   %   % can run without a person
+%   % * Added a case with made-up clicks, and B024
 
 % TO-DO:
 % (none)
@@ -38,7 +39,26 @@ else
 end
 
 %% TEST cases: figures start with 2
-% (none)
+
+%% TEST 20001: made-up clicks, so that no person is needed
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The color window cannot be opened without a person, so this starts from
+% the figure as the function leaves it after that window. BUG B024: a
+% right-click before there are any points stopped with an error
+fh = figure(20001);
+axes(fh);
+startPatch = struct('id','clicked','color',[1 0 0],'primitive','irregular','primparams',[],'aabb',[],'pointsX',[],'pointsY',[]);
+set(fh,'UserData',struct('patch',startPatch,'h_patch',patch([],[],[1 0 0]),'flag_is_done',0,'title_header','Test'));
+clickTypes = {'alt','normal','normal','normal','alt','open'}; % left: normal, right: alt, double: open
+expectedPoints = [0 1 2 3 2 2];
+for ith_click = 1:numel(clickTypes)
+    set(groot,'CurrentFigure',fh);
+    set(fh,'SelectionType',clickTypes{ith_click});
+    fcn_Patch_fillPatchArrayViaUserInputs(fh,struct('EventName','WindowMousePress','Source',fh));
+    userData = get(fh,'UserData');
+    assert(numel(userData.patch.pointsX)==expectedPoints(ith_click));
+end
+assert(userData.flag_is_done==1);
 
 %% FAST cases: figures start with 8
 % None: this function has no fast mode.

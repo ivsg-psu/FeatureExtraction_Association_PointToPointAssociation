@@ -8,6 +8,8 @@
 % Revision history
 %     2022_01_26
 %     -- wrote the code
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - added cases B018 and B023
 
 % Clean up the workspace
 clearvars
@@ -56,3 +58,29 @@ assert(isequal(sortrows(pointsAfter),sortrows([pointsBefore; x y])));
 delete(h(1))
 delete(hpts(1))
 [h(1),hpts(1)] = fcn_Patch_plotPatch(testPatches,5,1);
+
+%% BUG B018: the outline often crossed itself
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% The corners of a convex shape, given in any order, must come out in order
+% around it, counter-clockwise: then the area of the outline is that of the
+% shape. Before, 4 of 10 such shapes came out crossed
+rng(1);
+emptyPatch = struct('color',[1 0 0],'aabb',[],'pointsX',[],'pointsY',[]);
+for ith_shape = 1:200
+    numCorners = randi([3 10]);
+    cornerAngles = 2*pi*rand(numCorners,1);
+    shapeSize = 10^(2*rand-1);
+    cornersXY = [50 50] + shapeSize*[2*cos(cornerAngles) sin(cornerAngles)];
+    filledPatch = fcn_Patch_insertPoints(emptyPatch,cornersXY);
+    x = filledPatch.pointsX;
+    y = filledPatch.pointsY;
+    signedArea = sum(x.*y([2:end 1]) - x([2:end 1]).*y)/2; % negative if clockwise
+    [~,hullArea] = convhull(cornersXY);
+    assert(abs(signedArea-hullArea)<1e-6*hullArea);
+end
+
+%% BUG B023: the function printed its working values
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+emptyPatch = struct('color',[1 0 0],'aabb',[],'pointsX',[],'pointsY',[]);
+printedText = evalc('fcn_Patch_insertPoints(emptyPatch,[0 0; 4 0; 4 4; 0 4]);');
+assert(isempty(printedText));

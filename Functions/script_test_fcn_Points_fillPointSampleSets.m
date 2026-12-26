@@ -15,6 +15,7 @@
 % -- named after its function (it was script_test_fcn_Points_fillSampleSets)
 % -- checks the size of each set
 % - each section can be run on its own
+% - added a case with files
 
 close all
 %% Setup
@@ -49,5 +50,25 @@ end
 
 datasets_array = fcn_Points_fillPointSampleSets;
 fcn_Points_plotSetsXY(datasets_array,5);
+
+%% TEST: sets loaded from a file, and files that are refused
+savedSets = {[1 2; 3 4],[5 6]};
+fileName = [tempname '.mat'];
+save(fileName,'savedSets');
+removeFile = onCleanup(@() delete(fileName)); % the temporary file goes when the section ends
+assert(isequal(fcn_Points_fillPointSampleSets(fileName),savedSets));
+
+secondVariable = 1;
+save(fileName,'savedSets','secondVariable'); % two variables: which one is meant?
+for wrongFile = {fileName,'there_is_no_such_file.mat'}
+    errorText = '';
+    try
+        fcn_Points_fillPointSampleSets(wrongFile{1});
+    catch caughtError
+        errorText = caughtError.message;
+    end
+    assert(~isempty(errorText));
+end
+clear removeFile
 
 

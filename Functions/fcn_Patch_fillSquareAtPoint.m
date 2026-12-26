@@ -32,6 +32,7 @@ function [squarePatch] = fcn_Patch_fillSquareAtPoint(xylocation,orientation)
 %      -- wrote the code
 %      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %      -- corrected the header, which described another function
+%      - prints nothing (B023)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -83,10 +84,10 @@ for i = 1:size(xylocation,1)
     p1_y = s/2;
 
     p2_x = -s/2;
-    p2_y = -s/2
+    p2_y = -s/2;
 
     p3_x = s/2;
-    p3_y = -s/2
+    p3_y = -s/2;
 
     p4_x = s/2;
     p4_y = s/2;

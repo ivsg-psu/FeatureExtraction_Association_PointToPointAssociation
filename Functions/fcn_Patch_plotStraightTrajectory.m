@@ -36,6 +36,7 @@ function fcn_Patch_plotStraightTrajectory(t_h,x0,vehicle,varargin)
 %     -- wrote the code
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- corrected the header, which described another function
+%     - an empty figure number opens a new figure (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -68,7 +69,7 @@ if flag_check_inputs == 1
 end
 
 % Did the user provide a figure number?
-if 3 < nargin
+if 3 < nargin && ~isempty(varargin{1})
     fig_num = varargin{1};
     figure(fig_num);
 else    

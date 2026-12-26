@@ -42,6 +42,7 @@ function fcn_Patch_plotCircularCollisions(x0,vehicle,patchArray,collAngle,collLo
 %     -- draws every object's collision when the objects are given as a
 %     column; before, only the first was drawn
 %     -- corrected the header, which described another function
+%     - an empty figure number opens a new figure (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -74,7 +75,7 @@ if flag_check_inputs == 1
 end
 
 % Did the user provide a figure number?
-if 7 == nargin
+if 7 == nargin && ~isempty(varargin{1})
     fig_num = varargin{1};
     figure(fig_num);
 else    

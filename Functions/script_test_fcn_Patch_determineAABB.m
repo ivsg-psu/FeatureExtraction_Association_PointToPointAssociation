@@ -13,6 +13,7 @@
 %     sections
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     - added cases with known answers
+%     - added case B022
 
 % Clean up the workspace
 clearvars
@@ -124,3 +125,13 @@ assert(isequal(boxedPatches(2).aabb,[-7 -1 0 2]));
 assert(isscalar(boxHandle));
 boxLine = handle(boxHandle);
 assert(isequal([min(boxLine.XData) min(boxLine.YData) max(boxLine.XData) max(boxLine.YData)],[-7 -1 0 2]));
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now means no plot
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+boxedPatch = fcn_Patch_determineAABB(onePatch,[]);
+assert(isequal(boxedPatch.aabb,[18 -2 22 2]));
+assert(numel(findall(groot,'Type','figure'))==figuresBefore);
+

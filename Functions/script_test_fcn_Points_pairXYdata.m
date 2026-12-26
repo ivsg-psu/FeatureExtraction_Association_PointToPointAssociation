@@ -8,6 +8,8 @@
 % Revision history
 %     2022_01_21
 %     -- first write of script
+%     2026_12_26 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - added cases B003 (2026_12_24) and B025, and unusual inputs
 
 % Clear out the workspace
 clearvars
@@ -73,3 +75,30 @@ assert(isequaln(pairedXYdata,[0 0 0.1 0; 10 0 NaN NaN; NaN NaN 50 50; NaN NaN 60
 [pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyDataB,xyDataA,maxDist);
 assert(isequal([numMatches nonMatchesA nonMatchesB],[1 2 1]));
 assert(isequaln(pairedXYdata,[0.1 0 0 0; 50 50 NaN NaN; 60 60 NaN NaN; NaN NaN 10 0]));
+
+%% BUG B025: with one empty set, the points of the other were lost
+% 2026_12_26 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+xyData2 = [1 1; 2 2];
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(xyData2,zeros(0,2));
+assert(isequal([numMatches nonMatchesA nonMatchesB],[0 2 0]));
+assert(isequaln(pairedXYdata,[1 1 NaN NaN; 2 2 NaN NaN]));
+[pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairXYdata(zeros(0,2),xyData2);
+assert(isequal([numMatches nonMatchesA nonMatchesB],[0 0 2]));
+assert(isequaln(pairedXYdata,[NaN NaN 1 1; NaN NaN 2 2]));
+
+%% TEST: a missing point, the same point twice, and wrong sizes
+% 2026_12_26 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+xyData2 = [1 1; 2 2];
+[~, numMatches, nonMatchesA] = fcn_Points_pairXYdata([1 1; NaN NaN; 2 2],xyData2);
+assert(isequal([numMatches nonMatchesA],[2 1])); % the missing point has no partner
+[~, numMatches, nonMatchesA] = fcn_Points_pairXYdata([1 1; 1 1],[1 1]);
+assert(isequal([numMatches nonMatchesA],[1 1])); % a point has one partner at most
+for wrongInputs = {{[1 2 3],xyData2},{xyData2,[1 2 3]}}
+    errorText = '';
+    try
+        fcn_Points_pairXYdata(wrongInputs{1}{:});
+    catch caughtError
+        errorText = caughtError.message;
+    end
+    assert(contains(errorText,'two coordinates'));
+end

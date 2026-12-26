@@ -35,6 +35,7 @@ function [conePatch] = fcn_Patch_fillConeAtPoint(xylocation,orientation)
 %      -- Added visual detail to cones
 %      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %      -- corrected the header, which described another function
+%      - prints nothing (B023)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -79,8 +80,8 @@ end
 conePatch = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
 
 white = [1 1 1];
-orange = [1 .65 0]
-black = [0 0 0]
+orange = [1 .65 0];
+black = [0 0 0];
 
 for i = 1:size(xylocation,1)
     conePatch(i).color = orange;
@@ -90,16 +91,16 @@ for i = 1:size(xylocation,1)
     conePatch(i+4*size(xylocation,1)).color = orange;
     conePatch(i+5*size(xylocation,1)).color = black;
     r = 0.18;
-    s = r*2
+    s = r*2;
     
       p1_x = -s/2;
     p1_y = s/2;
 
     p2_x = -s/2;
-    p2_y = -s/2
+    p2_y = -s/2;
 
     p3_x = s/2;
-    p3_y = -s/2
+    p3_y = -s/2;
 
     p4_x = s/2;
     p4_y = s/2;

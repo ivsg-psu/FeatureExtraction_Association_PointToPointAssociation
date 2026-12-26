@@ -35,6 +35,7 @@ function [type3Barricade] = fcn_Patch_fillType3BarricadeAtPoint(xylocation,orien
 %      2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %      -- corrected the name on the first line and the header, which named
 %      other functions
+%      - prints nothing (B023)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -80,8 +81,8 @@ type3Barricade = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb'
 
 for i = 1:size(xylocation,1)
     type3Barricade(i).color = [.5 .5 .5];
-    type3Barricade(i+size(xylocation,1)).color = [.5 .5 .5]
-    type3Barricade(i+2*size(xylocation,1)).color = [1 .65 0]
+    type3Barricade(i+size(xylocation,1)).color = [.5 .5 .5];
+    type3Barricade(i+2*size(xylocation,1)).color = [1 .65 0];
     
     height = 0.1;
     width = 1.2;

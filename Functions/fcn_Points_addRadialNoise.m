@@ -6,7 +6,7 @@ function datasets_out = fcn_Points_addRadialNoise(datasets,R,varargin)
 %
 % FORMAT: 
 %
-%       h = fcn_Points_addRadialNoise(datasets,R)
+%       datasets_out = fcn_Points_addRadialNoise(datasets,R,(flag_noise_type),(fig_num))
 %
 % INPUTS:
 %
@@ -43,6 +43,11 @@ function datasets_out = fcn_Points_addRadialNoise(datasets,R,varargin)
 % -- better comments, corrected the header
 % -- vectorized code for speed
 % -- added flag_noise_type
+% 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - returns every set when the sets are given as a column; before, only the
+% first (B020)
+% - plots the points when a figure number is given; before, the figure stayed
+% empty (B020)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -109,8 +114,8 @@ end
 % Iterate through each of the datasets and add the radial noise
 
 
-datasets_out = {zeros([size(datasets,2) 2])};
-for i_set= 1:size(datasets,2)
+datasets_out = cell(size(datasets));
+for i_set= 1:numel(datasets)
     % How long is the current data set?
     N_data = length(datasets{i_set}(:,1));
 
@@ -147,7 +152,17 @@ end
 %                           |___/ 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plot
-    % Nothing in here yet
+    % The points as they were, as circles, and with the noise, as dots
+    axesHandle = gca;
+    wasHeld = ishold(axesHandle);
+    hold(axesHandle,'on');
+    for i_set = 1:numel(datasets)
+        plot(axesHandle,datasets{i_set}(:,1),datasets{i_set}(:,2),'bo');
+        plot(axesHandle,datasets_out{i_set}(:,1),datasets_out{i_set}(:,2),'r.');
+    end
+    if ~wasHeld
+        hold(axesHandle,'off');
+    end
 end
 
 if flag_do_debug

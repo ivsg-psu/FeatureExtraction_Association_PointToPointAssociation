@@ -1,5 +1,5 @@
-# Work queue: PointToPointAssociation   (updated 2026-12-25)
-Next IDs: Q012 · S001 · W017 · D015 · T002 · B012 · L001 · R001
+# Work queue: PointToPointAssociation   (updated 2026-12-26)
+Next IDs: Q014 · S001 · W017 · D017 · T003 · B026 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q012 · S001 · W017 · D015 · T002 · B012 · L001 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-25 23:35*
+*As of: 2026-12-26 00:33*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The last files follow the template's names and form
@@ -25,7 +25,7 @@ Next IDs: Q012 · S001 · W017 · D015 · T002 · B012 · L001 · R001
 - **Goal:** G3
 - **What:** Settle the names and form that still differ from the lab's template.
 - **Why:** The repo should look like the lab's other repos.
-- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. Reading it, its case for a row and a column looks wrong too (it uses `minVect`, which is never set): a small test settles that. (2) Done on the branch `claude/2026-12-25-construction-demo`, waiting for Sean's merge (MRG6): `script_test_fcn_Patch_construction_site.m`, which tested no function of its own, became the demo `script_demo_PointToPointAssociation_constructionSite`. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway. The lab's release check warns about the same things: `fig_num` in 21 files, old comment marks in 13, and no debug flags of this repo's own in 27 of the 30 functions.
+- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. (2) Done on the branch `claude/2026-12-25-construction-demo`, waiting for Sean's merge (MRG6): `script_test_fcn_Patch_construction_site.m`, which tested no function of its own, became the demo `script_demo_PointToPointAssociation_constructionSite`. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway. The lab's release check warns about the same things: `fig_num` in 21 files, old comment marks in 13, and no debug flags of this repo's own in 27 of the 30 functions.
 - **Then:** nothing more
 - **Next by:** RepoCensus
 - **Next:** Answer REQ_PointToPointAssociation_W014 (who calls `conditionalMin`, and which repos list this library). Part (3) does not wait for it.
@@ -33,7 +33,7 @@ Next IDs: Q012 · S001 · W017 · D015 · T002 · B012 · L001 · R001
 - **Duration:** Claude 1 h, Sean 5 min
 - **Can start:** when RepoCensus answers
 - **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
-- **As of:** 2026-12-25 23:35
+- **As of:** 2026-12-26 00:33
 - **ID:** W014
 
 ### #2 Another repo installs this library without errors
@@ -57,22 +57,44 @@ Next IDs: Q012 · S001 · W017 · D015 · T002 · B012 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q011** (B011) `fcn_Patch_checkStraightCollisions` draws its whole plot again for every object. When is it fixed? (A) *Recommended:* now, on the branch `claude/2026-12-25-construction-demo`, so that one merge (MRG6) holds both. (B) After MRG6, on a branch of its own.
+- **Q012** What should `fcn_Patch_checkStraightCollisions` do when it gets a time but no figure number (exactly 4 inputs)? Its header says the 4th input is the time; the code takes it as a figure number, then stops and waits for the time to be typed. (A) *Recommended:* follow the header: take it as the time, plot nothing, and never wait. A call with only a figure number would then no longer plot. (B) Leave it as it is, and correct the header.
+- **Q013** How long is the gap between painted lane dashes in the demos? Sean asked for 10 ft dashes with 20 ft gaps (D016), and demo 6 has that. From memory, not looked up: the U.S. standard (MUTCD) gives 10 ft dashes with 30 ft gaps. (A) *Recommended:* look it up, and use the standard's number. (B) Keep 20 ft.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- none
+- **T002** (W014) Watch demo 6 on the screen: `demoStartPanel = 1; script_demo_PointToPointAssociation_constructionSite`. Is the pace of the drive right (panel 3), is the vehicle's path like the one driven in the physical test, and is the red arrow clear (panel 5)? Claude checked saved pictures only.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- **B011** (2026-12-25, found by Claude; waits for Q011) With a figure number, `fcn_Patch_checkStraightCollisions` draws everything once per object, on top of what is there. Repro: 8 squares and a figure number (hidden R2025b). Expected: 8 patches and 1 path line. Actual: 64 patches and 8 path lines; 4 squares give 16 and 4. Cause: the plotting code (lines 256-266) is inside the loop over the objects, which ends at line 267. The answers are right; the plot is slow, which is why the old construction-site script took minutes.
+- none (B011 to B025 are fixed: Item notes)
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- none
+- L001 (Sean, 2026-12-25 23:54) "Avoid use of dotted lines in demos. The reason: Sean cannot tell if these were intended to be painted dashes (if yes, please follow standard of 10ft dash length, 20ft gap, repeated). If meant to be solid like, suggest grey tones." → skill (matlab-ivsg-style, demos)
+- L002 (Sean, 2026-12-25 23:54) "when plotting layouts like this, please try to use axis equal to avoid artificial distortions" → skill (matlab-ivsg-style, demos)
+- L003 (Sean, 2026-12-25 23:55) "It is unclear if Claude is testing for bugs comprehensively in this repo. If not, Sean suggests doing so." → skill (debugging): say plainly what the tests do not cover; compare with a second method, try unusual inputs, and measure which lines the tests reach
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
+**The bug hunt of 2026-12-26** (D015; hidden R2025b). How: every function read, except the three `demo` functions, which are copies from the lab's template with their own tests; unusual inputs tried (none, empty, a column instead of a row, wrong sizes); the two collision checks compared with an independent second method on 11,000 random cases; the tests run with all debug flags on. Each bug was seen on the old code, is fixed, and has a kept test that fails on the old code.
+- **B011** The straight collision check drew its plot once per object (8 objects: 64 patches).
+- **B012** An object right behind the vehicle had a negative clearance, and a negative time.
+- **B013** When the vehicle overlaps an object at the start, the circular check gave a time up to nearly a lap later (now 0), and the straight check sometimes one that was too late.
+- **B014** The circular check's clearance could be too large: it looked at one edge of the object only.
+- **B015** The circular check's plot closed the figure it was given, with all that was in it.
+- **B016** With no objects, both checks stopped with an error.
+- **B017** The straight check's flags, times and clearances were rows; its header says columns. This can break code that relied on rows.
+- **B018** `fcn_Patch_insertPoints` made outlines that cross themselves: 211 of 500 convex shapes, and 29 more were clockwise.
+- **B019** `conditionalMin` stopped with a row of values and a column of flags, and accepted different lengths.
+- **B020** `fcn_Points_addRadialNoise` returned only the first set of a column of sets, and left its figure empty.
+- **B021** `fcn_Points_checkInputsToFunctions` accepted anything as a 'dataset', and any unknown type.
+- **B022** An empty figure number stopped seven functions with an error, and the two collision checks too.
+- **B023** Four functions printed their working values.
+- **B024** In `fcn_Patch_fillPatchArrayViaUserInputs`, a right-click before any point stopped with an error; Cancel in the color window gave no usable color (this last part is not tested: the window needs a person).
+- **B025** `fcn_Points_pairXYdata` lost the points of one set when the other was empty.
+
+What the tests do not cover: they reach 86% of the statements of the Patch and Points functions. The rest is mostly debug printing, refusals of a wrong number of inputs, and the color window and waiting loop of `fcn_Patch_fillPatchArrayViaUserInputs`.
+
 **W007, the runner and the order of the checks** (Claude, 2026-12-25; the plan as proposed in Q010, the results below it):
 1. `fcn_DebugTools_testRepoForRelease` (DebugTools_2026_12_24) runs every test script that has a matching function, and ends with a count of the sections that passed and did not. The main demo already holds the call, switched off (`script_demo_PointToPointAssociation.m:127-136`). It has not been run here as a whole yet.
 2. It stops with an error if any file in `Functions/` holds `clc`; 8 test scripts do.

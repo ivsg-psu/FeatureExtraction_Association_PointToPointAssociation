@@ -13,6 +13,7 @@
 % 2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % -- says so and stops when no one can click (matlab -batch)
 % - the check for that is now in the section that needs the clicks
+% - added a case that needs no person: a timer sends made-up clicks
 
 close all;
 %% BASIC example
@@ -61,4 +62,26 @@ clear data, close;
 fig_num = 13;
 fcn_Points_plotSetsXY(point_array,fig_num);
 
-    
+%% TEST: made-up clicks, so that no person is needed
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% While the function waits, a timer sends it clicks: three points, one of
+% them removed again by a right-click, then a double-click to end
+fh = figure(20001);
+axes(fh);
+clickTimer = timer('StartDelay',1,'TimerFcn',@(~,~) fcn_INTERNAL_sendClicks(fh,{'normal','normal','alt','normal','open'}));
+start(clickTimer);
+clickedXY = fcn_Points_fillPointSetViaUserInputs(20001);
+delete(clickTimer);
+assert(isequal(size(clickedXY),[2 2]));
+assert(~any(isnan(clickedXY),'all'));
+
+%% Functions follow
+function fcn_INTERNAL_sendClicks(fh, clickTypes)
+% Calls the function the way MATLAB does when the mouse moves, then clicks
+set(groot,'CurrentFigure',fh);
+fcn_Points_fillPointSetViaUserInputs(fh,struct('EventName','WindowMouseMotion','Source',fh));
+for ith_click = 1:numel(clickTypes)
+    set(fh,'SelectionType',clickTypes{ith_click}); % left: normal, right: alt, double: open
+    fcn_Points_fillPointSetViaUserInputs(fh,struct('EventName','WindowMousePress','Source',fh));
+end
+end % Ends fcn_INTERNAL_sendClicks

@@ -49,6 +49,9 @@ function [pairedXYdata, numMatches, nonMatchesA, nonMatchesB] = fcn_Points_pairX
 % -- wrote the code
 % 2026_12_24 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % -- fixed an index error when data set B has more points than data set A
+% 2026_12_26 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% - when one set is empty, the points of the other are returned, without
+% partners; before, they were lost (B025)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_do_plots = 0; % Flag to plot the final results
@@ -86,14 +89,20 @@ end
 
 % Binary compatibility analysis (mutually nearest neighbor points)
 % First, associate data points in the sets using a nearest neighbor search
-[idxAtoB,distAtoB] = knnsearch(xyDataB,xyDataA);
-[idxBtoA,distBtoA] = knnsearch(xyDataA,xyDataB);
+if isempty(xyDataA) || isempty(xyDataB)
+    % Without points on both sides, there are no neighbors
+    idxAtoB = zeros(0,1);
+    idxBtoA = zeros(0,1);
+else
+    [idxAtoB,distAtoB] = knnsearch(xyDataB,xyDataA);
+    idxBtoA = knnsearch(xyDataA,xyDataB);
+end
 
 % Find mutual matches between nearest neighbors. These points are "most" in
 % agreement in that they are mutual nearest neighbor matches. Also check
 % the distance between matches to make sure they are appropriately matched
 % (one flag per point in data set A, so that it can pick rows of xyDataA)
-mutualA = zeros(length(idxAtoB),1);
+mutualA = zeros(size(xyDataA,1),1);
 for i = 1:length(idxAtoB)
     if(idxBtoA(idxAtoB(i)) == i && distAtoB(i) <= maxDist)
         mutualA(i) = 1;
@@ -104,7 +113,7 @@ end
 numMatches = sum(mutualA);
 
 % Determine the mutual match indices on the vector idxBtoA
-mutualB = zeros(length(idxBtoA),1);
+mutualB = zeros(size(xyDataB,1),1);
 mutualB(idxAtoB(mutualA==1)) = 1;
 
 % Organize the matches in a 4-column output matrix

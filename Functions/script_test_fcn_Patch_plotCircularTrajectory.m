@@ -13,6 +13,7 @@
 % 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_Patch_plotCircularTrajectory
 %   % * Each section can be run on its own
+%   % * Added case B022
 
 % TO-DO:
 % (none)
@@ -77,6 +78,17 @@ assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
 
 %% BUG B001: the file's first word was "xfunction", so no call could run
 % DEMO 10001 and 10002 fail if this comes back.
+
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now opens a new figure, the same as
+% leaving the figure number out
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_Patch_plotCircularTrajectory(1,[20;0;pi/2;0;10;20],vehicle,[]);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
 
 %% Fail conditions
 if 1==0

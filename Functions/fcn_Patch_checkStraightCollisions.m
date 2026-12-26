@@ -35,22 +35,27 @@ function [collFlag,time,location,clearance,bodyLoc] = fcn_Patch_checkStraightCol
 %      collFlag: an N x 1 vector of flags denoting whether there is a
 %           collision with each of the objects
 %      time: an N x 1 vector of collision times, where N is the number of
-%           patch objects. Elements of the time vector will be set to Inf
-%           if there is no overlap with the vehicle path.
+%           patch objects. If there is no collision, the time when the
+%           front of the vehicle is level with the closest point of the
+%           object. A time is negative if that has already happened: the
+%           vehicle overlaps the object at the start, or is past it. It is
+%           0 for an object right behind the vehicle.
 %      location: a N x 2 vector of collision locations, where N is the
 %           number of patch objects and the columns are the x and y
-%           coordinates of the collision. Elements of the location matrix
-%           will be set to NaN if there is no overlap with the vehicle
-%           path.
+%           coordinates of the collision, or, if there is none, of the
+%           closest point of the object.
 %       clearance: an N x 1 vector of minimum clearance distances between
 %           the vehicle and the patch objects, where N is the number of
-%           patch objects. Elements of the clearance vector will be set to
-%           NaN if there is a collision with the object.
+%           patch objects: to the side of the vehicle's path or, for an
+%           object right behind the vehicle, behind its rear bumper.
+%           Elements of the clearance vector will be set to NaN if there is
+%           a collision with the object.
 %       bodyLoc: an N x 2 vector of collision locations in vehicle body
 %           fixed coordinates, where N is the number of patch objects and
-%           the columns are the x and y coordinates of the collision.
-%           Elements of the location matrix will be set to NaN if there is
-%           no overlap with the vehicle path
+%           the columns are the x and y coordinates of the collision, or,
+%           if there is none, of the closest place on the vehicle.
+%
+%      If patchArray is empty, all outputs are empty.
 %
 % DEPENDENCIES:
 %
@@ -69,9 +74,23 @@ function [collFlag,time,location,clearance,bodyLoc] = fcn_Patch_checkStraightCol
 %     -- adapted the code from the code for circular trajectories
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- the checks for an empty dr and w look at dr and w, not at df
+%     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
+%     - draws the plot once, not once per object (B011)
+%     - an object right behind the vehicle has a clearance behind it; before,
+%     the clearance was negative (B012)
+%     - the time is right when the object covers a rear corner of the vehicle
+%     at the start (B013)
+%     - no objects gives empty outputs, not an error (B016)
+%     - the flags, times and clearances are columns, as described above; they
+%     were rows (B017)
+%     - an empty figure number means no plot (B022)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
+
+% With no objects, there is nothing to report
+[collFlag,time,clearance] = deal(zeros(0,1));
+[location,bodyLoc] = deal(zeros(0,2));
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -126,14 +145,16 @@ if flag_check_inputs == 1
     end
 end
 
-if nargin == 5
+if nargin == 5 && ~isempty(varargin{2})
     t_f = varargin{1};
     fig_num = varargin{2};
     flag_do_debug = 1;
-elseif nargin == 4
+elseif nargin == 4 && ~isempty(varargin{1})
     t_f = input('time that the vehicle travels (to draw trajectory): ');
     fig_num = varargin{1};
     flag_do_debug = 1;
+else
+    flag_do_debug = 0; % without a figure number there is nothing to plot into
 end
 
 %% Main body of the code
@@ -154,6 +175,8 @@ v0 = x0(4);     % Initial (and constant) vehicle speed
 
 % Determine the number of patches to check
 Npatches = length(patchArray);
+[collFlag,time,clearance] = deal(nan(Npatches,1));
+[location,bodyLoc] = deal(nan(Npatches,2));
 
 % Define the rotation matrix that rotates the vehicle to point to the
 % positive x-axis in order to rotate the obstacles by the same angle
@@ -188,6 +211,13 @@ for patchInd = 1:Npatches
     % locations that will be evaluated to find the earliest one on the path
     xColl = [xColl; rotObst(collVertexInds,1)];
     yColl = [yColl; rotObst(collVertexInds,2)];
+
+    % If the object covers a rear corner of the vehicle at the start, that
+    % corner is the first place of contact
+    rearCorners = [-vehicle.dr vehicle.w/2; -vehicle.dr -vehicle.w/2];
+    isCovered = inpolygon(rearCorners(:,1),rearCorners(:,2),rotObst(:,1),rotObst(:,2));
+    xColl = [xColl; rearCorners(isCovered,1)]; %#ok<AGROW>
+    yColl = [yColl; rearCorners(isCovered,2)]; %#ok<AGROW>
     
     % Determine whether there is a collision at all
     if ~isempty(xColl)
@@ -228,19 +258,51 @@ for patchInd = 1:Npatches
         % Since there is not a collision, set the flag appropriately and
         % set the body collision location to NaN
         collFlag(patchInd) = 0;
+
+        % Is any of the object right behind the vehicle, in the strip that
+        % is as wide as the vehicle? Then the vehicle drives away from it,
+        % and it is closest now
+        [xBehind,yBehind] = polyxpoly([-1e6 -vehicle.dr -vehicle.dr -1e6 -1e6],...
+            [-1 -1 1 1 -1]*vehicle.w/2,rotObst([1:end 1],1),rotObst([1:end 1],2));
+        isInStrip = abs(rotObst(:,2)) < vehicle.w/2;
+        xBehind = [xBehind; rotObst(isInStrip,1)]; %#ok<AGROW>
+        yBehind = [yBehind; rotObst(isInStrip,2)]; %#ok<AGROW>
+        % The points to look at to the side of the path
+        sideObst = rotObst;
+        if ~isempty(xBehind)
+            [xNearest,nearestInd] = max(xBehind);
+            clearance(patchInd) = -vehicle.dr - xNearest;
+            % Such an object can also reach forward beside the vehicle. That
+            % part can be closer: its corners, and where its edges pass the
+            % rear bumper
+            nextObst = rotObst([2:end 1],:);
+            fraction = (-vehicle.dr - rotObst(:,1))./(nextObst(:,1) - rotObst(:,1));
+            isPassing = fraction > 0 & fraction < 1;
+            passingObst = rotObst + fraction.*(nextObst - rotObst);
+            sideObst = [rotObst(rotObst(:,1) >= -vehicle.dr,:); passingObst(isPassing,:)];
+        end
+        if ~isempty(xBehind) && (isempty(sideObst) || clearance(patchInd) <= min(abs(sideObst(:,2)))-vehicle.w/2)
+            bodyLoc(patchInd,:) = [-vehicle.dr yBehind(nearestInd)];
+            time(patchInd) = 0;
+            location(patchInd,:) = ([xNearest yBehind(nearestInd)]*rotMat)' + p0;
+            continue
+        end
+
         % Now find the minimum clearance of all of the points on the
         % obstacle
-        [clearance(patchInd),minClearanceInd] = min(abs(rotObst(:,2))-vehicle.w/2);
+        [clearance(patchInd),minClearanceInd] = min(abs(sideObst(:,2))-vehicle.w/2);
         % Determine whether the near miss is on the right or left front
         % corner of the vehicle and store the result
-        bodyLoc(patchInd,:) = [vehicle.df vehicle.w/2*sign(rotObst(minClearanceInd,2))];
+        bodyLoc(patchInd,:) = [vehicle.df vehicle.w/2*sign(sideObst(minClearanceInd,2))];
         % Determine the time to get to the minimum clearance location with
         % the front of the vehicle
-        time(patchInd) = (rotObst(minClearanceInd,1)-vehicle.df)/v0;
+        time(patchInd) = (sideObst(minClearanceInd,1)-vehicle.df)/v0;
         % Store the location of the minimum clearance location, rotated
         % and translated back to the original coordinate system
-        location(patchInd,:) = (rotObst(minClearanceInd,:)*rotMat)' + p0;
-    end  
+        location(patchInd,:) = (sideObst(minClearanceInd,:)*rotMat)' + p0;
+    end
+end
+
 %% Plot the results (for debugging)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _

@@ -45,7 +45,11 @@ assert(max(abs([squarePatches(2).pointsX squarePatches(2).pointsY] - expectedCor
 % None: this function has no fast mode.
 
 %% BUG cases
-% (none)
+
+%% BUG B023: the function printed its working values
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+printedText = evalc('fcn_Patch_fillSquareAtPoint([0 0],0);');
+assert(isempty(printedText));
 
 %% Fail conditions
 if 1==0

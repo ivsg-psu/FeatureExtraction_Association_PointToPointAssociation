@@ -78,6 +78,7 @@ function [patchArray, varargout] = fcn_Patch_inferPrimitive(patchArray,varargin)
 %     2026_12_25 - S. Brennan, sbrennan@psu.edu (drafted with Claude)
 %     -- fits rectangles too, and keeps the better of the two shapes. Some
 %     patches that were called circular are now rectangular or irregular
+%     - an empty figure number means no plot (B022)
 
 flag_do_debug = 0; % Flag to add debugging code
 flag_check_inputs = 1; % Flag to perform input checking
@@ -115,7 +116,7 @@ if flag_check_inputs == 1
 end
 
 % Did the user provide a figure number?
-if 1 < nargin
+if 1 < nargin && ~isempty(varargin{1})
     fig_num = varargin{1};
     figure(fig_num);
     flag_plot_prim = 1;

@@ -10,6 +10,7 @@
 % - In script_test_fcn_Patch_plotStraightCollisions
 %   % * First write of the script
 %   % * Each section can be run on its own
+%   % * Added case B022
 
 % TO-DO:
 % (none)
@@ -68,6 +69,17 @@ twoSquares = fcn_Patch_fillSquareAtPoint([20 0; 30 8], [0; 0]);
     fcn_Patch_checkStraightCollisions([0; 0; 0; 10], vehicle, twoSquares);
 fcn_Patch_plotStraightCollisions(collFlags(:), collLoc, clearance(:), bodyCollLoc, vehicle, 0, figNum)
 assert(fcn_INTERNAL_hasBox(figNum, [12.7 18 -1 1]));
+
+
+%% BUG B022: an empty figure number
+% 2026_12_25 by S. Brennan, sbrennan@psu.edu (drafted with Claude)
+% This stopped with an error. It now opens a new figure, the same as
+% leaving the figure number out
+vehicle = struct('df',3.5,'dr',1.8,'w',2);
+onePatch = fcn_Patch_fillSquareAtPoint([20 0],0);
+figuresBefore = numel(findall(groot,'Type','figure'));
+[collFlags,~,collLoc,clearance,bodyCollLoc] = fcn_Patch_checkStraightCollisions([0;0;0;10],vehicle,onePatch); fcn_Patch_plotStraightCollisions(collFlags,collLoc,clearance,bodyCollLoc,vehicle,0,[]);
+assert(numel(findall(groot,'Type','figure'))==figuresBefore+1);
 
 %% Fail conditions
 if 1==0
