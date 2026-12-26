@@ -18,7 +18,7 @@
 ## Purpose
 A MATLAB library that associates 2D point data: it finds matches between sets of (X,Y) points, measures their error, and simulates bias and noise (from README.md, checked against `Functions/fcn_P2P_points*.m`). It also holds "patch" functions: objects such as barrels, cones and barricades as outlines, and checks for collisions between them and a vehicle on a straight or circular path (from `Functions/fcn_P2P_patchCheckCollisions.m`, `fcn_P2P_patchCheckStraightCollisions.m`).
 - For whom: IVSG repos that need it. None of the 81 other public repos calls or lists it (RepoCensus, 2026-12-26); 205 clones that are not public were not searched.
-- State: latest GitHub release `PointToPointAssociation_2026_12_25` (from `gh release list`).
+- State: latest GitHub release `PointToPointAssociation_2026_12_26` (from `gh release list`).
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).

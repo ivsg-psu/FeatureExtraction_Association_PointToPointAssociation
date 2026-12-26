@@ -16,42 +16,10 @@ Next IDs: Q016 · S001 · W017 · D021 · T003 · B026 · L004 · R001
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-26 01:31*
+*As of: 2026-12-26 03:03*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The library is released with its new names
-*Sean, 2026-12-26: "Sean would like this next merge to be the last one prior to next release, and to be bug free, complete all possible to-do items, and be at good form."*
-- **Status:** Waiting
-- **Goal:** G2, G3
-- **What:** The merge MRG6, then the third GitHub release, `PointToPointAssociation_2026_12_26`.
-- **Why:** Other repos get the new names, the fixes and demo 6 only through a release.
-- **How:** Done on the branch `claude/2026-12-25-construction-demo`: every function, test and demo has the short name P2P and the template's form (D017, D018); results under Item notes. The release notes are in README.md, "Release notes".
-- **Then:** Claude checks the release with `gh release view`.
-- **Next by:** Sean
-- **Next:** Merge MRG6, then publish the release with the notes Claude posts.
-- **Sean's part:** Light: one merge, one release
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **Waits on:** Sean
-- **As of:** 2026-12-26 01:31
-- **ID:** W014
-
-### #2 Another repo installs this library without errors
-*The library has full releases since 2026-12-24, but no install from another repo has been tried.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** See a repo that lists this library install it and run it.
-- **Why:** This is the test that goal G1 is reached.
-- **How:** No public repo lists it yet (RepoCensus, 2026-12-26). So Claude makes a small stand-in repo in the work folder's `scratch\`, with a `dependencies.json` that names this library, runs the lab's installer there in a hidden MATLAB, and calls a function.
-- **Then:** G1 is done.
-- **Next by:** Claude
-- **Next:** Run that install once the release is out.
-- **Sean's part:** Unattended: nothing
-- **Duration:** Claude 10 min
-- **Can start:** after the release (W014)
-- **Waits on:** the release
-- **As of:** 2026-12-26 01:31
-- **ID:** W016
+(no open cards: W014 and W016 are finished, see Finished)
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -151,6 +119,8 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B010** (2026-12-25) The two collision checks looked at `df` when checking `dr` and `w` for being empty. Fix: the right fields. Guard: case B010 in both test scripts (in `checkCollisions` a later check already caught it, so that case passed before the fix too).
 
 ## Finished (newest first)
+- 2026-12-26 W016: a stand-in repo that lists this library installed `PointToPointAssociation_2026_12_26` with the lab's bootstrap, from an empty folder, and GeometryClass and PathClass with it (hidden R2025b). The 62 installed `.m` files in `Functions` equal `main`'s. Point pairing, both collision checks, lane markers and sample sets work from there. Not tried: an install in a real repo.
+- 2026-12-26 W014: Sean merged MRG6 (cf1598d) and published the third full release, `PointToPointAssociation_2026_12_26` (checked with `gh release view`: full, Latest). Names, template form, 15 bug fixes and demo 6.
 - 2026-12-26 T002: Sean watched demo 6: "Yes, looks good overall" (D020). Its lane dashes now have 30 ft gaps (D019).
 - 2026-12-25 W007: all tests run in the lab's release check, 294 test sections, all passing; nine tests that checked nothing now check answers. Sean merged MRG5 (ea0ea79). Still unchecked: the two functions that need mouse clicks.
 - 2026-12-25 W015: `fcn_Patch_inferPrimitive` recognizes rectangles; Sean merged MRG4 (b2791cc). It goes into the next release.
