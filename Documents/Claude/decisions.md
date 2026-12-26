@@ -85,3 +85,20 @@ Affects: B011 to B025, all fixed in MRG6 (work_queue.md, Item notes).
 ## D016 · 2026-12-25 23:54 ET · Sean Brennan (typed in this session)
 On demo 6: "Avoid use of dotted lines in demos", since Sean cannot tell whether they are painted dashes; painted dashes follow "10ft dash length, 20ft gap, repeated", with the pavement drawn; what should look solid is grey. The drive goes through the layout of panel 5, "one of the physical tests Sean did". "[P]lease try to use axis equal to avoid artificial distortions." A red arrow points out the moved barrel.
 Affects: script_demo_PointToPointAssociation_constructionSite.m, CLAUDE.md (Conventions), L001, L002.
+
+## D017 · 2026-12-26 00:55 ET, and about 01:05 ET · Sean Brennan (typed, then clicked, in this session)
+"[P]erhaps a shorter stub name should be used, such as P2P? In any case, the functions inside should have form: fcn_P2P_<etc>", with `fcn_P2P_points<etc>` and `fcn_P2P_patch<etc>`. P2P also replaces the long name in the demos and the environment flags; the GitHub repo, its releases and the README title keep the long name.  ← Q014
+Why: the functions did not follow the template standard, and the repo's name is long.
+Affects: W014, every function, test, demo and explanation file; the release check is now called with '_P2P_'.
+
+## D018 · 2026-12-26, about 01:05 ET · Sean Brennan (typed in this session)
+The renamed functions take their options as in the template (Name=Value), and the old names are gone: "Sean just checked with RepoCensus, and there are presently no known callers to this repo."  ← Q015 (B). This also settles Q012: the time is the option TimeHorizon, and nothing waits for typed input.
+Affects: W014. Not covered by RepoCensus's search: 205 clones that are not public.
+
+## D019 · 2026-12-26, about 01:05 ET · Sean Brennan (typed in this session)
+Painted lane dashes: "it is a 10 ft painted stripe followed by 30 ft gap, forming a repeating 40-foot cycle (a 1:3 ratio)".  ← Q013. Supersedes the 20 ft gap in D016; the rest of D016 stands.
+Affects: script_demo_P2P_constructionSite.m, CLAUDE.md (Conventions).
+
+## D020 · 2026-12-26 00:55 ET · Sean Brennan (typed in this session)
+Demo 6 "looks good overall" (← T002). "Sean would like this next merge to be the last one prior to next release, and to be bug free, complete all possible to-do items, and be at good form."
+Affects: MRG6, the next release.

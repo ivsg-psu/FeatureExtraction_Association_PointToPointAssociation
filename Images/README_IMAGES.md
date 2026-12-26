@@ -6,8 +6,8 @@ This folder keeps the images that the README and the documents in `Documents/` u
 
 ## Names: after the image's use, never a work item
 
-- **For a document:** `<DocTopic>_<what>.<ext>`, where `<DocTopic>` is the document's name without `Documentation_PointToPointAssociation_`. Example: `DemoExplanation_pairPoints_lastPanel.png`.
-- **For the README:** named after the function it shows, for example `fcn_Points_pairXYdata_Ex1.jpg`.
+- **For a document:** `<DocTopic>_<what>.<ext>`, where `<DocTopic>` is the document's name without `Documentation_P2P_`. Example: `DemoExplanation_pairPoints_lastPanel.png`.
+- **For the README:** named after the function it shows, for example `fcn_P2P_pointsPairXYdata_Ex1.jpg`.
 
 ## Linking and size
 

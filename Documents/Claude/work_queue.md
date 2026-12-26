@@ -1,5 +1,5 @@
 # Work queue: PointToPointAssociation   (updated 2026-12-26)
-Next IDs: Q014 · S001 · W017 · D017 · T003 · B026 · L004 · R001
+Next IDs: Q016 · S001 · W017 · D021 · T003 · B026 · L004 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -11,58 +11,57 @@ Next IDs: Q014 · S001 · W017 · D017 · T003 · B026 · L004 · R001
 ## Names
 *Names a cold reader (who knows the user's projects but not this session) would not know.*
 - **Patch**: an object (barrel, cone, barricade) stored as a closed outline of points.
-- **Circular / straight collision check**: `fcn_Patch_checkCollisions` / `fcn_Patch_checkStraightCollisions`, which test whether a vehicle on a circular or straight path hits a patch.
+- **Circular / straight collision check**: `fcn_P2P_patchCheckCollisions` / `fcn_P2P_patchCheckStraightCollisions`, which test whether a vehicle on a circular or straight path hits a patch.
 - **RepoCensus**: the IVSG repo that surveys the other repos; it added `dependencies.json` here.
 - **GeometryClass**: the library `PathPlanning_GeomTools_GeomClassLibrary`.
 
 ## Priorities
-*As of: 2026-12-26 00:33*
+*As of: 2026-12-26 01:31*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The last files follow the template's names and form
-*Sean, 2026-12-25: "the repo isn't yet following the template form." The folders do now; some older files inside `Functions/` do not.*
-- **Status:** Blocked
-- **Goal:** G3
-- **What:** Settle the names and form that still differ from the lab's template.
-- **Why:** The repo should look like the lab's other repos.
-- **How:** (1) `Functions/conditionalMin.m` has no `fcn_` prefix and no test; renaming it could break callers in other repos, so RepoCensus is asked for them first. (2) Done on the branch `claude/2026-12-25-construction-demo`, waiting for Sean's merge (MRG6): `script_test_fcn_Patch_construction_site.m`, which tested no function of its own, became the demo `script_demo_PointToPointAssociation_constructionSite`. (3) Older functions and test scripts lack the template's sections and version lines; they are brought over when a file is being changed anyway. The lab's release check warns about the same things: `fig_num` in 21 files, old comment marks in 13, and no debug flags of this repo's own in 27 of the 30 functions.
-- **Then:** nothing more
-- **Next by:** RepoCensus
-- **Next:** Answer REQ_PointToPointAssociation_W014 (who calls `conditionalMin`, and which repos list this library). Part (3) does not wait for it.
-- **Sean's part:** Light: merges part (2), agrees to the new name
-- **Duration:** Claude 1 h, Sean 5 min
-- **Can start:** when RepoCensus answers
-- **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
-- **As of:** 2026-12-26 00:33
+### #1 The library is released with its new names
+*Sean, 2026-12-26: "Sean would like this next merge to be the last one prior to next release, and to be bug free, complete all possible to-do items, and be at good form."*
+- **Status:** Waiting
+- **Goal:** G2, G3
+- **What:** The merge MRG6, then the third GitHub release, `PointToPointAssociation_2026_12_26`.
+- **Why:** Other repos get the new names, the fixes and demo 6 only through a release.
+- **How:** Done on the branch `claude/2026-12-25-construction-demo`: every function, test and demo has the short name P2P and the template's form (D017, D018); results under Item notes. The release notes are in README.md, "Release notes".
+- **Then:** Claude checks the release with `gh release view`.
+- **Next by:** Sean
+- **Next:** Merge MRG6, then publish the release with the notes Claude posts.
+- **Sean's part:** Light: one merge, one release
+- **Duration:** Sean 10 min
+- **Can start:** now
+- **Waits on:** Sean
+- **As of:** 2026-12-26 01:31
 - **ID:** W014
 
 ### #2 Another repo installs this library without errors
-*The library has a full release since 2026-12-24, but no install from another repo has been tried.*
-- **Status:** Blocked
+*The library has full releases since 2026-12-24, but no install from another repo has been tried.*
+- **Status:** Waiting
 - **Goal:** G1
-- **What:** See one repo that lists this library install it and run.
+- **What:** See a repo that lists this library install it and run it.
 - **Why:** This is the test that goal G1 is reached.
-- **How:** RepoCensus is asked which repos list it (in REQ_PointToPointAssociation_W014). The main demo of one of them is then run in that repo's own session.
+- **How:** No public repo lists it yet (RepoCensus, 2026-12-26). So Claude makes a small stand-in repo in the work folder's `scratch\`, with a `dependencies.json` that names this library, runs the lab's installer there in a hidden MATLAB, and calls a function.
 - **Then:** G1 is done.
-- **Next by:** RepoCensus
-- **Next:** Name the repos that list this library.
+- **Next by:** Claude
+- **Next:** Run that install once the release is out.
 - **Sean's part:** Unattended: nothing
 - **Duration:** Claude 10 min
-- **Can start:** when RepoCensus answers
-- **Waits on:** RepoCensus: REQ_PointToPointAssociation_W014
-- **As of:** 2026-12-25 15:50
+- **Can start:** after the release (W014)
+- **Waits on:** the release
+- **As of:** 2026-12-26 01:31
 - **ID:** W016
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q012** What should `fcn_Patch_checkStraightCollisions` do when it gets a time but no figure number (exactly 4 inputs)? Its header says the 4th input is the time; the code takes it as a figure number, then stops and waits for the time to be typed. (A) *Recommended:* follow the header: take it as the time, plot nothing, and never wait. A call with only a figure number would then no longer plot. (B) Leave it as it is, and correct the header.
-- **Q013** How long is the gap between painted lane dashes in the demos? Sean asked for 10 ft dashes with 20 ft gaps (D016), and demo 6 has that. From memory, not looked up: the U.S. standard (MUTCD) gives 10 ft dashes with 30 ft gaps. (A) *Recommended:* look it up, and use the standard's number. (B) Keep 20 ft.
+- none
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T002** (W014) Watch demo 6 on the screen: `demoStartPanel = 1; script_demo_PointToPointAssociation_constructionSite`. Is the pace of the drive right (panel 3), is the vehicle's path like the one driven in the physical test, and is the red arrow clear (panel 5)? Claude checked saved pictures only.
+- none
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -75,7 +74,16 @@ Next IDs: Q014 · S001 · W017 · D017 · T003 · B026 · L004 · R001
 - L003 (Sean, 2026-12-25 23:55) "It is unclear if Claude is testing for bugs comprehensively in this repo. If not, Sean suggests doing so." → skill (debugging): say plainly what the tests do not cover; compare with a second method, try unusual inputs, and measure which lines the tests reach
 
 ## Item notes
-*Longer records of cards, by ID, when a card would grow too long.*
+*Longer records of cards, by ID, when a card would grow too long. Notes older than 2026-12-26 01:31 use the old function names.*
+**W014, the new names and form, results of 2026-12-26** (R2025b, hidden):
+- 28 functions have new names, and the template's form (function v1.2): options by name, checks with their own error IDs, and fast mode. The three demo functions changed names only. `fcn_P2P_conditionalMin` has a test script now.
+- Old against new: 5,700 calls with the same random inputs, bit-for-bit the same answers. This covers every function that computes something, except the input checker.
+- Release check: all test sections pass, and its earlier warnings are gone. The tests also pass with every debug flag on. They reach 92% of the statements of the point and patch functions (86% before).
+- Both collision checks again agree with the second method, on 11,000 random cases.
+- All six demos run from the menu. The README's own examples run too, 16 blocks, except the one that needs clicks.
+- The two click functions are tested with made-up clicks. Not tested: a real mouse, and the color window.
+- RepoCensus: none of 81 other public repos calls or lists this library; 205 clones that are not public were not searched.
+
 **The bug hunt of 2026-12-26** (D015; hidden R2025b). How: every function read, except the three `demo` functions, which are copies from the lab's template with their own tests; unusual inputs tried (none, empty, a column instead of a row, wrong sizes); the two collision checks compared with an independent second method on 11,000 random cases; the tests run with all debug flags on. Each bug was seen on the old code, is fixed, and has a kept test that fails on the old code.
 - **B011** The straight collision check drew its plot once per object (8 objects: 64 patches).
 - **B012** An object right behind the vehicle had a negative clearance, and a negative time.
@@ -143,6 +151,7 @@ Closed bugs, all reproduced in hidden MATLAB (R2025b) before the fix and passing
 - **B010** (2026-12-25) The two collision checks looked at `df` when checking `dr` and `w` for being empty. Fix: the right fields. Guard: case B010 in both test scripts (in `checkCollisions` a later check already caught it, so that case passed before the fix too).
 
 ## Finished (newest first)
+- 2026-12-26 T002: Sean watched demo 6: "Yes, looks good overall" (D020). Its lane dashes now have 30 ft gaps (D019).
 - 2026-12-25 W007: all tests run in the lab's release check, 294 test sections, all passing; nine tests that checked nothing now check answers. Sean merged MRG5 (ea0ea79). Still unchecked: the two functions that need mouse clicks.
 - 2026-12-25 W015: `fcn_Patch_inferPrimitive` recognizes rectangles; Sean merged MRG4 (b2791cc). It goes into the next release.
 - 2026-12-25 W013: Sean merged MRG3 (3e62eff) and published the second full release, `PointToPointAssociation_2026_12_25` (checked with `gh release view`: full, Latest, on 3e62eff).
